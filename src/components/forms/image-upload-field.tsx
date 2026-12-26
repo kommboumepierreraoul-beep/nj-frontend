@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ImageOff, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -31,26 +31,24 @@ export function ImageUploadField({
   disabled?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
-    if (!value) {
-      setPreviewUrl(null);
-      return;
-    }
+    const image = imageRef.current;
+    if (!value || !image) return;
     const url = URL.createObjectURL(value);
-    setPreviewUrl(url);
+    image.src = url;
     return () => URL.revokeObjectURL(url);
   }, [value]);
 
-  const displayUrl = previewUrl ?? existingUrl;
+  const hasImage = Boolean(value || existingUrl);
 
   return (
     <div className="flex items-center gap-3">
       <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-border bg-surface-subtle">
-        {displayUrl ? (
+        {hasImage ? (
           // eslint-disable-next-line @next/next/no-img-element -- aperçu local (fichier pas encore envoyé) ou vignette déjà hébergée par l'API
-          <img src={displayUrl} alt="" className="h-full w-full object-cover" />
+          <img ref={imageRef} src={value ? undefined : existingUrl} alt="" className="h-full w-full object-cover" />
         ) : (
           <ImageOff className="h-5 w-5 text-text-quaternary" />
         )}
@@ -59,9 +57,9 @@ export function ImageUploadField({
         <div className="flex items-center gap-2">
           <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()} disabled={disabled}>
             <Upload className="mr-1.5 h-3.5 w-3.5" />
-            {displayUrl ? "Remplacer" : "Choisir un fichier"}
+            {hasImage ? "Remplacer" : "Choisir un fichier"}
           </Button>
-          {displayUrl ? (
+          {hasImage ? (
             <Button
               type="button"
               variant="ghost"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -26,20 +26,17 @@ export interface ExportToggleOption {
  * export.ts) à partir des lignes déjà chargées côté appelant — ce composant
  * ne fait que collecter le format et les options.
  */
-export function ExportDialog({
-  open,
-  onOpenChange,
-  title,
-  subtitle,
-  note,
-  options = [],
-  defaultFormat = "PDF",
-  submitLabel = translate("t.genererLeFichier"),
-  isPending,
-  onSubmit,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+export function ExportDialog({ open, onOpenChange, ...form }: { open: boolean; onOpenChange: (open: boolean) => void } & Omit<ExportFormProps, "onCancel">) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-[560px]">
+        <ExportForm {...form} onCancel={() => onOpenChange(false)} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+interface ExportFormProps {
   title: string;
   subtitle?: string;
   note?: string;
@@ -48,62 +45,55 @@ export function ExportDialog({
   submitLabel?: string;
   isPending?: boolean;
   onSubmit: (format: ExportFormat, values: Record<string, boolean>) => void;
-}) {
-  const [format, setFormat] = useState<ExportFormat>(defaultFormat);
-  const [values, setValues] = useState<Record<string, boolean>>({});
+  onCancel: () => void;
+}
 
-  useEffect(() => {
-    if (!open) return;
-    setFormat(defaultFormat);
-    setValues(Object.fromEntries(options.map((option) => [option.key, option.defaultChecked ?? false])));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, defaultFormat]);
+/** Monté à chaque ouverture : les choix repartent des valeurs par défaut. */
+function ExportForm({ title, subtitle, note, options = [], defaultFormat = "PDF", submitLabel = translate("t.genererLeFichier"), isPending, onSubmit, onCancel }: ExportFormProps) {
+  const [format, setFormat] = useState<ExportFormat>(defaultFormat);
+  const [values, setValues] = useState<Record<string, boolean>>(() => Object.fromEntries(options.map((option) => [option.key, option.defaultChecked ?? false])));
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[560px]">
-        <div className="flex min-h-0 flex-col">
-          <DialogFormHeader title={title} subtitle={subtitle} pending={isPending} />
-          <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
-            {note ? <p className="rounded-[10px] border border-border-2 bg-background/40 px-3 py-2 text-xs text-muted-foreground">{note}</p> : null}
+    <div className="flex min-h-0 flex-col">
+      <DialogFormHeader title={title} subtitle={subtitle} pending={isPending} />
+      <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+        {note ? <p className="rounded-[10px] border border-border-2 bg-background/40 px-3 py-2 text-xs text-muted-foreground">{note}</p> : null}
 
-            <FormField label="Format" htmlFor="export-format" required>
-              <Select value={format} onValueChange={(value) => setFormat(value as ExportFormat)}>
-                <SelectTrigger id="export-format">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="PDF">PDF — document mis en page</SelectItem>
-                  <SelectItem value="XLSX">Excel (.xls) — tableau exploitable</SelectItem>
-                  <SelectItem value="CSV">{translate("t.csvSeparateurPointVirgule")}</SelectItem>
-                </SelectContent>
-              </Select>
-            </FormField>
+        <FormField label="Format" htmlFor="export-format" required>
+          <Select value={format} onValueChange={(value) => setFormat(value as ExportFormat)}>
+            <SelectTrigger id="export-format">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="PDF">PDF — document mis en page</SelectItem>
+              <SelectItem value="XLSX">Excel (.xls) — tableau exploitable</SelectItem>
+              <SelectItem value="CSV">{translate("t.csvSeparateurPointVirgule")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </FormField>
 
-            {options.map((option) => (
-              <div key={option.key} className="flex items-center justify-between gap-3 rounded-[10px] border border-border px-3 py-2.5">
-                <div className="flex flex-col gap-0.5 pr-2">
-                  <Label htmlFor={`export-${option.key}`}>{option.label}</Label>
-                  {option.help ? <p className="text-xs text-muted-foreground">{option.help}</p> : null}
-                </div>
-                <Switch
-                  id={`export-${option.key}`}
-                  checked={values[option.key] ?? false}
-                  onCheckedChange={(checked) => setValues((prev) => ({ ...prev, [option.key]: checked }))}
-                />
-              </div>
-            ))}
+        {options.map((option) => (
+          <div key={option.key} className="flex items-center justify-between gap-3 rounded-[10px] border border-border px-3 py-2.5">
+            <div className="flex flex-col gap-0.5 pr-2">
+              <Label htmlFor={`export-${option.key}`}>{option.label}</Label>
+              {option.help ? <p className="text-xs text-muted-foreground">{option.help}</p> : null}
+            </div>
+            <Switch
+              id={`export-${option.key}`}
+              checked={values[option.key] ?? false}
+              onCheckedChange={(checked) => setValues((prev) => ({ ...prev, [option.key]: checked }))}
+            />
           </div>
-          <DialogFormFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Annuler
-            </Button>
-            <Button type="button" loading={isPending} onClick={() => onSubmit(format, values)}>
-              {submitLabel}
-            </Button>
-          </DialogFormFooter>
-        </div>
-      </DialogContent>
-    </Dialog>
+        ))}
+      </div>
+      <DialogFormFooter>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Annuler
+        </Button>
+        <Button type="button" loading={isPending} onClick={() => onSubmit(format, values)}>
+          {submitLabel}
+        </Button>
+      </DialogFormFooter>
+    </div>
   );
 }

@@ -25,19 +25,19 @@ export function ProductGallery({ productId }: { productId: string }) {
       .sort((a, b) => (b.is_primary ? 1 : 0) - (a.is_primary ? 1 : 0) || a.sort_order - b.sort_order);
   }, [attachmentsQuery.data]);
 
-  const [index, setIndex] = useState(0);
+  const [selected, setIndex] = useState(0);
   const [autoplay, setAutoplay] = useState(true);
   const hasMultiple = images.length > 1;
 
-  useEffect(() => {
-    setIndex((current) => Math.min(current, Math.max(images.length - 1, 0)));
-  }, [images.length]);
+  // Un visuel supprimé peut laisser la sélection au-delà du dernier.
+  const lastIndex = Math.max(images.length - 1, 0);
+  const index = Math.min(selected, lastIndex);
 
   useEffect(() => {
     if (!hasMultiple || !autoplay) return;
-    const timer = setInterval(() => setIndex((current) => (current + 1) % images.length), 3500);
+    const timer = setInterval(() => setIndex((current) => (Math.min(current, lastIndex) + 1) % images.length), 3500);
     return () => clearInterval(timer);
-  }, [hasMultiple, autoplay, images.length]);
+  }, [hasMultiple, autoplay, images.length, lastIndex]);
 
   if (attachmentsQuery.isLoading) {
     return <div className="aspect-[4/3] w-full animate-pulse rounded-[14px] border border-border bg-surface-subtle" />;
@@ -89,7 +89,7 @@ export function ProductGallery({ productId }: { productId: string }) {
               title={translate("t.visuelPrecedent")}
               onClick={() => {
                 setAutoplay(false);
-                setIndex((current) => (current - 1 + images.length) % images.length);
+                setIndex((index - 1 + images.length) % images.length);
               }}
               className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[#111111]/55 text-white hover:bg-[#111111]/80"
             >
@@ -100,7 +100,7 @@ export function ProductGallery({ productId }: { productId: string }) {
               title="Visuel suivant"
               onClick={() => {
                 setAutoplay(false);
-                setIndex((current) => (current + 1) % images.length);
+                setIndex((index + 1) % images.length);
               }}
               className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[#111111]/55 text-white hover:bg-[#111111]/80"
             >
