@@ -4,12 +4,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { companyApi } from "../api/company.api";
 import { ApiError } from "@/lib/http/api-error";
-import type { CompanyPaymentMethodPayload, CompanySettingsPayload, ExchangeRatePayload } from "../types";
+import type { CompanyPaymentMethodPayload, CompanySettingsPayload, ExchangeRatePayload, ExchangeSettingPayload } from "../types";
 import { translate } from "@/i18n/translate";
 
 const SETTINGS_KEY = ["company", "settings"] as const;
 const METHODS_KEY = ["company", "payment-methods"] as const;
 const CURRENCIES_KEY = ["company", "currencies"] as const;
+const EXCHANGE_SETTINGS_KEY = ["company", "exchange-settings"] as const;
+const EXCHANGE_QUOTE_KEY = ["company", "exchange-quote"] as const;
 
 function onErr(fallback: string) {
   return (error: unknown) => toast.error(error instanceof ApiError ? error.message : fallback);
@@ -98,8 +100,43 @@ export function useAddExchangeRate() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: CURRENCIES_KEY });
       qc.invalidateQueries({ queryKey: ["reference-data", "currencies"] });
+      qc.invalidateQueries({ queryKey: EXCHANGE_QUOTE_KEY });
       toast.success(translate("toast.tauxDeChangeEnregistre"));
     },
     onError: onErr(translate("toast.enregistrementImpossible")),
+  });
+}
+
+// --- Taux pratiqués ---
+
+export function useExchangeSettings() {
+  return useQuery({ queryKey: EXCHANGE_SETTINGS_KEY, queryFn: () => companyApi.exchangeSettings(), select: (d) => d.data });
+}
+
+export function useExchangeSettingMutations() {
+  const qc = useQueryClient();
+  const succeed = (key: string) => () => {
+    qc.invalidateQueries({ queryKey: EXCHANGE_SETTINGS_KEY });
+    qc.invalidateQueries({ queryKey: EXCHANGE_QUOTE_KEY });
+    toast.success(translate(key));
+  };
+
+  return {
+    save: useMutation({
+      mutationFn: ({ id, payload }: { id?: string; payload: ExchangeSettingPayload }) => (id ? companyApi.updateExchangeSetting(id, payload) : companyApi.createExchangeSetting(payload)),
+      onSuccess: succeed("exchange.saved"),
+      onError: onErr(translate("toast.enregistrementImpossible")),
+    }),
+    remove: useMutation({ mutationFn: (id: string) => companyApi.deleteExchangeSetting(id), onSuccess: succeed("exchange.deleted"), onError: onErr(translate("toast.suppressionImpossible")) }),
+  };
+}
+
+/** Taux d'achat proposé pour une ligne ; aucune demande à devise identique. */
+export function usePurchaseQuote(from?: string, to?: string, clientId?: string) {
+  return useQuery({
+    queryKey: [...EXCHANGE_QUOTE_KEY, from, to, clientId],
+    queryFn: () => companyApi.purchaseQuote({ from: from ?? "", to: to ?? "", client_id: clientId }),
+    select: (d) => d.data,
+    enabled: Boolean(from && to && from !== to),
   });
 }

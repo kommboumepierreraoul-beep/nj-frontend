@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { optionalId, optionalNumber } from "@/lib/zod";
+import { translate } from "@/i18n/translate";
 
 /** Formulaire « Identité de l'entreprise » + « Valeurs par défaut proforma » (miroir de CompanySettingsController::update). */
 export const companySettingsSchema = z.object({
@@ -51,7 +53,32 @@ export const currencySchema = z.object({
 export type CurrencySchema = z.infer<typeof currencySchema>;
 
 export const exchangeRateSchema = z.object({
-  rate_to_xaf: z.coerce.number().gt(0, "Doit être strictement positif."),
+  rate: z.coerce.number().gt(0, "Doit être strictement positif."),
   effective_date: z.string().min(1, "La date d'effet est requise."),
 });
 export type ExchangeRateSchema = z.infer<typeof exchangeRateSchema>;
+
+/** Le mode choisi décide des champs contrôlés : la saisie de l'autre mode n'est pas envoyée. */
+export const exchangeSettingSchema = z
+  .object({
+    currency_id: z.string().uuid(),
+    country_id: optionalId(),
+    mode: z.enum(["MARGIN", "RATES"]),
+    margin_percent: optionalNumber(z.coerce.number()),
+    purchase_rate: optionalNumber(z.coerce.number()),
+    sale_rate: optionalNumber(z.coerce.number()),
+  })
+  .superRefine((values, ctx) => {
+    const refuse = (path: "margin_percent" | "purchase_rate" | "sale_rate", key: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message: translate(key) });
+    if (values.mode === "MARGIN") {
+      if (values.margin_percent === undefined) refuse("margin_percent", "form.error.required");
+      else if (values.margin_percent < 0 || values.margin_percent >= 100) refuse("margin_percent", "exchange.marginError");
+      return;
+    }
+    for (const path of ["purchase_rate", "sale_rate"] as const) {
+      const rate = values[path];
+      if (rate === undefined) refuse(path, "form.error.required");
+      else if (rate <= 0) refuse(path, "exchange.rateError");
+    }
+  });
+export type ExchangeSettingSchema = z.infer<typeof exchangeSettingSchema>;

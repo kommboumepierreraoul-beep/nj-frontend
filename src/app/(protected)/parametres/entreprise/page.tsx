@@ -8,17 +8,20 @@ import { PageHeader } from "@/components/data-display/page-header";
 import { PageSuspense } from "@/components/layout/page-suspense";
 import { TableSection } from "@/components/data-display/table-section";
 import { DataTable, type DataTableColumn } from "@/components/data-display/data-table";
+import { InfoBanner } from "@/components/data-display/info-banner";
 import { ConfirmDialog } from "@/components/forms/confirm-dialog";
 import { CompanyIdentityForm } from "@/modules/company/components/company-identity-form";
 import { PaymentMethodFormDialog } from "@/modules/company/components/payment-method-form-dialog";
 import { ExchangeRateDialog } from "@/modules/company/components/exchange-rate-dialog";
+import { ExchangeSettingsSection } from "@/modules/company/components/exchange-settings-section";
 import {
   useAdminCurrencies,
   useCompanyPaymentMethodMutations,
   useCompanyPaymentMethods,
 } from "@/modules/company/hooks/use-company";
 import type { AdminCurrency, CompanyPaymentMethod } from "@/modules/company/types";
-import { formatDate, formatNumber, toNumber } from "@/lib/format";
+import { formatDate, formatRate, toNumber } from "@/lib/format";
+import { usePermission } from "@/hooks/use-permission";
 import { routes } from "@/config/routes";
 import { translate } from "@/i18n/translate";
 
@@ -152,6 +155,8 @@ function PaymentMethodsSection() {
 function CurrenciesSection() {
   // La liste est gérée par la plateforme ; chaque organisation saisit ses taux.
   const query = useAdminCurrencies();
+  const canManage = usePermission("company_settings.manage");
+  const baseCode = query.data?.find((currency) => currency.base_currency_code)?.base_currency_code;
   const [rateTarget, setRateTarget] = useState<AdminCurrency | null>(null);
 
   const columns: DataTableColumn<AdminCurrency>[] = [
@@ -171,13 +176,15 @@ function CurrenciesSection() {
       key: "rate",
       header: translate("col.lastRate"),
       render: (row) =>
-        toNumber(row.latest_rate_to_xaf) !== null ? (
+        row.code === row.base_currency_code ? (
+          <span className="text-text-tertiary">{translate("exchange.agencyCurrency")}</span>
+        ) : toNumber(row.latest_rate) !== null ? (
           <span>
-            {formatNumber(row.latest_rate_to_xaf, 2)}
+            {translate("exchange.equals", { x: row.code, rate: formatRate(row.latest_rate), base: row.base_currency_code ?? "" })}
             {row.latest_rate_effective_date ? <span className="text-text-tertiary"> · {formatDate(row.latest_rate_effective_date)}</span> : null}
           </span>
         ) : (
-          <span className="text-text-tertiary">{row.code === "XAF" ? "Devise pivot" : "—"}</span>
+          <span className="text-text-tertiary">{translate("exchange.toEnter")}</span>
         ),
     },
     { key: "active", header: translate("col.state"), width: "110px", render: (row) => <Badge tone={row.is_active ? "success" : "neutral"}>{row.is_active ? translate("value.activeF") : translate("value.inactiveF")}</Badge> },
@@ -188,7 +195,7 @@ function CurrenciesSection() {
       align: "right",
       render: (row) => (
         <div className="flex justify-end gap-1">
-          {row.code !== "XAF" ? (
+          {canManage && baseCode && row.code !== baseCode ? (
             <Button variant="ghost" size="icon" title={translate("tooltip.addRate")} onClick={() => setRateTarget(row)}>
               <TrendingUp className="h-4 w-4" />
             </Button>
@@ -199,25 +206,29 @@ function CurrenciesSection() {
   ];
 
   return (
-    <section id="devises" data-tour="company-currencies" className="scroll-mt-24">
-      <TableSection
-        title={translate("section.currencies")}
-        hint={translate("t.proposeesDansLesFormulairesDeCommandeDePaiementEtD")}
-      >
-        <DataTable
-          className="rounded-t-none border-0"
-          columns={columns}
-          data={query.data}
-          isLoading={query.isLoading}
-          isError={query.isError}
-          error={query.error}
-          onRetry={() => query.refetch()}
-          rowKey={(row) => row.id}
-          emptyTitle={translate("page.company.currenciesEmpty")}
-        />
-      </TableSection>
+    <>
+      <section id="devises" data-tour="company-currencies" className="scroll-mt-24">
+        <TableSection
+          title={translate("section.currencies")}
+          hint={baseCode ? translate("exchange.marketHint", { base: baseCode }) : undefined}
+        >
+          {query.data && !baseCode ? <InfoBanner className="rounded-none border-0 border-b">{translate("exchange.noAgencyCurrency")}</InfoBanner> : null}
+          <DataTable
+            className="rounded-t-none border-0"
+            columns={columns}
+            data={query.data}
+            isLoading={query.isLoading}
+            isError={query.isError}
+            error={query.error}
+            onRetry={() => query.refetch()}
+            rowKey={(row) => row.id}
+            emptyTitle={translate("page.company.currenciesEmpty")}
+          />
+        </TableSection>
 
-      <ExchangeRateDialog open={Boolean(rateTarget)} onOpenChange={(open) => !open && setRateTarget(null)} currency={rateTarget} />
-    </section>
+        <ExchangeRateDialog open={Boolean(rateTarget)} onOpenChange={(open) => !open && setRateTarget(null)} currency={rateTarget} />
+      </section>
+      {query.data && baseCode ? <ExchangeSettingsSection currencies={query.data.filter((currency) => currency.code !== baseCode)} baseCode={baseCode} canManage={canManage} /> : null}
+    </>
   );
 }

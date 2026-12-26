@@ -1,5 +1,6 @@
 import { apiClient } from "@/lib/http/api-client";
 import { endpoints } from "@/lib/http/endpoints";
+import { toQueryString } from "@/lib/http/query-string";
 import type { ApiMessage } from "@/types/api";
 import type {
   AdminCurrency,
@@ -7,7 +8,10 @@ import type {
   CompanyPaymentMethodPayload,
   CompanySettings,
   CompanySettingsPayload,
+  ExchangeQuote,
   ExchangeRatePayload,
+  ExchangeSetting,
+  ExchangeSettingPayload,
 } from "../types";
 
 /**
@@ -48,4 +52,10 @@ export const companyApi = {
   currencies: () => apiClient.get<{ data: AdminCurrency[] }>(endpoints.company.currencies),
   addExchangeRate: (id: string, payload: ExchangeRatePayload) =>
     apiClient.post<{ data: AdminCurrency }>(endpoints.company.currencyExchangeRates(id), payload),
+  exchangeSettings: () => apiClient.get<{ data: ExchangeSetting[] }>(endpoints.company.exchangeSettings),
+  createExchangeSetting: (payload: ExchangeSettingPayload) => apiClient.post<{ data: ExchangeSetting }>(endpoints.company.exchangeSettings, payload),
+  updateExchangeSetting: (id: string, payload: ExchangeSettingPayload) => apiClient.put<{ data: ExchangeSetting }>(endpoints.company.exchangeSettingDetail(id), payload),
+  deleteExchangeSetting: (id: string) => apiClient.delete<ApiMessage>(endpoints.company.exchangeSettingDetail(id)),
+  purchaseQuote: (filters: { from: string; to: string; client_id?: string }) =>
+    apiClient.get<{ data: ExchangeQuote }>(`${endpoints.company.exchangeQuote}${toQueryString({ ...filters, direction: "PURCHASE" })}`),
 };

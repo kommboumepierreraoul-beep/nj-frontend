@@ -51,6 +51,9 @@ export const endpoints = {
     paymentMethodDetail: (id: string) => `/company-payment-methods/${id}`,
     currencies: "/currencies",
     currencyExchangeRates: (id: string) => `/currencies/${id}/exchange-rates`,
+    exchangeSettings: "/exchange-settings",
+    exchangeSettingDetail: (id: string) => `/exchange-settings/${id}`,
+    exchangeQuote: "/exchange-quote",
   },
 
   clients: {

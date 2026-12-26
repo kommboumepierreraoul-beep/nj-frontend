@@ -11,9 +11,10 @@ import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-fo
 import { exchangeRateSchema, type ExchangeRateSchema } from "../schemas";
 import { useAddExchangeRate } from "../hooks/use-company";
 import type { AdminCurrency } from "../types";
+import { applyApiErrors } from "@/lib/http/form-errors";
 import { translate } from "@/i18n/translate";
 
-/** Ajoute un taux de change (vers XAF) daté — l'historique est en append seul, la conversion prend toujours le taux le plus récent ≤ date pertinente. */
+/** Ajoute un taux du marché daté, dans la devise de l'agence — l'historique est en append seul, la conversion prend toujours le taux le plus récent ≤ date pertinente. */
 export function ExchangeRateDialog({
   open,
   onOpenChange,
@@ -28,19 +29,20 @@ export function ExchangeRateDialog({
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors },
   } = useForm<ExchangeRateSchema>({
     resolver: zodResolver(exchangeRateSchema),
-    defaultValues: { rate_to_xaf: 0, effective_date: new Date().toISOString().slice(0, 10) },
+    defaultValues: { effective_date: new Date().toISOString().slice(0, 10) },
   });
 
   useEffect(() => {
-    if (open) reset({ rate_to_xaf: 0, effective_date: new Date().toISOString().slice(0, 10) });
+    if (open) reset({ effective_date: new Date().toISOString().slice(0, 10) });
   }, [open, reset]);
 
   function onSubmit(values: ExchangeRateSchema) {
     if (!currency) return;
-    addRate.mutate({ id: currency.id, payload: values }, { onSuccess: () => onOpenChange(false) });
+    addRate.mutate({ id: currency.id, payload: values }, { onSuccess: () => onOpenChange(false), onError: (error) => applyApiErrors(error, setError) });
   }
 
   return (
@@ -48,14 +50,14 @@ export function ExchangeRateDialog({
       <DialogContent className="max-w-[440px] p-0">
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
           <DialogFormHeader
-            title={`Nouveau taux — ${currency?.code ?? ""}`}
-            subtitle={`Combien vaut 1 ${currency?.code ?? translate("t.unite")} en XAF à la date d'effet.`}
+            title={translate("exchange.newMarketRate", { x: currency?.code ?? "" })}
+            subtitle={translate("exchange.newMarketRateHint", { x: currency?.code ?? "", base: currency?.base_currency_code ?? "" })}
             pending={addRate.isPending}
           />
           <div className="space-y-5 px-6 py-5">
             <FormSection cols={2}>
-              <FormField label={translate("field.taux1UniteXXaf")} htmlFor="rate" required error={errors.rate_to_xaf?.message}>
-                <Input id="rate" type="number" step="0.000001" min={0} {...register("rate_to_xaf")} placeholder="605" />
+              <FormField label={translate("exchange.rateLabel", { x: currency?.code ?? "", base: currency?.base_currency_code ?? "" })} htmlFor="rate" required error={errors.rate?.message}>
+                <Input id="rate" type="number" step="any" min={0} {...register("rate")} />
               </FormField>
               <FormField label={translate("field.dateDEffet")} htmlFor="rate-date" required error={errors.effective_date?.message}>
                 <Input id="rate-date" type="date" {...register("effective_date")} />

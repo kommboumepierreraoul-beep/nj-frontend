@@ -79,7 +79,9 @@ export interface AdminCurrency {
   symbol: string | null;
   is_default: boolean;
   is_active: boolean;
-  latest_rate_to_xaf: string | null;
+  /** 1 unité de la devise = X dans la devise de l'agence (`base_currency_code`) ; null si aucun taux n'est saisi. */
+  latest_rate: string | null;
+  base_currency_code: string | null;
   latest_rate_effective_date: string | null;
 }
 
@@ -92,6 +94,33 @@ export interface CurrencyPayload {
 }
 
 export interface ExchangeRatePayload {
-  rate_to_xaf: number;
+  rate: number;
   effective_date: string;
+}
+
+/** Taux pratiqué : une marge sur le taux du marché, ou un taux d'achat et un taux de vente. */
+export interface ExchangeSetting {
+  id: string;
+  currency_id: string;
+  /** Pays du client ; null pour tous les pays. */
+  country_id: string | null;
+  margin_percent: number | string | null;
+  purchase_rate: number | string | null;
+  sale_rate: number | string | null;
+}
+
+/** Toujours complet, en modification aussi. */
+export interface ExchangeSettingPayload {
+  currency_id: string;
+  country_id: string | null;
+  margin_percent: number | null;
+  purchase_rate: number | null;
+  sale_rate: number | null;
+}
+
+/** Taux proposés par l'API : « 1 from = X to ». `applied_rate` null : taux inconnu ; `margin_percent` null : taux précis. */
+export interface ExchangeQuote {
+  market_rate: number | string | null;
+  applied_rate: number | string | null;
+  margin_percent: number | string | null;
 }
