@@ -38,15 +38,3 @@ export function lineMargin(line: LineAmounts, sameCurrency: boolean): number | n
   const margin = quantity * Number(line.unit_price || 0) - Number(line.discount_amount || 0) - quantity * Number(line.purchase_unit_price) * rate;
   return Number.isFinite(margin) ? Math.round(margin * 100) / 100 : null;
 }
-
-interface RatedCurrency {
-  code: string;
-  latest_rate_to_xaf?: string | null;
-}
-
-/** Taux proposé à partir des derniers relevés vers le XAF ; null si l'un des deux manque. */
-export function suggestedRate(from?: RatedCurrency, to?: RatedCurrency): number | null {
-  const toXaf = (currency?: RatedCurrency) => (currency?.code === "XAF" ? 1 : Number(currency?.latest_rate_to_xaf || 0));
-  const [source, target] = [toXaf(from), toXaf(to)];
-  return source > 0 && target > 0 ? Number((source / target).toFixed(6)) : null;
-}

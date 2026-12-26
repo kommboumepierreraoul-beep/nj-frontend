@@ -16,9 +16,11 @@ export function ErrorState({ error, onRetry, className }: { error?: unknown; onR
         ? `${translate("state.error.rateLimited")} ${error.retryAfterSeconds ? translate("state.error.retryIn", { s: error.retryAfterSeconds }) : translate("state.error.retrySoon")}`
         : error.kind === "forbidden"
           ? translate("state.error.forbidden")
-          : error.kind === "network"
-            ? error.message
-            : translate("state.error.generic")
+          : error.kind === "not_found"
+            ? translate("state.error.notFound")
+            : error.kind === "network"
+              ? error.message
+              : translate("state.error.generic")
       : translate("state.error.generic");
 
   return (
@@ -27,7 +29,7 @@ export function ErrorState({ error, onRetry, className }: { error?: unknown; onR
         <AlertTriangle className="h-5 w-5" />
       </span>
       <p className="max-w-sm text-sm text-muted-foreground">{message}</p>
-      {onRetry ? (
+      {onRetry && !(error instanceof ApiError && error.kind === "not_found") ? (
         <Button variant="outline" size="sm" onClick={onRetry}>
           <RotateCw className="h-4 w-4" />
           {translate("action.retry")}

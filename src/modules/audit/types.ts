@@ -7,6 +7,7 @@ export type AuditEntityType =
   | "User"
   | "SalesOrder"
   | "CommissionRule"
+  | "ExchangeSetting"
   | "ShippingRate"
   | "Invoice"
   | "ProductCategory"

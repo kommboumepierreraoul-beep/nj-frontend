@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Controller, useFormContext } from "react-hook-form";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,17 +13,18 @@ import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { SalesOrderItemsSchema } from "../schemas/sales-order-item.schema";
-import { lineMargin, suggestedRate } from "../utils";
+import { lineMargin } from "../utils";
 import { translate } from "@/i18n/translate";
+import { PurchaseRateField } from "./purchase-rate-field";
 
 /**
  * Champs d'une ligne (ou d'une offre) : à placer dans un `FormProvider` dont les valeurs
  * contiennent `items`. `fixedVariantLabel` : ligne existante, dont le produit ne change plus.
+ * `clientId` : son pays peut avoir son propre taux d'achat.
  */
-export function SalesOrderItemFields({ index, currencyId, fixedVariantLabel }: { index: number; currencyId?: string; fixedVariantLabel?: string }) {
+export function SalesOrderItemFields({ index, currencyId, clientId, fixedVariantLabel }: { index: number; currencyId?: string; clientId?: string; fixedVariantLabel?: string }) {
   const {
     register,
-    watch,
     setValue,
     getValues,
     control,
@@ -33,7 +34,8 @@ export function SalesOrderItemFields({ index, currencyId, fixedVariantLabel }: {
   const [pickedVariantLabel, setPickedVariantLabel] = useState<string | null>(null);
 
   const path = `items.${index}` as const;
-  const line = watch(path);
+  // `watch` du contexte resterait figé : le compilateur React garde son premier résultat.
+  const line = useWatch({ control, name: path });
   const rowErrors = errors.items?.[index];
   const orderCurrency = currencies.find((currency) => currency.id === currencyId);
   const purchaseCurrencyId = line?.purchase_currency_id ?? currencyId;
@@ -43,8 +45,8 @@ export function SalesOrderItemFields({ index, currencyId, fixedVariantLabel }: {
 
   function selectPurchaseCurrency(id: string) {
     setValue(`${path}.purchase_currency_id`, id);
-    const rate = suggestedRate(currencies.find((currency) => currency.id === id), orderCurrency);
-    setValue(`${path}.purchase_exchange_rate`, rate ?? undefined);
+    // Le taux saisi valait pour l'ancienne devise.
+    setValue(`${path}.purchase_exchange_rate`, undefined);
   }
 
   return (
@@ -112,13 +114,13 @@ export function SalesOrderItemFields({ index, currencyId, fixedVariantLabel }: {
             <span className="font-semibold text-foreground">{translate("section.achat")}</span> — {translate("t.jamaisVisibleParLeClient")}
           </p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField label={translate("field.fournisseur")} htmlFor={`${path}.supplier_id`} span={2}>
+            <FormField label={translate("field.fournisseur")} htmlFor={`${path}.supplier_id`} error={rowErrors?.supplier_id?.message} span={2}>
               <Controller control={control} name={`${path}.supplier_id`} render={({ field }) => <SupplierPickerField id={field.name} value={field.value} onChange={field.onChange} />} />
             </FormField>
             <FormField label={translate("field.prixDAchatUnitaire")} htmlFor={`${path}.purchase_unit_price`} error={rowErrors?.purchase_unit_price?.message}>
               <Input id={`${path}.purchase_unit_price`} type="number" step="0.0001" min={0} {...register(`${path}.purchase_unit_price`)} />
             </FormField>
-            <FormField label={translate("field.deviseDAchat")} htmlFor={`${path}.purchase_currency_id`}>
+            <FormField label={translate("field.deviseDAchat")} htmlFor={`${path}.purchase_currency_id`} error={rowErrors?.purchase_currency_id?.message}>
               <Select value={purchaseCurrencyId ? String(purchaseCurrencyId) : ""} onValueChange={(value) => selectPurchaseCurrency(value)}>
                 <SelectTrigger id={`${path}.purchase_currency_id`}>
                   <SelectValue placeholder={translate("ph.selectionner")} />
@@ -133,15 +135,7 @@ export function SalesOrderItemFields({ index, currencyId, fixedVariantLabel }: {
               </Select>
             </FormField>
             {sameCurrency ? null : (
-              <FormField
-                label={translate("field.tauxDeChange", { from: currencies.find((currency) => currency.id === purchaseCurrencyId)?.code ?? "", to: orderCurrency?.code ?? "" })}
-                htmlFor={`${path}.purchase_exchange_rate`}
-                required
-                error={rowErrors?.purchase_exchange_rate?.message}
-                span={2}
-              >
-                <Input id={`${path}.purchase_exchange_rate`} type="number" step="any" min={0} {...register(`${path}.purchase_exchange_rate`)} />
-              </FormField>
+              <PurchaseRateField index={index} purchaseCurrency={currencies.find((currency) => currency.id === purchaseCurrencyId)} orderCurrency={orderCurrency} clientId={clientId} />
             )}
             <FormField label={translate("field.moq")} htmlFor={`${path}.moq`} error={rowErrors?.moq?.message}>
               <Input id={`${path}.moq`} type="number" min={1} {...register(`${path}.moq`)} />

@@ -21,6 +21,7 @@ import { SalesOrderItemFields } from "./sales-order-item-fields";
 import { SALES_ORDER_TYPE_LABELS, TRANSPORT_MODE_LABELS } from "../badges";
 import type { SalesOrderItemType, SalesOrderType } from "../types";
 import { useAuthStore } from "@/stores/auth.store";
+import { applyApiErrors } from "@/lib/http/form-errors";
 import { translate } from "@/i18n/translate";
 
 const MAX_OFFERS = 3;
@@ -73,7 +74,9 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
     handleSubmit,
     reset,
     watch,
+    getValues,
     setValue,
+    setError,
     control,
     formState: { errors },
   } = form;
@@ -100,6 +103,12 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
     replace([blankItem(nextType)]);
   }
 
+  // Les taux d'achat des lignes s'expriment dans la devise de la commande.
+  function handleCurrencyChange(nextCurrencyId: string) {
+    setValue("currency_id", nextCurrencyId, { shouldValidate: true });
+    getValues("items").forEach((_, index) => setValue(`items.${index}.purchase_exchange_rate`, undefined));
+  }
+
   function onSubmit(values: SalesOrderSchema) {
     const payload = {
       ...values,
@@ -115,7 +124,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
         notes: item.notes || undefined,
       })),
     };
-    createMutation.mutate(payload, { onSuccess: () => onOpenChange(false) });
+    createMutation.mutate(payload, { onSuccess: () => onOpenChange(false), onError: (error) => applyApiErrors(error, setError) });
   }
 
   return (
@@ -158,7 +167,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
                   control={control}
                   name="currency_id"
                   render={({ field }) => (
-                    <Select value={field.value ? String(field.value) : ""} onValueChange={field.onChange}>
+                    <Select value={field.value ? String(field.value) : ""} onValueChange={handleCurrencyChange}>
                       <SelectTrigger id="currency_id">
                         <SelectValue placeholder={translate("ph.selectionner")} />
                       </SelectTrigger>
@@ -176,10 +185,10 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
               <FormField label={translate("field.dateDeCommande")} htmlFor="order_date" required error={errors.order_date?.message}>
                 <Input id="order_date" type="date" {...register("order_date")} />
               </FormField>
-              <FormField label={translate("field.remise")} htmlFor="discount_amount">
+              <FormField label={translate("field.remise")} htmlFor="discount_amount" error={errors.discount_amount?.message}>
                 <Input id="discount_amount" type="number" step="0.01" min={0} {...register("discount_amount")} placeholder="0" />
               </FormField>
-              <FormField label={translate("field.tva")} htmlFor="tax_rate">
+              <FormField label={translate("field.tva")} htmlFor="tax_rate" error={errors.tax_rate?.message}>
                 <Input id="tax_rate" type="number" step="0.01" min={0} max={100} {...register("tax_rate")} placeholder={translate("ph.0AucuneTva")} />
               </FormField>
               <FormField label={translate("field.validiteJours")} htmlFor="validity_days">
@@ -226,7 +235,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
-                    <SalesOrderItemFields index={index} currencyId={currencyId} />
+                    <SalesOrderItemFields index={index} currencyId={currencyId} clientId={watch("client_id")} />
                   </div>
                 ))}
                 {errors.items?.message ? <p className="text-xs text-destructive">{errors.items.message}</p> : null}

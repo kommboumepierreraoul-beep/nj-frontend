@@ -80,5 +80,6 @@ export const exchangeSettingSchema = z
       if (rate === undefined) refuse(path, "form.error.required");
       else if (rate <= 0) refuse(path, "exchange.rateError");
     }
+    if ((values.sale_rate ?? 0) > (values.purchase_rate ?? 0)) refuse("sale_rate", "exchange.saleAbovePurchase");
   });
 export type ExchangeSettingSchema = z.infer<typeof exchangeSettingSchema>;

@@ -138,7 +138,7 @@ export function ExchangeSettingDialog({
 
             {isMargin ? (
               <FormField label={translate("exchange.margin")} htmlFor="margin_percent" required error={errors.margin_percent?.message}>
-                <Input id="margin_percent" type="number" step="0.01" min={0} max={99.99} {...register("margin_percent")} placeholder="5" />
+                <Input id="margin_percent" type="number" step="0.01" min={0} max={99.99} {...register("margin_percent")} />
               </FormField>
             ) : (
               <FormSection cols={2}>

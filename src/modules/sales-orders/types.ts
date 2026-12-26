@@ -108,13 +108,13 @@ export type SalesOrderItemUpdatePayload = {
   [Key in keyof Omit<SalesOrderItemPayload, "item_type" | "product_variant_id">]?: SalesOrderItemPayload[Key] | null;
 };
 
-/** Montants d'une offre comme si elle était choisie. */
+/** Montants d'une offre comme si elle était choisie ; null quand la commission ne peut pas être calculée. */
 export interface OptionAmount {
   item_id: string;
   option_level: VariantLevel | null;
-  commission_amount: number;
-  tax_amount: number;
-  total_amount: number;
+  commission_amount: number | null;
+  tax_amount: number | null;
+  total_amount: number | null;
   gross_margin: number | null;
 }
 
@@ -314,4 +314,10 @@ export interface RecordPaymentPayload {
 
 export interface VoidPaymentPayload {
   voided_reason: string;
+}
+
+/** Réponse à l'enregistrement d'un paiement : `missing_documents` liste les documents que l'API n'a pas pu produire. */
+export interface RecordedPayment {
+  data: SalesOrderPayment;
+  missing_documents?: ("FACTURE" | "RECU")[];
 }

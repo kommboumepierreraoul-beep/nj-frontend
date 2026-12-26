@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { salesOrdersApi } from "../api/sales-orders.api";
 import { ApiError } from "@/lib/http/api-error";
 import type { RecordPaymentPayload, SalesOrderPaymentListFilters, VoidPaymentPayload } from "../types";
+import { notifyPaymentRecorded } from "../payment-toast";
 import { translate } from "@/i18n/translate";
 
 function paymentsKey(id: string) {
@@ -29,7 +30,7 @@ export function useRecordSalesOrderPayment(id: string) {
       queryClient.invalidateQueries({ queryKey: paymentsKey(id) });
       queryClient.invalidateQueries({ queryKey: ["sales-orders", "detail", id] });
       queryClient.invalidateQueries({ queryKey: ["sales-orders", "invoices", id] });
-      toast.success(data.data.direction === "REMBOURSEMENT" ? translate("t.remboursementEnregistre") : translate("t.encaissementEnregistre"));
+      notifyPaymentRecorded(data, "t.encaissementEnregistre");
     },
     onError: (error) => toast.error(error instanceof ApiError ? error.message : translate("toast.enregistrementImpossible")),
   });

@@ -12,9 +12,9 @@ import { FormField, FormSection } from "@/components/forms/form-section";
 import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-form-chrome";
 import { invoicePaymentSchema, type InvoicePaymentSchema } from "../schemas/invoice-payment.schema";
 import { useRecordInvoicePayment } from "../hooks/use-invoice-mutations";
-import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
 import { PAYMENT_METHOD_LABELS } from "@/modules/sales-orders/badges";
 import type { Invoice } from "../types";
+import { applyApiErrors } from "@/lib/http/form-errors";
 import { translate } from "@/i18n/translate";
 
 /**
@@ -27,13 +27,15 @@ export function RecordInvoicePaymentDialog({
   onOpenChange,
   salesOrderId,
   invoice,
+  isCancelled,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   salesOrderId: string;
   invoice: Invoice | null;
+  /** Commande annulée : seul un remboursement reste possible. */
+  isCancelled: boolean;
 }) {
-  const currencies = useCurrencies();
   const mutation = useRecordInvoicePayment(salesOrderId);
 
   const {
@@ -41,6 +43,7 @@ export function RecordInvoicePaymentDialog({
     handleSubmit,
     reset,
     watch,
+    setError,
     control,
     formState: { errors },
   } = useForm<InvoicePaymentSchema>({
@@ -50,9 +53,9 @@ export function RecordInvoicePaymentDialog({
 
   useEffect(() => {
     if (open && invoice) {
-      reset({ direction: "ENCAISSEMENT", currency_id: invoice.currency.id, paid_at: new Date().toISOString().slice(0, 16) });
+      reset({ direction: isCancelled ? "REMBOURSEMENT" : "ENCAISSEMENT", currency_id: invoice.currency.id, paid_at: new Date().toISOString().slice(0, 16) });
     }
-  }, [open, invoice, reset]);
+  }, [open, invoice, isCancelled, reset]);
 
   const direction = watch("direction");
 
@@ -61,7 +64,7 @@ export function RecordInvoicePaymentDialog({
   function onSubmit(values: InvoicePaymentSchema) {
     if (!invoice) return;
     const payload = { ...values, external_reference: values.external_reference || undefined, notes: values.notes || undefined };
-    mutation.mutate({ invoiceId: invoice.id, payload }, { onSuccess: () => onOpenChange(false) });
+    mutation.mutate({ invoiceId: invoice.id, payload }, { onSuccess: () => onOpenChange(false), onError: (error) => applyApiErrors(error, setError) });
   }
 
   return (
@@ -70,6 +73,7 @@ export function RecordInvoicePaymentDialog({
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader title={`Paiement — ${invoice.invoice_number}`} pending={mutation.isPending} />
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+            {isCancelled ? <p className="text-xs text-muted-foreground">{translate("payment.cancelledOrder")}</p> : null}
             <FormSection cols={2}>
               <FormField label={translate("field.sensDuMouvement")} htmlFor="direction">
                 <Controller
@@ -81,35 +85,15 @@ export function RecordInvoicePaymentDialog({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="ENCAISSEMENT">{translate("t.encaissement")}</SelectItem>
+                        {isCancelled ? null : <SelectItem value="ENCAISSEMENT">{translate("t.encaissement")}</SelectItem>}
                         <SelectItem value="REMBOURSEMENT">{translate("t.remboursement")}</SelectItem>
                       </SelectContent>
                     </Select>
                   )}
                 />
               </FormField>
-              <FormField label={translate("field.montant")} htmlFor="amount" required error={errors.amount?.message}>
+              <FormField label={`${translate("field.montant")} (${invoice.currency.code})`} htmlFor="amount" required error={errors.amount?.message}>
                 <Input id="amount" type="number" step="0.01" min={0.01} {...register("amount")} />
-              </FormField>
-              <FormField label={translate("ph.devise")} htmlFor="currency_id" required error={errors.currency_id?.message}>
-                <Controller
-                  control={control}
-                  name="currency_id"
-                  render={({ field }) => (
-                    <Select value={field.value ? String(field.value) : ""} onValueChange={field.onChange}>
-                      <SelectTrigger id="currency_id">
-                        <SelectValue placeholder={translate("ph.selectionner")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {(currencies.data ?? []).map((currency) => (
-                          <SelectItem key={currency.id} value={String(currency.id)}>
-                            {currency.code}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
               </FormField>
               <FormField label={translate("field.methodeDePaiement")} htmlFor="payment_method" required error={errors.payment_method?.message}>
                 <Controller
@@ -145,7 +129,7 @@ export function RecordInvoicePaymentDialog({
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={mutation.isPending}>
-              {direction === "REMBOURSEMENT" ? "Enregistrer le remboursement" : "Enregistrer l'encaissement"}
+              {translate(direction === "REMBOURSEMENT" ? "payment.recordRefund" : "payment.record")}
             </Button>
           </DialogFormFooter>
         </form>

@@ -6,7 +6,7 @@ import { translate } from "@/i18n/translate";
 /** Doc/spec_pages_audit.md § 1.1 — un module ne part jamais dans la requête API (`entity_type` seul le fait) : sert uniquement à présélectionner la liste des `entity_type` du sélecteur suivant (option (a) recommandée par la spec). */
 export const MODULE_ENTITY_TYPES: Record<AuditModule, AuditEntityType[]> = {
   users: ["User"],
-  sales_orders: ["SalesOrder", "CommissionRule", "ShippingRate"],
+  sales_orders: ["SalesOrder", "CommissionRule", "ExchangeSetting", "ShippingRate"],
   invoices: ["Invoice"],
   products: ["ProductCategory", "Product", "ProductAttribute", "ProductAttributeValue", "ProductVariant", "ProductVariantAttributeValue", "ProductSupplier", "ProductPriceHistory", "Tag"],
   suppliers: ["Supplier", "SupplierContact", "SupplierBankAccount", "SupplierDocument", "SupplierEvaluation", "SupplierCommunicationLog", "Rfq", "RfqItem", "RfqSupplier", "RfqSupplierQuote", "PurchaseOrder", "PurchaseOrderItem"],
@@ -50,6 +50,7 @@ export const ENTITY_TYPE_LABELS: Record<AuditEntityType, string> = {
   get User() { return translate("badge.audit.entityType.User"); },
   get SalesOrder() { return translate("badge.audit.entityType.SalesOrder"); },
   get CommissionRule() { return translate("badge.audit.entityType.CommissionRule"); },
+  get ExchangeSetting() { return translate("badge.audit.entityType.ExchangeSetting"); },
   get ShippingRate() { return translate("badge.audit.entityType.ShippingRate"); },
   get Invoice() { return translate("badge.audit.entityType.Invoice"); },
   get ProductCategory() { return translate("badge.audit.entityType.ProductCategory"); },

@@ -17,6 +17,7 @@ import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
 import { useAuthStore } from "@/stores/auth.store";
 import { SHIPPING_MODE_LABELS } from "../badges";
 import type { ShippingRate } from "../types";
+import { applyApiErrors } from "@/lib/http/form-errors";
 import { translate } from "@/i18n/translate";
 
 export function ShippingRateFormDialog({ open, onOpenChange, rate }: { open: boolean; onOpenChange: (open: boolean) => void; rate?: ShippingRate | null }) {
@@ -31,6 +32,7 @@ export function ShippingRateFormDialog({ open, onOpenChange, rate }: { open: boo
     register,
     handleSubmit,
     reset,
+    setError,
     watch,
     setValue,
     control,
@@ -59,10 +61,11 @@ export function ShippingRateFormDialog({ open, onOpenChange, rate }: { open: boo
   const isActive = watch("is_active");
 
   function onSubmit(values: ShippingRateSchema) {
+    const options = { onSuccess: () => onOpenChange(false), onError: (error: unknown) => applyApiErrors(error, setError) };
     if (isEdit && rate) {
-      updateMutation.mutate(values, { onSuccess: () => onOpenChange(false) });
+      updateMutation.mutate(values, options);
     } else {
-      createMutation.mutate(values, { onSuccess: () => onOpenChange(false) });
+      createMutation.mutate(values, options);
     }
   }
 

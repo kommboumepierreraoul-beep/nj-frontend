@@ -12,6 +12,7 @@ import { salesOrderItemsSchema, type SalesOrderItemSchema, type SalesOrderItemsS
 import { useCreateSalesOrderItem, useUpdateSalesOrderItem } from "../hooks/use-sales-order-items";
 import { SalesOrderItemFields } from "./sales-order-item-fields";
 import type { SalesOrder, SalesOrderItem } from "../types";
+import { applyApiErrors } from "@/lib/http/form-errors";
 import { translate } from "@/i18n/translate";
 
 function toFormValues(item: SalesOrderItem): SalesOrderItemSchema {
@@ -51,7 +52,7 @@ export function SalesOrderItemDialog({ open, onOpenChange, salesOrder, item }: {
 
   function onSubmit({ items: [values] }: SalesOrderItemsSchema) {
     if (!values) return;
-    const options = { onSuccess: () => onOpenChange(false) };
+    const options = { onSuccess: () => onOpenChange(false), onError: (error: unknown) => applyApiErrors(error, form.setError, "items.0.") };
     if (!item) {
       createMutation.mutate({ ...values, label: values.label || undefined }, options);
       return;
@@ -90,6 +91,7 @@ export function SalesOrderItemDialog({ open, onOpenChange, salesOrder, item }: {
               <SalesOrderItemFields
                 index={0}
                 currencyId={salesOrder.currency.id}
+                clientId={salesOrder.client.id}
                 fixedVariantLabel={item?.product_variant ? `${item.product_variant.sku} — ${item.product_variant.name}` : undefined}
               />
               {item ? (

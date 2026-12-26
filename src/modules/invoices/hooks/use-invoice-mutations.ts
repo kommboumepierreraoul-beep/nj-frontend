@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { invoicesApi } from "../api/invoices.api";
 import { ApiError } from "@/lib/http/api-error";
 import type { CreditNotePayload, InvoicePaymentPayload, ProformaComparativeProposalPayload } from "../types";
+import { notifyPaymentRecorded } from "@/modules/sales-orders/payment-toast";
 import { translate } from "@/i18n/translate";
 
 /**
@@ -51,7 +52,7 @@ export function useRecordInvoicePayment(salesOrderId: string) {
     mutationFn: ({ invoiceId, payload }: { invoiceId: string; payload: InvoicePaymentPayload }) => invoicesApi.recordPayment(invoiceId, payload),
     onSuccess: (data) => {
       invalidateSalesOrderRelated(queryClient, salesOrderId);
-      toast.success(data.data.direction === "REMBOURSEMENT" ? translate("t.remboursementEnregistre") : translate("t.paiementEnregistre"));
+      notifyPaymentRecorded(data, "t.paiementEnregistre");
     },
     onError: (error) => toast.error(error instanceof ApiError ? error.message : translate("toast.enregistrementImpossible")),
   });

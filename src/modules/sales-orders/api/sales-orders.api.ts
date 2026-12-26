@@ -4,6 +4,7 @@ import { toQueryString } from "@/lib/http/query-string";
 import type { ApiCollection, ApiMessage } from "@/types/api";
 import type {
   ChangeStatusPayload,
+  RecordedPayment,
   RecordPaymentPayload,
   SalesOrder,
   SalesOrderCreatePayload,
@@ -34,7 +35,7 @@ export const salesOrdersApi = {
   removeItem: (id: string, itemId: string) => apiClient.delete<ApiMessage>(endpoints.salesOrders.itemDetail(id, itemId)),
 
   payments: (id: string) => apiClient.get<{ data: SalesOrderPayment[] }>(endpoints.salesOrders.payments(id)),
-  recordPayment: (id: string, payload: RecordPaymentPayload) => apiClient.post<{ data: SalesOrderPayment }>(endpoints.salesOrders.payments(id), payload),
+  recordPayment: (id: string, payload: RecordPaymentPayload) => apiClient.post<RecordedPayment>(endpoints.salesOrders.payments(id), payload),
   voidPayment: (id: string, paymentId: string, payload: VoidPaymentPayload) =>
     apiClient.post<{ data: SalesOrderPayment }>(endpoints.salesOrders.voidPayment(id, paymentId), payload),
 

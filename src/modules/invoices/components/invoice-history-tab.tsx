@@ -176,7 +176,7 @@ export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
         invoiceId={creditNoteTarget?.id ?? null}
         currencyCode={salesOrder.currency.code}
       />
-      <RecordInvoicePaymentDialog open={Boolean(paymentTarget)} onOpenChange={(open) => !open && setPaymentTarget(null)} salesOrderId={salesOrder.id} invoice={paymentTarget} />
+      <RecordInvoicePaymentDialog open={Boolean(paymentTarget)} onOpenChange={(open) => !open && setPaymentTarget(null)} salesOrderId={salesOrder.id} invoice={paymentTarget} isCancelled={salesOrder.status === "ANNULEE"} />
     </div>
   );
 }

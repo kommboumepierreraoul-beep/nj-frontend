@@ -5,6 +5,7 @@ import { Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DataTable, type DataTableColumn } from "@/components/data-display/data-table";
+import { InfoBanner } from "@/components/data-display/info-banner";
 import { ConfirmDialog } from "@/components/forms/confirm-dialog";
 import { usePermission } from "@/hooks/use-permission";
 import { VARIANT_LEVEL_LABELS } from "@/modules/products/badges";
@@ -125,6 +126,7 @@ export function SalesOrderItemsTab({ salesOrder }: { salesOrder: SalesOrder }) {
           </Button>
         ) : null}
       </div>
+      {salesOrder.option_amounts?.some((option) => option.total_amount === null) ? <InfoBanner>{translate("t.offerAmountsUnknown")}</InfoBanner> : null}
       <DataTable columns={columns} data={items} rowKey={(row) => row.id} emptyTitle={translate("t.aucuneLigne")} />
       <SalesOrderItemDialog open={formOpen} onOpenChange={setFormOpen} salesOrder={salesOrder} item={editing} />
       <ConfirmDialog

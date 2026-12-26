@@ -77,7 +77,7 @@ export function SalesOrderPaymentsTab({ salesOrder }: { salesOrder: SalesOrder }
         <p className="text-[12.5px] text-muted-foreground">{hint}</p>
         <Button size="sm" onClick={() => setFormOpen(true)}>
           <Plus className="h-4 w-4" />
-          Enregistrer un encaissement
+          {translate(salesOrder.status === "ANNULEE" ? "payment.recordRefund" : "payment.record")}
         </Button>
       </div>
 
