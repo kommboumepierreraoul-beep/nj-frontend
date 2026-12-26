@@ -13,12 +13,16 @@ import { FormField, FormSection } from "@/components/forms/form-section";
 import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-form-chrome";
 import { shippingRateSchema, type ShippingRateSchema } from "../schemas/shipping-rate.schema";
 import { useCreateShippingRate, useUpdateShippingRate } from "../hooks/use-shipping-rate-mutations";
+import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
+import { useAuthStore } from "@/stores/auth.store";
 import { SHIPPING_MODE_LABELS } from "../badges";
 import type { ShippingRate } from "../types";
 import { translate } from "@/i18n/translate";
 
 export function ShippingRateFormDialog({ open, onOpenChange, rate }: { open: boolean; onOpenChange: (open: boolean) => void; rate?: ShippingRate | null }) {
   const isEdit = Boolean(rate);
+  const currencies = useCurrencies();
+  const defaultCurrencyId = useAuthStore((state) => state.user?.organization?.default_currency_id) ?? undefined;
   const createMutation = useCreateShippingRate();
   const updateMutation = useUpdateShippingRate(rate?.id ?? "");
   const isPending = createMutation.isPending || updateMutation.isPending;
@@ -42,14 +46,15 @@ export function ShippingRateFormDialog({ open, onOpenChange, rate }: { open: boo
             min_quantity: rate.min_quantity,
             max_quantity: rate.max_quantity ?? undefined,
             rate: rate.rate,
+            currency_id: rate.currency_id ?? defaultCurrencyId,
             unit: rate.unit,
             lead_time_label: rate.lead_time_label,
             is_active: rate.is_active,
             sort_order: rate.sort_order,
           }
-        : { mode: "AERIEN", is_active: true },
+        : { mode: "AERIEN", is_active: true, currency_id: defaultCurrencyId },
     );
-  }, [open, rate, reset]);
+  }, [open, rate, reset, defaultCurrencyId]);
 
   const isActive = watch("is_active");
 
@@ -97,8 +102,28 @@ export function ShippingRateFormDialog({ open, onOpenChange, rate }: { open: boo
               <FormField label={translate("field.quantiteMaximum")} htmlFor="max_quantity" error={errors.max_quantity?.message}>
                 <Input id="max_quantity" type="number" step="0.01" min={0} {...register("max_quantity")} placeholder={translate("ph.illimiteSiVide")} />
               </FormField>
-              <FormField label={translate("field.tarifFcfa")} htmlFor="rate" required error={errors.rate?.message}>
+              <FormField label={translate("field.tarif")} htmlFor="rate" required error={errors.rate?.message}>
                 <Input id="rate" type="number" step="0.01" min={0} {...register("rate")} />
+              </FormField>
+              <FormField label={translate("ph.devise")} htmlFor="currency_id" required error={errors.currency_id?.message}>
+                <Controller
+                  control={control}
+                  name="currency_id"
+                  render={({ field }) => (
+                    <Select value={field.value ?? ""} onValueChange={field.onChange}>
+                      <SelectTrigger id="currency_id">
+                        <SelectValue placeholder={translate("ph.selectionner")} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(currencies.data ?? []).map((currency) => (
+                          <SelectItem key={currency.id} value={currency.id}>
+                            {currency.code}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
               </FormField>
               <FormField label={translate("field.ordreDAffichage")} htmlFor="sort_order">
                 <Input id="sort_order" type="number" {...register("sort_order")} />

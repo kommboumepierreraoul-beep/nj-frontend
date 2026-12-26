@@ -27,7 +27,7 @@ import {
   VALUE_SEGMENT_TONES,
 } from "@/modules/clients/badges";
 import { routes } from "@/config/routes";
-import { formatCurrency, formatDate } from "@/lib/format";
+import { formatDate, formatPercent } from "@/lib/format";
 import { formatCountryLabel } from "@/lib/countries";
 import { translate } from "@/i18n/translate";
 import { isUuid } from "@/lib/uuid";
@@ -107,7 +107,7 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
         <InfoItem label={translate("t.validiteProforma")} value={client.proforma_validity_days ? translate("t.xJours", { x: client.proforma_validity_days }) : translate("t.defaut7Jours")} />
         <InfoItem
           label={translate("t.commission")}
-          value={client.has_custom_commission && client.custom_commission_rate !== null ? `${translate("t.derogatoireLabel")} — ${formatCurrency(client.custom_commission_rate)}` : translate("t.baremeStandard")}
+          value={client.has_custom_commission && client.custom_commission_rate !== null ? `${translate("t.derogatoireLabel")} — ${formatPercent(client.custom_commission_rate, 2)}` : translate("t.baremeStandard")}
         />
         <InfoItem label={translate("t.creeLe")} value={formatDate(client.created_at)} />
         {client.internal_notes ? <InfoItem label={translate("field.notesInternes")} value={client.internal_notes} className="sm:col-span-2 lg:col-span-3" /> : null}

@@ -7,6 +7,7 @@ export const shippingRateSchema = z
     min_quantity: z.coerce.number().min(0, "Doit être positif ou nul."),
     max_quantity: z.coerce.number().optional(),
     rate: z.coerce.number().min(0, "Doit être positif ou nul."),
+    currency_id: z.string({ message: "La devise est requise." }).uuid({ message: "La devise est requise." }),
     unit: z.string().min(1, "L'unité est requise.").max(20),
     lead_time_label: z.string().min(1, "Le délai indicatif est requis.").max(255),
     is_active: z.boolean().optional(),

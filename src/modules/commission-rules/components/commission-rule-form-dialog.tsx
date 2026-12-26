@@ -14,6 +14,7 @@ import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-fo
 import { commissionRuleSchema, type CommissionRuleSchema } from "../schemas/commission-rule.schema";
 import { useCreateCommissionRule, useUpdateCommissionRule } from "../hooks/use-commission-rule-mutations";
 import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
+import { useAuthStore } from "@/stores/auth.store";
 import { COMMISSION_TYPE_LABELS } from "@/modules/sales-orders/badges";
 import type { CommissionRule } from "../types";
 import { translate } from "@/i18n/translate";
@@ -22,6 +23,7 @@ import { translate } from "@/i18n/translate";
 export function CommissionRuleFormDialog({ open, onOpenChange, rule }: { open: boolean; onOpenChange: (open: boolean) => void; rule?: CommissionRule | null }) {
   const isEdit = Boolean(rule);
   const currencies = useCurrencies();
+  const defaultCurrencyId = useAuthStore((state) => state.user?.organization?.default_currency_id) ?? undefined;
   const createMutation = useCreateCommissionRule();
   const updateMutation = useUpdateCommissionRule(rule?.id ?? "");
   const isPending = createMutation.isPending || updateMutation.isPending;
@@ -49,13 +51,13 @@ export function CommissionRuleFormDialog({ open, onOpenChange, rule }: { open: b
             max_amount: rule.max_amount ?? undefined,
             commission_type: rule.commission_type,
             rate_or_amount: rule.rate_or_amount,
-            currency_id: rule.currency?.id,
+            currency_id: rule.currency_id ?? defaultCurrencyId,
             is_active: rule.is_active,
             sort_order: rule.sort_order,
           }
-        : { commission_type: "POURCENTAGE", is_active: true },
+        : { commission_type: "POURCENTAGE", is_active: true, currency_id: defaultCurrencyId },
     );
-  }, [open, rule, reset]);
+  }, [open, rule, reset, defaultCurrencyId]);
 
   const isActive = watch("is_active");
 
@@ -106,18 +108,18 @@ export function CommissionRuleFormDialog({ open, onOpenChange, rule }: { open: b
               <FormField label={translate("field.tauxOuMontantFixe")} htmlFor="rate_or_amount" required error={errors.rate_or_amount?.message}>
                 <Input id="rate_or_amount" type="number" step="0.01" min={0} {...register("rate_or_amount")} />
               </FormField>
-              <FormField label={translate("ph.devise")} htmlFor="currency_id">
+              <FormField label={translate("ph.devise")} htmlFor="currency_id" required error={errors.currency_id?.message}>
                 <Controller
                   control={control}
                   name="currency_id"
                   render={({ field }) => (
-                    <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(value || undefined)}>
+                    <Select value={field.value ?? ""} onValueChange={field.onChange}>
                       <SelectTrigger id="currency_id">
-                        <SelectValue placeholder={translate("ph.nonRenseignee")} />
+                        <SelectValue placeholder={translate("ph.selectionner")} />
                       </SelectTrigger>
                       <SelectContent>
                         {(currencies.data ?? []).map((currency) => (
-                          <SelectItem key={currency.id} value={String(currency.id)}>
+                          <SelectItem key={currency.id} value={currency.id}>
                             {currency.code}
                           </SelectItem>
                         ))}

@@ -11,3 +11,9 @@ export function useCurrencies() {
     staleTime: 5 * 60 * 1000,
   });
 }
+
+/** Code d'une devise à partir de son identifiant ; sans identifiant, celui de l'organisation active. */
+export function useCurrencyCode() {
+  const { data } = useCurrencies();
+  return (id?: string | null) => data?.find((currency) => (id ? currency.id === id : currency.is_default))?.code;
+}

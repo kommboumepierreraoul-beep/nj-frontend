@@ -18,6 +18,7 @@ import { useCreateClient, useUpdateClient } from "../hooks/use-client-mutations"
 import { useClientCategories } from "../hooks/use-client-categories";
 import { useCountries } from "@/modules/reference-data/hooks/use-countries";
 import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
+import { applyApiErrors } from "@/lib/http/form-errors";
 import { countryFlagEmoji } from "@/lib/countries";
 import { CLIENT_STATUS_LABELS, CLIENT_TYPE_LABELS, CLIENT_LANGUAGE_LABELS, BILLING_MODE_LABELS } from "../badges";
 import { ClientPickerField } from "./client-picker-field";
@@ -57,6 +58,7 @@ export function ClientFormDialog({
     reset,
     watch,
     setValue,
+    setError,
     control,
     formState: { errors },
   } = useForm<ClientSchema>({
@@ -118,11 +120,8 @@ export function ClientFormDialog({
       internal_notes: values.internal_notes || undefined,
       custom_commission_rate: values.has_custom_commission ? values.custom_commission_rate : undefined,
     };
-    if (isEdit && client) {
-      updateMutation.mutate(payload, { onSuccess: () => onOpenChange(false) });
-    } else {
-      createMutation.mutate(payload, { onSuccess: () => onOpenChange(false) });
-    }
+    const mutation = isEdit ? updateMutation : createMutation;
+    mutation.mutate(payload, { onSuccess: () => onOpenChange(false), onError: (error) => applyApiErrors(error, setError) });
   }
 
   return (
@@ -300,7 +299,7 @@ export function ClientFormDialog({
               </div>
               {hasCustomCommission ? (
                 <FormField label={translate("field.tauxForfaitDerogatoire")} htmlFor="custom_commission_rate" required error={errors.custom_commission_rate?.message} span={2}>
-                  <Input id="custom_commission_rate" type="number" step="0.01" {...register("custom_commission_rate")} disabled={isEdit} />
+                  <Input id="custom_commission_rate" type="number" step="0.01" min={0} max={100} {...register("custom_commission_rate")} />
                 </FormField>
               ) : null}
             </FormSection>

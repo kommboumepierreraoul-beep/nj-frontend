@@ -36,7 +36,7 @@ import { BILLING_MODE_LABELS } from "@/modules/clients/badges";
 import { nextStatuses } from "@/modules/sales-orders/utils";
 import { usePermission } from "@/hooks/use-permission";
 import { routes } from "@/config/routes";
-import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
+import { formatCurrency, formatDate, formatDateTime, formatPercent } from "@/lib/format";
 import { exportRows, exportStamp, type ExportFormat } from "@/lib/export";
 import { ApiError } from "@/lib/http/api-error";
 import { cn } from "@/lib/utils";
@@ -205,7 +205,7 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
             label={translate("t.commissionFigee")}
             value={
               salesOrder.commission_amount !== null
-                ? `${formatCurrency(salesOrder.commission_amount, salesOrder.currency.code)}${salesOrder.commission_type ? ` (${COMMISSION_TYPE_LABELS[salesOrder.commission_type]}${salesOrder.commission_rate_applied !== null ? ` — ${salesOrder.commission_rate_applied}${salesOrder.commission_type === "POURCENTAGE" ? "%" : ""}` : ""})` : ""}${salesOrder.commission_rule ? ` — ${salesOrder.commission_rule.label}` : ""}`
+                ? `${formatCurrency(salesOrder.commission_amount, salesOrder.currency.code)}${salesOrder.commission_type ? ` (${COMMISSION_TYPE_LABELS[salesOrder.commission_type]}${salesOrder.commission_rate_applied !== null ? ` — ${salesOrder.commission_type === "POURCENTAGE" ? formatPercent(salesOrder.commission_rate_applied, 4) : formatCurrency(salesOrder.commission_rate_applied, salesOrder.currency.code)}` : ""})` : ""}${salesOrder.commission_rule ? ` — ${salesOrder.commission_rule.label}` : ""}`
                 : null
             }
           />
@@ -213,7 +213,7 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
             label={translate("guide.p.tva")}
             value={
               salesOrder.tax_rate !== null
-                ? `${formatCurrency(salesOrder.tax_amount, salesOrder.currency.code)} (${Number(salesOrder.tax_rate)}%)`
+                ? `${formatCurrency(salesOrder.tax_amount, salesOrder.currency.code)} (${formatPercent(salesOrder.tax_rate, 2)})`
                 : null
             }
           />

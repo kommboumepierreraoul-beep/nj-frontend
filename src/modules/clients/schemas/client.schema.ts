@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { optionalId, optionalNumber } from "@/lib/zod";
+import { translate } from "@/i18n/translate";
 
 /**
  * Reprend le formulaire « Client » (Doc/spec_pages_clients.md § 3). La règle
@@ -21,18 +22,21 @@ export const clientSchema = z
     referred_by_client_id: optionalId(),
     billing_mode: z.enum(["COMMISSION_VISIBLE", "PRIX_GLOBAL"]),
     has_custom_commission: z.boolean(),
-    custom_commission_rate: z.coerce.number().optional(),
+    custom_commission_rate: optionalNumber(z.coerce.number()),
     proforma_validity_days: optionalNumber(z.coerce.number().int().min(1, "Au moins 1.")),
     status: z.enum(["ACTIF", "INACTIF", "VIP", "BLOQUE"]),
     internal_notes: z.string().optional().or(z.literal("")),
   })
   .superRefine((values, ctx) => {
-    if (values.has_custom_commission && (values.custom_commission_rate === undefined || Number.isNaN(values.custom_commission_rate))) {
+    if (!values.has_custom_commission) return;
+    if (values.custom_commission_rate === undefined) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["custom_commission_rate"],
         message: "Requis lorsque la commission dérogatoire est activée.",
       });
+    } else if (values.custom_commission_rate < 0 || values.custom_commission_rate > 100) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["custom_commission_rate"], message: translate("form.error.percent") });
     }
   });
 

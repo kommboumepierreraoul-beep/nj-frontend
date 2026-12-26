@@ -12,6 +12,7 @@ import { ShippingRateFormDialog } from "@/modules/shipping-rates/components/ship
 import { useShippingRates } from "@/modules/shipping-rates/hooks/use-shipping-rates";
 import { useDeleteShippingRate } from "@/modules/shipping-rates/hooks/use-shipping-rate-mutations";
 import { SHIPPING_MODE_LABELS } from "@/modules/shipping-rates/badges";
+import { useCurrencyCode } from "@/modules/reference-data/hooks/use-currencies";
 import { formatCurrency } from "@/lib/format";
 import { routes } from "@/config/routes";
 import type { ShippingRate, ShippingRateListFilters } from "@/modules/shipping-rates/types";
@@ -21,6 +22,7 @@ import { translate } from "@/i18n/translate";
 export default function ShippingRatesPage() {
   const [filters, setFilters] = useState<ShippingRateListFilters>({});
   const query = useShippingRates(filters);
+  const currencyCode = useCurrencyCode();
   const deleteMutation = useDeleteShippingRate();
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<ShippingRate | null>(null);
@@ -31,7 +33,7 @@ export default function ShippingRatesPage() {
   const columns: DataTableColumn<ShippingRate>[] = [
     { key: "mode", header: translate("col.mode"), render: (row) => <Badge tone="neutral">{SHIPPING_MODE_LABELS[row.mode]}</Badge> },
     { key: "range", header: translate("col.qtyRange"), render: (row) => `${row.min_quantity} → ${row.max_quantity !== null ? row.max_quantity : translate("value.unlimited")} ${row.unit}` },
-    { key: "rate", header: translate("col.rate"), render: (row) => `${formatCurrency(row.rate)} / ${row.unit}` },
+    { key: "rate", header: translate("col.rate"), render: (row) => `${formatCurrency(row.rate, currencyCode(row.currency_id))} / ${row.unit}` },
     { key: "lead_time", header: translate("col.leadTime"), render: (row) => row.lead_time_label },
     { key: "status", header: translate("col.status"), render: (row) => <Badge tone={row.is_active ? "success" : "neutral"}>{row.is_active ? translate("value.active") : translate("value.inactive")}</Badge> },
     {

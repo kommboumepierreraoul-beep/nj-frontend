@@ -11,7 +11,8 @@ import { CommissionRuleFormDialog } from "@/modules/commission-rules/components/
 import { useCommissionRules } from "@/modules/commission-rules/hooks/use-commission-rules";
 import { useDeleteCommissionRule } from "@/modules/commission-rules/hooks/use-commission-rule-mutations";
 import { COMMISSION_TYPE_LABELS } from "@/modules/sales-orders/badges";
-import { formatCurrency } from "@/lib/format";
+import { useCurrencyCode } from "@/modules/reference-data/hooks/use-currencies";
+import { formatCurrency, formatPercent } from "@/lib/format";
 import { routes } from "@/config/routes";
 import type { CommissionRule } from "@/modules/commission-rules/types";
 import { translate } from "@/i18n/translate";
@@ -19,6 +20,7 @@ import { translate } from "@/i18n/translate";
 /** Doc/spec_pages_commandes.md § 3 « Paramètres → Commissions » — tableau ordonné par `sort_order`, suppression non bloquée par l'API mais désactiver plutôt que supprimer est recommandé pour garder une trace lisible. */
 export default function CommissionRulesPage() {
   const query = useCommissionRules();
+  const currencyCode = useCurrencyCode();
   const deleteMutation = useDeleteCommissionRule();
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<CommissionRule | null>(null);
@@ -31,11 +33,11 @@ export default function CommissionRulesPage() {
     {
       key: "range",
       header: translate("col.amountRange"),
-      render: (row) => `${formatCurrency(row.min_amount, row.currency?.code)} → ${row.max_amount !== null ? formatCurrency(row.max_amount, row.currency?.code) : translate("value.unlimited")}`,
+      render: (row) => `${formatCurrency(row.min_amount, currencyCode(row.currency_id))} → ${row.max_amount !== null ? formatCurrency(row.max_amount, currencyCode(row.currency_id)) : translate("value.unlimited")}`,
     },
     { key: "type", header: translate("col.type"), render: (row) => COMMISSION_TYPE_LABELS[row.commission_type] },
-    { key: "rate", header: translate("col.rate"), render: (row) => (row.commission_type === "POURCENTAGE" ? `${row.rate_or_amount}%` : formatCurrency(row.rate_or_amount, row.currency?.code)) },
-    { key: "currency", header: translate("col.currency"), render: (row) => row.currency?.code ?? "—" },
+    { key: "rate", header: translate("col.rate"), render: (row) => (row.commission_type === "POURCENTAGE" ? formatPercent(row.rate_or_amount, 4) : formatCurrency(row.rate_or_amount, currencyCode(row.currency_id))) },
+    { key: "currency", header: translate("col.currency"), render: (row) => currencyCode(row.currency_id) ?? "—" },
     { key: "status", header: translate("col.status"), render: (row) => <Badge tone={row.is_active ? "success" : "neutral"}>{row.is_active ? translate("value.active") : translate("value.inactive")}</Badge> },
     {
       key: "actions",

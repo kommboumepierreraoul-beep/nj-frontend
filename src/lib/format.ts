@@ -1,7 +1,5 @@
 /**
- * Formatage partagé par tous les modules. Devise par défaut = XOF (Franc CFA),
- * cohérent avec le marché de NJ Global Trade — à ajuster ici si un module a
- * besoin d'une autre devise, jamais en dupliquant `Intl.NumberFormat` ailleurs.
+ * Formatage partagé par tous les modules, jamais dupliqué avec `Intl.NumberFormat` ailleurs.
  *
  * Toutes les fonctions tolèrent `null` / `undefined` / valeur invalide et
  * renvoient un tiret cadratin plutôt qu'un « NaN » ou « Invalid Date » à
@@ -11,6 +9,7 @@
 
 import { getActiveLocale } from "@/i18n/locale";
 import { translate } from "@/i18n/translate";
+import { formatExchangeRate, formatMoney } from "./money";
 
 const DASH = "—";
 
@@ -25,15 +24,16 @@ function intlLocale(): string {
   return getActiveLocale() === "en" ? "en-US" : "fr-FR";
 }
 
-export function formatCurrency(amount: number | string | null | undefined, currency = "XOF"): string {
+/** `currency` : code de la devise du montant (voir `useCurrencyCode` pour un identifiant ou la devise de l'agence). */
+export function formatCurrency(amount: number | string | null | undefined, currency: string | null | undefined): string {
   const value = toNumber(amount);
-  if (value === null) return DASH;
-  try {
-    return new Intl.NumberFormat(intlLocale(), { style: "currency", currency, maximumFractionDigits: 0 }).format(value);
-  } catch {
-    // Code devise inconnu d'Intl → repli sans style monétaire.
-    return `${new Intl.NumberFormat(intlLocale()).format(value)} ${currency}`;
-  }
+  return value === null ? DASH : formatMoney(value, currency, intlLocale());
+}
+
+/** Taux de change : 88.2 → « 88,20 ». */
+export function formatRate(rate: number | string | null | undefined): string {
+  const value = toNumber(rate);
+  return value === null ? DASH : formatExchangeRate(value, intlLocale());
 }
 
 /** Nombre localisé (séparateurs de milliers). `digits` = décimales fixes. */
@@ -48,11 +48,11 @@ export function formatCompact(value: number): string {
   return new Intl.NumberFormat(intlLocale(), { notation: "compact", maximumFractionDigits: 1 }).format(value);
 }
 
-/** Pourcentage : `formatPercent(33.333, 1)` → « 33,3 % ». */
+/** Pourcentage, `digits` décimales au plus : `formatPercent("7.5000", 2)` → « 7,5 % ». */
 export function formatPercent(value: number | string | null | undefined, digits = 0): string {
   const parsed = toNumber(value);
   if (parsed === null) return DASH;
-  return `${parsed.toFixed(digits)} %`;
+  return `${new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: digits }).format(parsed)} %`;
 }
 
 function toValidDate(value: string | Date | null | undefined): Date | null {

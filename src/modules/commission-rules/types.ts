@@ -1,4 +1,3 @@
-import type { Currency } from "@/modules/reference-data/types";
 import type { CommissionType } from "@/modules/sales-orders/types";
 
 /**
@@ -15,7 +14,7 @@ export interface CommissionRule {
   max_amount: number | null;
   commission_type: CommissionType;
   rate_or_amount: number;
-  currency: Currency | null;
+  currency_id: string | null;
   is_active: boolean;
   sort_order: number;
   created_at: string;
@@ -28,7 +27,7 @@ export interface CommissionRulePayload {
   max_amount?: number;
   commission_type: CommissionType;
   rate_or_amount: number;
-  currency_id?: string;
+  currency_id: string;
   is_active?: boolean;
   sort_order?: number;
 }

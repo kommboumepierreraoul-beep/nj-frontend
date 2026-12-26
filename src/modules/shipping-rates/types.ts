@@ -12,6 +12,7 @@ export interface ShippingRate {
   min_quantity: number;
   max_quantity: number | null;
   rate: number;
+  currency_id: string | null;
   unit: string;
   lead_time_label: string;
   is_active: boolean;
@@ -25,6 +26,7 @@ export interface ShippingRatePayload {
   min_quantity: number;
   max_quantity?: number;
   rate: number;
+  currency_id: string;
   unit: string;
   lead_time_label: string;
   is_active?: boolean;

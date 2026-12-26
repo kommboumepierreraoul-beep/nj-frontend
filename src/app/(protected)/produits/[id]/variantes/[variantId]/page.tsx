@@ -15,7 +15,7 @@ import { useProduct } from "@/modules/products/hooks/use-product";
 import { useProductVariant } from "@/modules/products/hooks/use-product-variants";
 import { VARIANT_LEVEL_LABELS, VARIANT_LEVEL_TONES } from "@/modules/products/badges";
 import { routes } from "@/config/routes";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatPercent } from "@/lib/format";
 import { translate } from "@/i18n/translate";
 import { isUuid } from "@/lib/uuid";
 
@@ -71,7 +71,7 @@ export default function VariantDetailPage({ params }: { params: Promise<{ id: st
         <div className="grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-2 lg:grid-cols-3">
           <InfoItem label={translate("field.codeBarres")} value={variant.barcode ?? "—"} />
           <InfoItem label={translate("field.moq")} value={variant.moq ? String(variant.moq) : "—"} />
-          <InfoItem label={translate("t.margeLabel")} value={variant.margin_rate ? `${variant.margin_rate}%` : variant.margin_amount ? formatCurrency(variant.margin_amount) : "—"} />
+          <InfoItem label={translate("t.margeLabel")} value={variant.margin_rate ? formatPercent(variant.margin_rate, 2) : variant.margin_amount ? formatCurrency(variant.margin_amount, (variant.sale_currency ?? variant.purchase_currency).code) : "—"} />
           <InfoItem label={translate("t.poidsEstime")} value={variant.estimated_weight_kg ? `${variant.estimated_weight_kg} kg` : "—"} />
           <InfoItem label={translate("t.volumeEstime")} value={variant.estimated_volume_cbm ? `${variant.estimated_volume_cbm} m³` : "—"} />
           {variant.description ? <InfoItem label={translate("field.description")} value={variant.description} className="sm:col-span-2 lg:col-span-3" /> : null}

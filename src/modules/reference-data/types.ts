@@ -15,9 +15,8 @@ export interface Currency {
   id: string;
   code: string;
   name: string;
+  /** Devise de l'organisation active. */
   is_default: boolean;
-  /** Dernier taux connu vers le XAF ; null si aucun relevé. */
-  latest_rate_to_xaf?: string | null;
 }
 
 /** Sélecteur "unité de mesure" (Doc/design_system_maquette_complete.md § 5.10, domaine Catalogue) — pas de page de gestion dédiée dans le plan du site, lecture seule ici. */
