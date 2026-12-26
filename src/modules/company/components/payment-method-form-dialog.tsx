@@ -15,6 +15,7 @@ import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-fo
 import { PAYMENT_METHOD_TYPES, paymentMethodSchema, type PaymentMethodSchema } from "../schemas";
 import { useCompanyPaymentMethodMutations } from "../hooks/use-company";
 import type { CompanyPaymentMethod } from "../types";
+import { clearedToNull } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
 
 const TYPE_LABELS: Record<(typeof PAYMENT_METHOD_TYPES)[number], string> = {
@@ -75,14 +76,7 @@ export function PaymentMethodFormDialog({
   const showOnDocuments = watch("show_on_documents");
 
   function onSubmit(values: PaymentMethodSchema) {
-    const payload = {
-      ...values,
-      account_number: values.account_number || undefined,
-      account_holder: values.account_holder || undefined,
-      iban: values.iban || undefined,
-      swift: values.swift || undefined,
-      instructions: values.instructions || undefined,
-    };
+    const payload = clearedToNull(values, ["account_number", "account_holder", "iban", "swift", "instructions"]);
     if (isEdit && method) {
       update.mutate({ id: method.id, payload }, { onSuccess: () => onOpenChange(false) });
     } else {

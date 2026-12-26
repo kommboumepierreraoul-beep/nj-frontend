@@ -14,6 +14,8 @@ import { salesOrderUpdateSchema, type SalesOrderUpdateSchema } from "../schemas/
 import { useUpdateSalesOrder } from "../hooks/use-sales-order-mutations";
 import { TRANSPORT_MODE_LABELS } from "../badges";
 import type { SalesOrder } from "../types";
+import { applyApiErrors } from "@/lib/http/form-errors";
+import { clearedToNull } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
 
 const BILLING_MODE_LABELS: Record<string, string> = {
@@ -23,13 +25,16 @@ const BILLING_MODE_LABELS: Record<string, string> = {
 
 /** Doc/spec_pages_commandes.md § 1 « Formulaire Modifier la commande » — seuls les champs logistiques restent modifiables après création. */
 export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open: boolean; onOpenChange: (open: boolean) => void; salesOrder: SalesOrder }) {
+  "use no memo"; // register() mis en cache par le compilateur React ne suit plus les champs après reset().
   const mutation = useUpdateSalesOrder(salesOrder.id);
 
   const {
     register,
     handleSubmit,
     reset,
+    setError,
     control,
+    formState: { errors },
   } = useForm<SalesOrderUpdateSchema>({
     resolver: zodResolver(salesOrderUpdateSchema),
     defaultValues: {},
@@ -39,7 +44,7 @@ export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open:
     if (!open) return;
     reset({
       billing_mode: salesOrder.billing_mode ?? undefined,
-      transport_mode: salesOrder.transport_mode,
+      transport_mode: salesOrder.transport_mode ?? undefined,
       estimated_weight_kg: salesOrder.estimated_weight_kg ?? undefined,
       estimated_volume_cbm: salesOrder.estimated_volume_cbm ?? undefined,
       actual_weight_kg: salesOrder.actual_weight_kg ?? undefined,
@@ -54,14 +59,21 @@ export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open:
   }, [open, salesOrder, reset]);
 
   function onSubmit(values: SalesOrderUpdateSchema) {
-    const payload = {
-      ...values,
-      carrier_name: values.carrier_name || undefined,
-      tracking_number: values.tracking_number || undefined,
-      notes: values.notes || undefined,
-      internal_notes: values.internal_notes || undefined,
-    };
-    mutation.mutate(payload, { onSuccess: () => onOpenChange(false) });
+    const payload = clearedToNull(values, [
+      "billing_mode",
+      "transport_mode",
+      "estimated_weight_kg",
+      "estimated_volume_cbm",
+      "actual_weight_kg",
+      "actual_volume_cbm",
+      "carrier_name",
+      "tracking_number",
+      "need",
+      "notes",
+      "internal_notes",
+      "tax_rate",
+    ]);
+    mutation.mutate(payload, { onSuccess: () => onOpenChange(false), onError: (error) => applyApiErrors(error, setError) });
   }
 
   return (
@@ -71,7 +83,7 @@ export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open:
           <DialogFormHeader title={translate("form.head.modifierLaCommande")} pending={mutation.isPending} />
           <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
             <FormSection title={translate("section.facturationTransport")} cols={2}>
-              <FormField label={translate("field.modeDeFacturation")} htmlFor="billing_mode">
+              <FormField label={translate("field.modeDeFacturation")} htmlFor="billing_mode" error={errors.billing_mode?.message}>
                 <Controller
                   control={control}
                   name="billing_mode"
@@ -91,7 +103,7 @@ export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open:
                   )}
                 />
               </FormField>
-              <FormField label={translate("field.modeDeTransport")} htmlFor="transport_mode">
+              <FormField label={translate("field.modeDeTransport")} htmlFor="transport_mode" error={errors.transport_mode?.message}>
                 <Controller
                   control={control}
                   name="transport_mode"
@@ -111,39 +123,39 @@ export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open:
                   )}
                 />
               </FormField>
-              <FormField label={translate("field.transporteur")} htmlFor="carrier_name">
+              <FormField label={translate("field.transporteur")} htmlFor="carrier_name" error={errors.carrier_name?.message}>
                 <Input id="carrier_name" {...register("carrier_name")} />
               </FormField>
-              <FormField label={translate("field.nDeSuivi")} htmlFor="tracking_number">
+              <FormField label={translate("field.nDeSuivi")} htmlFor="tracking_number" error={errors.tracking_number?.message}>
                 <Input id="tracking_number" {...register("tracking_number")} />
               </FormField>
-              <FormField label={translate("field.tva")} htmlFor="tax_rate">
+              <FormField label={translate("field.tva")} htmlFor="tax_rate" error={errors.tax_rate?.message}>
                 <Input id="tax_rate" type="number" step="0.01" min={0} max={100} {...register("tax_rate")} placeholder={translate("ph.0Aucune")} />
               </FormField>
             </FormSection>
 
             <FormSection title={translate("section.poidsVolume")} description={translate("t.estimesALaCreationReelsConstatesALExpedition")} cols={2}>
-              <FormField label={translate("field.poidsEstimeKg")} htmlFor="estimated_weight_kg">
+              <FormField label={translate("field.poidsEstimeKg")} htmlFor="estimated_weight_kg" error={errors.estimated_weight_kg?.message}>
                 <Input id="estimated_weight_kg" type="number" step="0.01" min={0} {...register("estimated_weight_kg")} />
               </FormField>
-              <FormField label={translate("field.volumeEstimeCbm")} htmlFor="estimated_volume_cbm">
+              <FormField label={translate("field.volumeEstimeCbm")} htmlFor="estimated_volume_cbm" error={errors.estimated_volume_cbm?.message}>
                 <Input id="estimated_volume_cbm" type="number" step="0.01" min={0} {...register("estimated_volume_cbm")} />
               </FormField>
-              <FormField label={translate("field.poidsReelKg")} htmlFor="actual_weight_kg">
+              <FormField label={translate("field.poidsReelKg")} htmlFor="actual_weight_kg" error={errors.actual_weight_kg?.message}>
                 <Input id="actual_weight_kg" type="number" step="0.01" min={0} {...register("actual_weight_kg")} />
               </FormField>
-              <FormField label={translate("field.volumeReelCbm")} htmlFor="actual_volume_cbm">
+              <FormField label={translate("field.volumeReelCbm")} htmlFor="actual_volume_cbm" error={errors.actual_volume_cbm?.message}>
                 <Input id="actual_volume_cbm" type="number" step="0.01" min={0} {...register("actual_volume_cbm")} />
               </FormField>
             </FormSection>
 
-            <FormField label={translate("field.besoinDuClient")} htmlFor="need">
+            <FormField label={translate("field.besoinDuClient")} htmlFor="need" error={errors.need?.message}>
               <Input id="need" {...register("need")} />
             </FormField>
-            <FormField label={translate("field.notesVisiblesSurLeProforma")} htmlFor="notes">
+            <FormField label={translate("field.notesVisiblesSurLeProforma")} htmlFor="notes" error={errors.notes?.message}>
               <Textarea id="notes" {...register("notes")} rows={2} />
             </FormField>
-            <FormField label={translate("section.notesInternes")} htmlFor="internal_notes">
+            <FormField label={translate("section.notesInternes")} htmlFor="internal_notes" error={errors.internal_notes?.message}>
               <Textarea id="internal_notes" {...register("internal_notes")} rows={2} />
             </FormField>
           </div>

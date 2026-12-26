@@ -89,7 +89,7 @@ export function buildSalesOrderExportRows(
   rows.push(["Mode de facturation", order.billing_mode ? BILLING_MODE_LABELS[order.billing_mode] : "—"]);
   rows.push([
     "Transport",
-    `${TRANSPORT_MODE_LABELS[order.transport_mode]}${order.carrier_name ? ` · ${order.carrier_name}` : ""}${order.tracking_number ? ` · ${order.tracking_number}` : ""}`,
+    `${order.transport_mode ? TRANSPORT_MODE_LABELS[order.transport_mode] : "—"}${order.carrier_name ? ` · ${order.carrier_name}` : ""}${order.tracking_number ? ` · ${order.tracking_number}` : ""}`,
   ]);
   rows.push([]);
 

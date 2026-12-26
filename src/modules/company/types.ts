@@ -88,7 +88,7 @@ export interface AdminCurrency {
 export interface CurrencyPayload {
   code: string;
   name: string;
-  symbol?: string | null;
+  symbol?: string | null | null;
   is_default?: boolean;
   is_active?: boolean;
 }

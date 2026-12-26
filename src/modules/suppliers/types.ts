@@ -45,21 +45,21 @@ export interface SupplierListFilters {
 
 export interface SupplierFormValues {
   company_name: string;
-  legal_name?: string;
-  contact_name?: string;
-  phone?: string;
-  whatsapp?: string;
-  wechat_id?: string;
-  alibaba_profile_url?: string;
-  email?: string;
-  website?: string;
-  province?: string;
-  city?: string;
-  address_line?: string;
-  country_id?: string;
+  legal_name?: string | null;
+  contact_name?: string | null;
+  phone?: string | null;
+  whatsapp?: string | null;
+  wechat_id?: string | null;
+  alibaba_profile_url?: string | null;
+  email?: string | null;
+  website?: string | null;
+  province?: string | null;
+  city?: string | null;
+  address_line?: string | null;
+  country_id?: string | null;
   reliability?: SupplierReliability;
-  payment_terms?: string;
-  notes?: string;
+  payment_terms?: string | null;
+  notes?: string | null;
   is_active?: boolean;
 }
 
@@ -85,12 +85,12 @@ export interface SupplierContact {
 
 export interface SupplierContactPayload {
   full_name: string;
-  role_title?: string;
-  phone?: string;
-  wechat_id?: string;
-  email?: string;
+  role_title?: string | null;
+  phone?: string | null;
+  wechat_id?: string | null;
+  email?: string | null;
   is_primary?: boolean;
-  notes?: string;
+  notes?: string | null;
 }
 
 export interface SupplierBankAccount {

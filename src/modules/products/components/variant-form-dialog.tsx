@@ -18,6 +18,7 @@ import { useCreateVariant, useUpdateVariant } from "../hooks/use-variant-mutatio
 import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
 import { VARIANT_LEVEL_LABELS } from "../badges";
 import type { ProductVariant } from "../types";
+import { clearedToNull } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
 
 const helpEntries = () => [
@@ -124,14 +125,15 @@ export function VariantFormDialog({
   const isActive = watch("is_active");
 
   function onSubmit(values: VariantSchema) {
-    const payload = {
-      ...values,
-      barcode: values.barcode || undefined,
-      description: values.description || undefined,
-      proforma_strengths: linesToArray(values.proforma_strengths),
-      proforma_weaknesses: linesToArray(values.proforma_weaknesses),
-      proforma_recommendation: values.proforma_recommendation?.trim() || undefined,
-    };
+    const payload = clearedToNull(
+      {
+        ...values,
+        proforma_strengths: linesToArray(values.proforma_strengths),
+        proforma_weaknesses: linesToArray(values.proforma_weaknesses),
+        proforma_recommendation: values.proforma_recommendation?.trim(),
+      },
+      ["barcode", "description", "sale_price", "sale_currency_id", "margin_amount", "margin_rate", "estimated_weight_kg", "estimated_volume_cbm", "moq", "proforma_recommendation"],
+    );
     if (isEdit && variant) {
       updateMutation.mutate(payload, { onSuccess: () => onOpenChange(false) });
     } else {

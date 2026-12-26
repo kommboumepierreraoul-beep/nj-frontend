@@ -18,6 +18,7 @@ import { useCountries } from "@/modules/reference-data/hooks/use-countries";
 import { countryFlagEmoji } from "@/lib/countries";
 import { SUPPLIER_RELIABILITY_LABELS } from "../badges";
 import type { Supplier } from "../types";
+import { clearedToNull } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
 
 const NONE = "__none__";
@@ -80,22 +81,22 @@ export function SupplierFormDialog({
   const isActive = watch("is_active");
 
   function onSubmit(values: SupplierSchema) {
-    const payload = {
-      ...values,
-      legal_name: values.legal_name || undefined,
-      contact_name: values.contact_name || undefined,
-      phone: values.phone || undefined,
-      whatsapp: values.whatsapp || undefined,
-      wechat_id: values.wechat_id || undefined,
-      alibaba_profile_url: values.alibaba_profile_url || undefined,
-      email: values.email || undefined,
-      website: values.website || undefined,
-      province: values.province || undefined,
-      city: values.city || undefined,
-      address_line: values.address_line || undefined,
-      payment_terms: values.payment_terms || undefined,
-      notes: values.notes || undefined,
-    };
+    const payload = clearedToNull(values, [
+      "legal_name",
+      "contact_name",
+      "phone",
+      "whatsapp",
+      "wechat_id",
+      "alibaba_profile_url",
+      "email",
+      "website",
+      "province",
+      "city",
+      "address_line",
+      "country_id",
+      "payment_terms",
+      "notes",
+    ]);
     if (isEdit && supplier) {
       updateMutation.mutate(payload, { onSuccess: () => onOpenChange(false) });
     } else {

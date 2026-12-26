@@ -18,6 +18,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { COMMISSION_TYPE_LABELS } from "@/modules/sales-orders/badges";
 import type { CommissionRule } from "../types";
 import { applyApiErrors } from "@/lib/http/form-errors";
+import { clearedToNull } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
 
 /** Doc/spec_pages_commandes.md § 3 « Formulaire Palier de commission ». Suppression non bloquée par l'API même si des commandes l'ont utilisé — recommandé de désactiver plutôt que supprimer, voir la page appelante. */
@@ -64,11 +65,13 @@ export function CommissionRuleFormDialog({ open, onOpenChange, rule }: { open: b
   const isActive = watch("is_active");
 
   function onSubmit(values: CommissionRuleSchema) {
+    // Maximum vide : illimité.
+    const payload = clearedToNull(values, ["max_amount"]);
     const options = { onSuccess: () => onOpenChange(false), onError: (error: unknown) => applyApiErrors(error, setError) };
     if (isEdit && rule) {
-      updateMutation.mutate(values, options);
+      updateMutation.mutate(payload, options);
     } else {
-      createMutation.mutate(values, options);
+      createMutation.mutate(payload, options);
     }
   }
 

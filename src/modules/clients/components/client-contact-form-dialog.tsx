@@ -15,6 +15,7 @@ import { clientContactSchema, type ClientContactSchema } from "../schemas/client
 import { useCreateClientContact, useUpdateClientContact } from "../hooks/use-client-contacts";
 import { useContactChannels } from "../hooks/use-contact-channels";
 import type { ClientContact } from "../types";
+import { clearedToNull } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
 
 export function ClientContactFormDialog({
@@ -60,7 +61,7 @@ export function ClientContactFormDialog({
   const isPreferred = watch("is_preferred");
 
   function onSubmit(values: ClientContactSchema) {
-    const payload = { ...values, label: values.label || undefined };
+    const payload = clearedToNull(values, ["label"]);
     if (isEdit && contact) {
       updateMutation.mutate({ contactId: contact.id, payload }, { onSuccess: () => onOpenChange(false) });
     } else {

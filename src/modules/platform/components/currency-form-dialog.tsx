@@ -13,6 +13,7 @@ import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-fo
 import { currencySchema, type CurrencySchema } from "@/modules/company/schemas";
 import type { AdminCurrency } from "@/modules/company/types";
 import { useCurrencyMutations } from "../hooks/use-platform-currencies";
+import { clearedToNull } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
 
 export function CurrencyFormDialog({
@@ -53,7 +54,7 @@ export function CurrencyFormDialog({
   const isActive = watch("is_active");
 
   function onSubmit(values: CurrencySchema) {
-    const payload = { ...values, symbol: values.symbol || undefined };
+    const payload = clearedToNull(values, ["symbol"]);
     if (isEdit && currency) {
       update.mutate({ id: currency.id, payload }, { onSuccess: () => onOpenChange(false) });
     } else {

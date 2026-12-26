@@ -17,6 +17,6 @@ export function useProductVariant(productId: string, variantId: string) {
     queryKey: ["products", "detail", productId, "variants", variantId],
     queryFn: () => productsApi.variant(productId, variantId),
     select: (data) => data.data,
-    enabled: Number.isFinite(variantId),
+    enabled: Boolean(variantId),
   });
 }

@@ -24,7 +24,7 @@ export interface CommissionRule {
 export interface CommissionRulePayload {
   label: string;
   min_amount: number;
-  max_amount?: number;
+  max_amount?: number | null;
   commission_type: CommissionType;
   rate_or_amount: number;
   currency_id: string;

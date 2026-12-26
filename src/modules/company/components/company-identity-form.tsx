@@ -21,6 +21,7 @@ import { translate } from "@/i18n/translate";
  * § 4, repris automatiquement à l'émission, surchargeable par l'émetteur).
  */
 export function CompanyIdentityForm() {
+  "use no memo"; // register() mis en cache par le compilateur React ne suit plus les champs après reset().
   const query = useCompanySettings();
   const updateMutation = useUpdateCompanySettings();
   const removeLogoMutation = useRemoveCompanyLogo();

@@ -14,6 +14,7 @@ import { translate } from "@/i18n/translate";
 
 /** Doc/spec_pages_utilisateurs.md § B2 « Carte Changer mon mot de passe » — reste sur place après succès (contrairement à A5, qui redirige au tableau de bord après un changement obligatoire). */
 export function AccountChangePasswordCard() {
+  "use no memo"; // register() mis en cache par le compilateur React ne suit plus les champs après reset().
   const {
     register,
     handleSubmit,

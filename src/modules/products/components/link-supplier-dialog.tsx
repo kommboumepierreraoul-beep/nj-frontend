@@ -19,6 +19,7 @@ import { useLinkVariantSupplier, useUpdateVariantSupplierLink } from "../hooks/u
 import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
 import { useSuppliersList } from "@/modules/suppliers/hooks/use-suppliers-list";
 import type { VariantSupplierLink } from "../types";
+import { clearedToNull } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
 
 const helpEntries = () => [
@@ -94,7 +95,7 @@ export function LinkSupplierDialog({
   const isPreferred = watch("is_preferred");
 
   function onSubmit(values: LinkSupplierSchema) {
-    const payload = { ...values, supplier_sku: values.supplier_sku || undefined, last_quoted_at: values.last_quoted_at || undefined, notes: values.notes || undefined };
+    const payload = clearedToNull(values, ["supplier_sku", "moq", "lead_time_days", "last_quoted_at", "notes"]);
     if (isEdit && link) {
       updateMutation.mutate({ linkId: link.id, payload }, { onSuccess: () => onOpenChange(false) });
     } else {

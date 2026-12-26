@@ -23,6 +23,7 @@ import { countryFlagEmoji } from "@/lib/countries";
 import { CLIENT_STATUS_LABELS, CLIENT_TYPE_LABELS, CLIENT_LANGUAGE_LABELS, BILLING_MODE_LABELS } from "../badges";
 import { ClientPickerField } from "./client-picker-field";
 import type { Client } from "../types";
+import { clearedToNull } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
 
 const helpEntries = () => [
@@ -111,15 +112,19 @@ export function ClientFormDialog({
   const clientType = watch("client_type");
 
   function onSubmit(values: ClientSchema) {
-    const payload = {
-      ...values,
-      legal_name: values.legal_name || undefined,
-      city: values.city || undefined,
-      region: values.region || undefined,
-      address_line: values.address_line || undefined,
-      internal_notes: values.internal_notes || undefined,
-      custom_commission_rate: values.has_custom_commission ? values.custom_commission_rate : undefined,
-    };
+    const payload = clearedToNull({ ...values, custom_commission_rate: values.has_custom_commission ? values.custom_commission_rate : undefined }, [
+      "legal_name",
+      "category_id",
+      "country_id",
+      "city",
+      "region",
+      "address_line",
+      "preferred_currency_id",
+      "referred_by_client_id",
+      "custom_commission_rate",
+      "proforma_validity_days",
+      "internal_notes",
+    ]);
     const mutation = isEdit ? updateMutation : createMutation;
     mutation.mutate(payload, { onSuccess: () => onOpenChange(false), onError: (error) => applyApiErrors(error, setError) });
   }

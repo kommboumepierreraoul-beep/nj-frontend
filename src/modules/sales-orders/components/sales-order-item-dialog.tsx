@@ -36,6 +36,7 @@ function toFormValues(item: SalesOrderItem): SalesOrderItemSchema {
 
 /** Sans `item` : ajout d'une ligne (ou d'une offre, pour un comparatif). */
 export function SalesOrderItemDialog({ open, onOpenChange, salesOrder, item }: { open: boolean; onOpenChange: (open: boolean) => void; salesOrder: SalesOrder; item: SalesOrderItem | null }) {
+  "use no memo"; // register() mis en cache par le compilateur React ne suit plus les champs après reset().
   const createMutation = useCreateSalesOrderItem(salesOrder.id);
   const updateMutation = useUpdateSalesOrderItem(salesOrder.id);
   const isPending = createMutation.isPending || updateMutation.isPending;

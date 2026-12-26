@@ -18,6 +18,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { SHIPPING_MODE_LABELS } from "../badges";
 import type { ShippingRate } from "../types";
 import { applyApiErrors } from "@/lib/http/form-errors";
+import { clearedToNull } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
 
 export function ShippingRateFormDialog({ open, onOpenChange, rate }: { open: boolean; onOpenChange: (open: boolean) => void; rate?: ShippingRate | null }) {
@@ -61,11 +62,13 @@ export function ShippingRateFormDialog({ open, onOpenChange, rate }: { open: boo
   const isActive = watch("is_active");
 
   function onSubmit(values: ShippingRateSchema) {
+    // Maximum vide : illimité.
+    const payload = clearedToNull(values, ["max_quantity"]);
     const options = { onSuccess: () => onOpenChange(false), onError: (error: unknown) => applyApiErrors(error, setError) };
     if (isEdit && rate) {
-      updateMutation.mutate(values, options);
+      updateMutation.mutate(payload, options);
     } else {
-      createMutation.mutate(values, options);
+      createMutation.mutate(payload, options);
     }
   }
 

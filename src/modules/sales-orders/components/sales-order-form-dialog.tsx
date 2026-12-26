@@ -22,6 +22,7 @@ import { SALES_ORDER_TYPE_LABELS, TRANSPORT_MODE_LABELS } from "../badges";
 import type { SalesOrderItemType, SalesOrderType } from "../types";
 import { useAuthStore } from "@/stores/auth.store";
 import { applyApiErrors } from "@/lib/http/form-errors";
+import { localDate } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
 
 const MAX_OFFERS = 3;
@@ -65,7 +66,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
     resolver: zodResolver(salesOrderSchema),
     defaultValues: {
       type: "MULTI_PRODUITS",
-      order_date: new Date().toISOString().slice(0, 10),
+      order_date: localDate(),
       items: [blankItem("MULTI_PRODUITS")],
     },
   });
@@ -89,7 +90,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
     if (!open) return;
     reset({
       type: "MULTI_PRODUITS",
-      order_date: new Date().toISOString().slice(0, 10),
+      order_date: localDate(),
       tax_rate: defaultTaxRate,
       currency_id: defaultCurrencyId,
       items: [blankItem("MULTI_PRODUITS")],

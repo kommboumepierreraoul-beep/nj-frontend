@@ -12,6 +12,7 @@ import { exchangeRateSchema, type ExchangeRateSchema } from "../schemas";
 import { useAddExchangeRate } from "../hooks/use-company";
 import type { AdminCurrency } from "../types";
 import { applyApiErrors } from "@/lib/http/form-errors";
+import { localDate } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
 
 /** Ajoute un taux du marché daté, dans la devise de l'agence — l'historique est en append seul, la conversion prend toujours le taux le plus récent ≤ date pertinente. */
@@ -24,6 +25,7 @@ export function ExchangeRateDialog({
   onOpenChange: (open: boolean) => void;
   currency: AdminCurrency | null;
 }) {
+  "use no memo"; // register() mis en cache par le compilateur React ne suit plus les champs après reset().
   const addRate = useAddExchangeRate();
   const {
     register,
@@ -33,11 +35,11 @@ export function ExchangeRateDialog({
     formState: { errors },
   } = useForm<ExchangeRateSchema>({
     resolver: zodResolver(exchangeRateSchema),
-    defaultValues: { effective_date: new Date().toISOString().slice(0, 10) },
+    defaultValues: { effective_date: localDate() },
   });
 
   useEffect(() => {
-    if (open) reset({ effective_date: new Date().toISOString().slice(0, 10) });
+    if (open) reset({ effective_date: localDate() });
   }, [open, reset]);
 
   function onSubmit(values: ExchangeRateSchema) {

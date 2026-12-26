@@ -14,6 +14,7 @@ import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-fo
 import { supplierContactSchema, type SupplierContactSchema } from "../schemas/supplier-contact.schema";
 import { useCreateSupplierContact, useUpdateSupplierContact } from "../hooks/use-supplier-contacts";
 import type { SupplierContact } from "../types";
+import { clearedToNull } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
 
 export function SupplierContactFormDialog({
@@ -64,7 +65,7 @@ export function SupplierContactFormDialog({
   const isPrimary = watch("is_primary");
 
   function onSubmit(values: SupplierContactSchema) {
-    const payload = { ...values, role_title: values.role_title || undefined, phone: values.phone || undefined, wechat_id: values.wechat_id || undefined, email: values.email || undefined, notes: values.notes || undefined };
+    const payload = clearedToNull(values, ["role_title", "phone", "wechat_id", "email", "notes"]);
     if (isEdit && contact) {
       updateMutation.mutate({ contactId: contact.id, payload }, { onSuccess: () => onOpenChange(false) });
     } else {

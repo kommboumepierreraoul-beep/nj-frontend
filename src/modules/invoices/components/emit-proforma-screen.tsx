@@ -177,6 +177,7 @@ function SimpleProforma({ salesOrder }: { salesOrder: SalesOrder }) {
 }
 
 function ComparativeProforma({ salesOrder }: { salesOrder: SalesOrder }) {
+  "use no memo"; // register() mis en cache par le compilateur React ne suit plus les champs après reset().
   const defaultsQuery = useProformaDefaults(salesOrder.id, true);
   const [draft, setDraft] = useState<ProformaComparativeProposalPayload>();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

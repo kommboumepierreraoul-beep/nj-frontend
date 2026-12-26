@@ -23,6 +23,7 @@ import { PurchaseRateField } from "./purchase-rate-field";
  * `clientId` : son pays peut avoir son propre taux d'achat.
  */
 export function SalesOrderItemFields({ index, currencyId, clientId, fixedVariantLabel }: { index: number; currencyId?: string; clientId?: string; fixedVariantLabel?: string }) {
+  "use no memo"; // register() mis en cache par le compilateur React ne suit plus les champs après reset().
   const {
     register,
     setValue,

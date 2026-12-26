@@ -24,6 +24,7 @@ import { countryFlagEmoji } from "@/lib/countries";
 import { PRODUCT_STATUS_LABELS } from "../badges";
 import { slugify } from "@/lib/utils";
 import type { Product } from "../types";
+import { clearedToNull } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
 
 const NONE = "__none__";
@@ -100,12 +101,16 @@ export function ProductFormDialog({
   }, [name, slugTouched, setValue]);
 
   function onSubmit(values: ProductSchema) {
-    const payload = {
-      ...values,
-      description: values.description || undefined,
-      sensitivity_reason: values.is_sensitive ? values.sensitivity_reason || undefined : undefined,
-      brand: values.brand || undefined,
-    };
+    const payload = clearedToNull({ ...values, sensitivity_reason: values.is_sensitive ? values.sensitivity_reason : undefined }, [
+      "description",
+      "sensitivity_reason",
+      "default_unit_id",
+      "default_weight_kg",
+      "default_volume_cbm",
+      "min_order_quantity",
+      "brand",
+      "country_of_origin_id",
+    ]);
     if (isEdit && product) {
       updateMutation.mutate(payload, { onSuccess: () => onOpenChange(false) });
     } else {
@@ -125,7 +130,7 @@ export function ProductFormDialog({
 
           <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
             <FormSection title={translate("section.identification")} cols={2}>
-              <FormField label={translate("field.categorie")} htmlFor="category_id">
+              <FormField label={translate("field.categorie")} htmlFor="category_id" required error={errors.category_id?.message}>
                 <Controller
                   control={control}
                   name="category_id"

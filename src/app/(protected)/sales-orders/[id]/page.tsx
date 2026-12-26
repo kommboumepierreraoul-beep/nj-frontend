@@ -237,7 +237,7 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
             }
             tone={isValidityExpired ? "warning" : "default"}
           />
-          <InfoItem label={translate("t.transportLabel")} value={TRANSPORT_MODE_LABELS[salesOrder.transport_mode]} />
+          <InfoItem label={translate("t.transportLabel")} value={salesOrder.transport_mode ? TRANSPORT_MODE_LABELS[salesOrder.transport_mode] : null} />
           <InfoItem label={translate("field.transporteur")} value={salesOrder.carrier_name} />
 
           <InfoItem label={translate("t.noDeSuivi")} value={salesOrder.tracking_number} />

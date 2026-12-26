@@ -9,7 +9,7 @@ import { optionalId, optionalNumber } from "@/lib/zod";
  */
 export const productSchema = z
   .object({
-    category_id: optionalId(),
+    category_id: z.string({ message: "La catégorie est requise." }).uuid({ message: "La catégorie est requise." }),
     reference: z.string().min(1, "La référence est requise.").max(255),
     name: z.string().min(1, "Le nom est requis.").max(255),
     slug: z.string().min(1, "Le slug est requis.").max(255),
@@ -18,8 +18,8 @@ export const productSchema = z
     is_sensitive: z.boolean(),
     sensitivity_reason: z.string().optional().or(z.literal("")),
     default_unit_id: optionalId(),
-    default_weight_kg: z.coerce.number().optional(),
-    default_volume_cbm: z.coerce.number().optional(),
+    default_weight_kg: optionalNumber(),
+    default_volume_cbm: optionalNumber(),
     min_order_quantity: optionalNumber(z.coerce.number().int().min(1, "Au moins 1.")),
     brand: z.string().max(255).optional().or(z.literal("")),
     country_of_origin_id: optionalId(),

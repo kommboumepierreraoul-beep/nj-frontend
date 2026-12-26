@@ -112,36 +112,36 @@ export interface ProductFormValues {
   reference: string;
   name: string;
   slug: string;
-  description?: string;
+  description?: string | null;
   status: ProductStatus;
   is_sensitive: boolean;
-  sensitivity_reason?: string;
-  default_unit_id?: string;
-  default_weight_kg?: number;
-  default_volume_cbm?: number;
-  min_order_quantity?: number;
-  brand?: string;
-  country_of_origin_id?: string;
+  sensitivity_reason?: string | null;
+  default_unit_id?: string | null;
+  default_weight_kg?: number | null;
+  default_volume_cbm?: number | null;
+  min_order_quantity?: number | null;
+  brand?: string | null;
+  country_of_origin_id?: string | null;
 }
 
 export interface VariantFormValues {
   sku: string;
-  barcode?: string;
+  barcode?: string | null;
   name: string;
   level: VariantLevel;
-  description?: string;
+  description?: string | null;
   proforma_strengths?: string[];
   proforma_weaknesses?: string[];
-  proforma_recommendation?: string;
+  proforma_recommendation?: string | null;
   purchase_price: number;
   purchase_currency_id: string;
-  sale_price?: number;
-  sale_currency_id?: string;
-  margin_amount?: number;
-  margin_rate?: number;
-  estimated_weight_kg?: number;
-  estimated_volume_cbm?: number;
-  moq?: number;
+  sale_price?: number | null;
+  sale_currency_id?: string | null;
+  margin_amount?: number | null;
+  margin_rate?: number | null;
+  estimated_weight_kg?: number | null;
+  estimated_volume_cbm?: number | null;
+  moq?: number | null;
   is_recommended: boolean;
   is_default: boolean;
   is_active: boolean;
@@ -163,14 +163,14 @@ export interface VariantSupplierLink {
 
 export interface LinkVariantSupplierPayload {
   supplier_id: string;
-  supplier_sku?: string;
+  supplier_sku?: string | null;
   unit_price: number;
   currency_id: string;
-  moq?: number;
-  lead_time_days?: number;
+  moq?: number | null;
+  lead_time_days?: number | null;
   is_preferred?: boolean;
-  last_quoted_at?: string;
-  notes?: string;
+  last_quoted_at?: string | null;
+  notes?: string | null;
 }
 
 export interface VariantPriceHistoryEntry {

@@ -86,7 +86,7 @@ export function ProductCategoryFormDialog({
   }, [name, slugTouched, setValue]);
 
   function onSubmit(values: ProductCategorySchema) {
-    const payload = { ...values, description: values.description || undefined, image: image ?? undefined };
+    const payload = { ...values, parent_id: values.parent_id ?? "", description: values.description ?? "", image: image ?? undefined };
     if (isEdit && category) {
       updateMutation.mutate(
         { id: category.id, payload: { ...payload, remove_image: removeImage && !image } },

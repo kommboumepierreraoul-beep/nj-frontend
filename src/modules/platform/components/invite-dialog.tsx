@@ -22,6 +22,7 @@ interface InviteDialogProps {
 
 /** Nom et email d'une personne à inviter : propriétaire d'une organisation ou super administrateur. */
 export function InviteDialog({ open, onOpenChange, title, hint, isPending, onSubmit }: InviteDialogProps) {
+  "use no memo"; // register() mis en cache par le compilateur React ne suit plus les champs après reset().
   const { register, handleSubmit, reset, formState } = useForm<OwnerSchema>({ resolver: zodResolver(ownerSchema), defaultValues: { full_name: "", email: "" } });
 
   useEffect(() => {

@@ -13,6 +13,7 @@ import { recordPriceSchema, type RecordPriceSchema } from "../schemas/record-pri
 import { useRecordVariantPrice } from "../hooks/use-variant-price-history";
 import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
 import { PRICE_SOURCE_LABELS } from "../badges";
+import { localDate } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
 
 /** Doc/spec_pages_produits.md § 4, onglet « Historique des prix » — lecture seule hors ajout. */
@@ -27,6 +28,7 @@ export function RecordPriceDialog({
   productId: string;
   variantId: string;
 }) {
+  "use no memo"; // register() mis en cache par le compilateur React ne suit plus les champs après reset().
   const currencies = useCurrencies();
   const mutation = useRecordVariantPrice(productId, variantId);
 
@@ -38,11 +40,11 @@ export function RecordPriceDialog({
     formState: { errors },
   } = useForm<RecordPriceSchema>({
     resolver: zodResolver(recordPriceSchema),
-    defaultValues: { price: 0, source: "MANUAL", effective_date: new Date().toISOString().slice(0, 10) },
+    defaultValues: { price: 0, source: "MANUAL", effective_date: localDate() },
   });
 
   useEffect(() => {
-    if (open) reset({ price: 0, source: "MANUAL", effective_date: new Date().toISOString().slice(0, 10) });
+    if (open) reset({ price: 0, source: "MANUAL", effective_date: localDate() });
   }, [open, reset]);
 
   function onSubmit(values: RecordPriceSchema) {

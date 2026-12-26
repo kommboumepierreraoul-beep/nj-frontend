@@ -140,7 +140,7 @@ export interface SalesOrder {
   total_amount: number;
   /** Cumul des avoirs émis (Doc/spec_pages_factures.md § « Éléments distinctifs ») — déduit du solde restant dû, peut à lui seul faire passer `payment_status` à `PAYEE` sans encaissement. */
   credited_amount: number;
-  transport_mode: TransportMode;
+  transport_mode: TransportMode | null;
   carrier_name: string | null;
   tracking_number: string | null;
   estimated_weight_kg: number | null;
@@ -201,19 +201,19 @@ export interface SalesOrderCreatePayload {
 
 /** § 1 « Formulaire Modifier la commande » — champs logistiques uniquement, montants/lignes gérés depuis la fiche (§2). */
 export interface SalesOrderUpdatePayload {
-  billing_mode?: BillingMode;
-  transport_mode?: TransportMode;
-  estimated_weight_kg?: number;
-  estimated_volume_cbm?: number;
-  actual_weight_kg?: number;
-  actual_volume_cbm?: number;
-  carrier_name?: string;
-  tracking_number?: string;
-  need?: string;
-  notes?: string;
-  internal_notes?: string;
+  billing_mode?: BillingMode | null;
+  transport_mode?: TransportMode | null;
+  estimated_weight_kg?: number | null;
+  estimated_volume_cbm?: number | null;
+  actual_weight_kg?: number | null;
+  actual_volume_cbm?: number | null;
+  carrier_name?: string | null;
+  tracking_number?: string | null;
+  need?: string | null;
+  notes?: string | null;
+  internal_notes?: string | null;
   /** TVA (Doc/tva_addendum.md) — recalcule tax_amount/total_amount sur le snapshot de montants courant. */
-  tax_rate?: number;
+  tax_rate?: number | null;
 }
 
 export interface ChangeStatusPayload {

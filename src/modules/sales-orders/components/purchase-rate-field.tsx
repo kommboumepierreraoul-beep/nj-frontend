@@ -21,6 +21,7 @@ function originOf(quote: ExchangeQuote): string {
 
 /** Taux d'achat d'une ligne : celui de l'agence est proposé, l'agent garde la main ; à monter seulement entre deux devises différentes. */
 export function PurchaseRateField({ index, purchaseCurrency, orderCurrency, clientId }: { index: number; purchaseCurrency?: Currency; orderCurrency?: Currency; clientId?: string }) {
+  "use no memo"; // register() mis en cache par le compilateur React ne suit plus les champs après reset().
   const { register, setValue, getValues, control, formState } = useFormContext<SalesOrderItemsSchema>();
   const path = `items.${index}.purchase_exchange_rate` as const;
   const quote = usePurchaseQuote(purchaseCurrency?.id, orderCurrency?.id, clientId);

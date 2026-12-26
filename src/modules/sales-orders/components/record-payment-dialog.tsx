@@ -16,6 +16,7 @@ import { useSalesOrderInvoices } from "@/modules/invoices/hooks/use-sales-order-
 import { PAYMENT_METHOD_LABELS } from "../badges";
 import type { SalesOrder } from "../types";
 import { applyApiErrors } from "@/lib/http/form-errors";
+import { localDateTime } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
 
 /**
@@ -39,19 +40,19 @@ export function RecordPaymentDialog({ open, onOpenChange, salesOrder }: { open: 
     formState: { errors },
   } = useForm<RecordPaymentSchema>({
     resolver: zodResolver(recordPaymentSchema),
-    defaultValues: { direction: "ENCAISSEMENT", paid_at: new Date().toISOString().slice(0, 16) },
+    defaultValues: { direction: "ENCAISSEMENT", paid_at: localDateTime() },
   });
 
   useEffect(() => {
     if (open) {
-      reset({ direction: isCancelled ? "REMBOURSEMENT" : "ENCAISSEMENT", currency_id: salesOrder.currency.id, paid_at: new Date().toISOString().slice(0, 16) });
+      reset({ direction: isCancelled ? "REMBOURSEMENT" : "ENCAISSEMENT", currency_id: salesOrder.currency.id, paid_at: localDateTime() });
     }
   }, [open, salesOrder, isCancelled, reset]);
 
   const direction = watch("direction");
 
   function onSubmit(values: RecordPaymentSchema) {
-    const payload = { ...values, external_reference: values.external_reference || undefined, notes: values.notes || undefined };
+    const payload = { ...values, paid_at: new Date(values.paid_at).toISOString(), external_reference: values.external_reference || undefined, notes: values.notes || undefined };
     mutation.mutate(payload, { onSuccess: () => onOpenChange(false), onError: (error) => applyApiErrors(error, setError) });
   }
 

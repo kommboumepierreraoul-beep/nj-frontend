@@ -103,27 +103,27 @@ export interface ClientListFilters {
 export interface ClientFormValues {
   client_type: ClientType;
   full_name: string;
-  legal_name?: string;
-  category_id?: string;
-  country_id?: string;
-  city?: string;
-  region?: string;
-  address_line?: string;
-  preferred_currency_id?: string;
+  legal_name?: string | null;
+  category_id?: string | null;
+  country_id?: string | null;
+  city?: string | null;
+  region?: string | null;
+  address_line?: string | null;
+  preferred_currency_id?: string | null;
   preferred_language: ClientLanguage;
-  referred_by_client_id?: string;
+  referred_by_client_id?: string | null;
   billing_mode: BillingMode;
   has_custom_commission: boolean;
-  custom_commission_rate?: number;
-  proforma_validity_days?: number;
+  custom_commission_rate?: number | null;
+  proforma_validity_days?: number | null;
   status: ClientStatus;
-  internal_notes?: string;
+  internal_notes?: string | null;
 }
 
 export interface CreateContactPayload {
   channel_type_id: string;
   value: string;
-  label?: string;
+  label?: string | null;
   is_preferred?: boolean;
 }
 

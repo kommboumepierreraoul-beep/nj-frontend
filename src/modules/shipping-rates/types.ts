@@ -24,7 +24,7 @@ export interface ShippingRate {
 export interface ShippingRatePayload {
   mode: ShippingMode;
   min_quantity: number;
-  max_quantity?: number;
+  max_quantity?: number | null;
   rate: number;
   currency_id: string;
   unit: string;

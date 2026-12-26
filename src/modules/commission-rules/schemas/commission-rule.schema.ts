@@ -1,11 +1,12 @@
 import { z } from "zod";
+import { optionalNumber } from "@/lib/zod";
 
 /** Doc/spec_pages_commandes.md § 3 « Formulaire Palier de commission » — `max_amount`, si renseigné, doit être strictement supérieur à `min_amount` (rejeté en 422 sinon, à la création). */
 export const commissionRuleSchema = z
   .object({
     label: z.string().min(1, "Le libellé est requis.").max(255),
     min_amount: z.coerce.number().min(0, "Doit être positif ou nul."),
-    max_amount: z.coerce.number().optional(),
+    max_amount: optionalNumber(),
     commission_type: z.enum(["POURCENTAGE", "FORFAIT"]),
     rate_or_amount: z.coerce.number().min(0, "Doit être positif ou nul."),
     currency_id: z.string({ message: "La devise est requise." }).uuid({ message: "La devise est requise." }),

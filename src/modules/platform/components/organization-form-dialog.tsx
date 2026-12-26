@@ -16,6 +16,7 @@ import type { Organization } from "../types";
 import { translate } from "@/i18n/translate";
 
 export function OrganizationFormDialog({ open, onOpenChange, organization }: { open: boolean; onOpenChange: (open: boolean) => void; organization: Organization | null }) {
+  "use no memo"; // register() mis en cache par le compilateur React ne suit plus les champs après reset().
   const currencies = usePlatformCurrencies();
   const mutation = useSaveOrganization();
   const {
