@@ -7,11 +7,11 @@ import { ApiError } from "@/lib/http/api-error";
 import type { VariantFormValues } from "../types";
 import { translate } from "@/i18n/translate";
 
-function variantsKey(productId: number) {
+function variantsKey(productId: string) {
   return ["products", "detail", productId, "variants"] as const;
 }
 
-export function useCreateVariant(productId: number) {
+export function useCreateVariant(productId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: VariantFormValues) => productsApi.createVariant(productId, payload),
@@ -24,7 +24,7 @@ export function useCreateVariant(productId: number) {
   });
 }
 
-export function useUpdateVariant(productId: number, variantId: number) {
+export function useUpdateVariant(productId: string, variantId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: Partial<VariantFormValues>) => productsApi.updateVariant(productId, variantId, payload),
@@ -37,10 +37,10 @@ export function useUpdateVariant(productId: number, variantId: number) {
   });
 }
 
-export function useDeleteVariant(productId: number) {
+export function useDeleteVariant(productId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (variantId: number) => productsApi.removeVariant(productId, variantId),
+    mutationFn: (variantId: string) => productsApi.removeVariant(productId, variantId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: variantsKey(productId) });
       queryClient.invalidateQueries({ queryKey: ["products", "detail", productId] });

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Toaster } from "sonner";
 import { QueryProvider } from "./query-provider";
 import { LocaleProvider } from "@/i18n";
+import "@/lib/zod";
 import { useAuthStore } from "@/stores/auth.store";
 import { useUiStore } from "@/stores/ui.store";
 

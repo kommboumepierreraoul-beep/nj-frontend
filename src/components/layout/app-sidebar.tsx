@@ -1,11 +1,12 @@
 "use client";
 
-import { createElement, useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { toast } from "sonner";
+import { createElement, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ChevronDown, LayoutDashboard, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import {
   navigation,
+  platformNavigation,
   navLabel,
   isNavItemVisible,
   getVisibleChildren,
@@ -17,10 +18,10 @@ import { useAuthStore } from "@/stores/auth.store";
 import { useUiStore } from "@/stores/ui.store";
 import { useUnreadCount } from "@/modules/notifications/hooks/use-unread-count";
 import { routes } from "@/config/routes";
+import { homeRoute } from "@/config/space";
+import { BrandLogo } from "@/components/brand-logo";
 import { cn } from "@/lib/utils";
 import { translate } from "@/i18n/translate";
-
-const INERT_MESSAGE = "Cette section n'est pas encore disponible.";
 
 interface AppSidebarProps {
   /** Tiroir mobile ouvert (< md) — la sidebar est fixe au-delà, voir AppShell. */
@@ -41,27 +42,53 @@ interface AppSidebarProps {
  *   explicite.
  */
 export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
-  const router = useRouter();
   const pathname = usePathname();
   const user = useAuthStore((state) => state.user);
   const collapsed = useUiStore((state) => state.sidebarCollapsed);
   const toggleSidebar = useUiStore((state) => state.toggleSidebar);
   const unreadCount = useUnreadCount().data ?? 0;
   const [openLabels, setOpenLabels] = useState<Record<string, boolean>>({});
+  const asideRef = useRef<HTMLElement>(null);
+  const isPlatform = user?.is_platform_admin ?? false;
+  const home = homeRoute(isPlatform);
 
-  const isActiveHref = (href: string | null | undefined) =>
-    !!href && (pathname === href || pathname.startsWith(`${href}/`));
+  // Sur mobile le tiroir est toujours déployé : seul le bureau a un rail réduit à bulles.
+  const rail = collapsed && !mobileOpen;
 
-  const goTo = (href: string | null) => {
+  // Une bulle du rail se ferme au clic ailleurs et avec Échap, sinon elle couvre la page.
+  useEffect(() => {
+    if (!rail) return;
+    const close = (event: Event) => {
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !asideRef.current?.contains(event.target as Node)) setOpenLabels({});
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [rail]);
+
+  const groups = (isPlatform ? platformNavigation : navigation)
+    .map((group) => ({
+      ...group,
+      items: group.items
+        .filter((item) => isNavItemVisible(item, user))
+        .map((item) => ({ item, children: getVisibleChildren(item, user) }))
+        .filter(({ item, children }) => item.href || children.length > 0),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  // L'entrée la plus précise l'emporte : /clients/categories n'allume pas aussi /clients.
+  const activeHref = groups
+    .flatMap((group) => group.items.flatMap(({ item, children }) => [item.href, ...children.map((child) => child.href)]))
+    .filter((href): href is string => !!href && (pathname === href || pathname.startsWith(`${href}/`)))
+    .sort((a, b) => b.length - a.length)[0];
+
+  const onNavigate = () => {
     onCloseMobile();
-    if (!href) {
-      toast.info(INERT_MESSAGE);
-      return;
-    }
-    router.push(href);
+    if (rail) setOpenLabels({});
   };
-
-  const dashboardActive = pathname === routes.dashboard.home;
 
   return (
     <>
@@ -74,124 +101,90 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
       )}
 
       <aside
+        ref={asideRef}
         className={cn(
-          "fixed left-0 top-0 z-40 flex h-screen w-[252px] flex-col bg-sidebar transition-transform duration-200 md:translate-x-0 md:transition-[width]",
+          "fixed left-0 top-0 z-40 flex h-dvh w-[252px] flex-col border-r border-sidebar-border bg-sidebar transition-transform duration-200 md:translate-x-0 md:transition-[width]",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
           collapsed ? "md:w-[76px] md:overflow-visible" : "md:w-[252px] md:overflow-hidden",
         )}
       >
         <div className="flex h-[68px] shrink-0 items-center gap-2.5 border-b border-sidebar-border px-3">
-          <div
-            className={cn(
-              "flex min-w-0 flex-1 items-center rounded-[10px] bg-white px-2.5 py-[7px]",
-              collapsed && "md:hidden",
-            )}
-          >
-            <img src="/logo.png" alt="NJ Global Trade Co. Ltd" className="h-[28px] w-auto shrink-0" />
-          </div>
+          <Link href={home} onClick={onNavigate} className={cn("flex min-w-0 flex-1 items-center rounded-[10px] px-2", FOCUS, collapsed && "md:hidden")}>
+            {/* Le menu de l'application est sombre dans les deux thèmes, celui de la plateforme non. */}
+            <BrandLogo onDark className="h-11" />
+          </Link>
 
           <button
             type="button"
-            onClick={toggleSidebar}
+            onClick={() => {
+              setOpenLabels({});
+              toggleSidebar();
+            }}
             title={collapsed ? translate("t.deployerLeMenu") : translate("guide.nav.collapse.label")}
-            className={cn(
-              "hidden h-10 w-10 shrink-0 items-center justify-center rounded-[10px] transition-opacity hover:opacity-85 md:flex",
-              collapsed ? "mx-auto bg-accent text-accent-foreground" : "bg-sidebar-hover text-sidebar-label",
-            )}
+            aria-expanded={!collapsed}
+            className={cn("hidden h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-sidebar-icon hover:bg-sidebar-hover hover:text-sidebar-label md:flex", FOCUS, collapsed && "mx-auto")}
           >
-            {collapsed ? <PanelLeftOpen className="h-[21px] w-[21px]" /> : <PanelLeftClose className="h-[21px] w-[21px]" />}
+            {collapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
           </button>
 
           <button
             type="button"
             onClick={onCloseMobile}
-            title="Fermer le menu"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-sidebar-hover text-sidebar-label md:hidden"
+            title={translate("t.fermerLeMenu")}
+            className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-sidebar-hover text-sidebar-label md:hidden", FOCUS)}
           >
-            <X className="h-[21px] w-[21px]" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        <nav
-          className={cn(
-            "flex flex-1 flex-col gap-[22px] overflow-y-auto px-3 py-[18px]",
-            collapsed && "md:overflow-visible",
-          )}
-        >
-          <div
-            onClick={() => goTo(routes.dashboard.home)}
-            className={cn(
-              "flex h-[42px] cursor-pointer items-center gap-3 rounded-[10px] px-3",
-              dashboardActive ? "" : "hover:bg-sidebar-hover",
-            )}
-            style={dashboardActive ? { backgroundColor: "rgba(229,168,23,0.12)" } : undefined}
-          >
-            <LayoutDashboard
-              className="h-5 w-5 shrink-0"
-              style={{ color: dashboardActive ? "var(--color-accent)" : "var(--color-sidebar-icon)" }}
-            />
-            <span
-              className={cn("whitespace-nowrap text-[13.5px] font-semibold", collapsed && "md:hidden")}
-              style={{ color: dashboardActive ? "var(--color-accent)" : "var(--color-sidebar-label)" }}
-            >
-              Tableau de bord
-            </span>
-          </div>
+        <nav aria-label={translate("t.menuPrincipal")} className={cn("flex flex-1 flex-col gap-[22px] overflow-y-auto px-3 py-[18px]", collapsed && "md:overflow-visible")}>
+          <Link href={home} onClick={onNavigate} title={rail ? translate(isPlatform ? "nav.overview" : "page.dashboard.title") : undefined} aria-current={pathname === home ? "page" : undefined} className={rowClass(pathname === home, pathname === home)}>
+            <LayoutDashboard className={iconClass(pathname === home)} />
+            <span className={cn("truncate", collapsed && "md:hidden")}>{translate(isPlatform ? "nav.overview" : "page.dashboard.title")}</span>
+          </Link>
 
-          {navigation.map((group) => {
-            const items = group.items.filter((item) => {
-              if (!isNavItemVisible(item, user)) return false;
-              if (item.children && item.children.length > 0) {
-                return item.href != null || getVisibleChildren(item, user).length > 0;
-              }
-              return true;
-            });
-            if (items.length === 0) return null;
-
-            return (
-              <div key={navLabel(group)} className="flex flex-col gap-0.5">
-                <p
-                  className={cn(
-                    "whitespace-nowrap px-[13px] pb-2 text-[9.5px] font-semibold tracking-[0.16em] text-sidebar-icon uppercase",
-                    collapsed && "md:hidden",
-                  )}
-                >
-                  {navLabel(group)}
-                </p>
-                {items.map((item) => {
-                  const children = getVisibleChildren(item, user);
-                  return (
-                    <SidebarItem
-                      key={navLabel(item)}
-                      item={item}
-                      collapsed={collapsed}
-                      mobileOpen={mobileOpen}
-                      open={!!openLabels[item.label]}
-                      selfActive={isActiveHref(item.href)}
-                      childActive={children.some((c) => isActiveHref(c.href))}
-                      visibleChildren={children}
-                      unreadCount={unreadCount}
-                      onToggle={() => setOpenLabels((prev) => ({ ...prev, [item.label]: !prev[item.label] }))}
-                      onNavigate={goTo}
-                      isActiveHref={isActiveHref}
-                    />
-                  );
-                })}
-              </div>
-            );
-          })}
+          {groups.map((group) => (
+            <div key={group.label} className="flex flex-col gap-0.5">
+              <p className={cn("whitespace-nowrap px-3 pb-2 text-[10px] font-semibold tracking-[0.14em] text-sidebar-inline-child uppercase", collapsed && "md:hidden")}>{navLabel(group)}</p>
+              {group.items.map(({ item, children }) => (
+                <SidebarItem
+                  key={item.label}
+                  item={item}
+                  rail={rail}
+                  // Déployé, le module de la page affichée est ouvert d'office.
+                  open={openLabels[item.label] ?? (!rail && children.some((child) => child.href === activeHref))}
+                  visibleChildren={children}
+                  unreadCount={unreadCount}
+                  activeHref={activeHref}
+                  onToggle={(open) => setOpenLabels((previous) => (rail ? { [item.label]: open } : { ...previous, [item.label]: open }))}
+                  onNavigate={onNavigate}
+                />
+              ))}
+            </div>
+          ))}
         </nav>
       </aside>
     </>
   );
 }
 
-/** Pastille de compteur (non-lues) — style repris de NJ Global Trade Dashboard.dc.html
- * (badge accent 18px, texte noir 9.5/700). */
+const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+
+const rowClass = (selected: boolean, active: boolean) =>
+  cn(
+    "flex h-10 w-full items-center gap-3 rounded-[10px] px-3 text-left text-[13.5px] transition-colors",
+    FOCUS,
+    active ? "font-semibold text-accent" : "font-medium text-sidebar-label",
+    selected ? "bg-accent/[0.12]" : "hover:bg-sidebar-hover",
+  );
+
+const iconClass = (active: boolean) => cn("h-5 w-5 shrink-0", active ? "text-accent" : "text-sidebar-icon");
+
+/** Pastille de compteur (non-lues). */
 function CountBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span className="flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-accent px-[5px] text-[9.5px] font-bold leading-none text-accent-foreground">
+    <span className="flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-accent px-[5px] text-[10px] font-bold leading-none text-accent-foreground">
       {count > 99 ? "99+" : count}
     </span>
   );
@@ -199,142 +192,80 @@ function CountBadge({ count }: { count: number }) {
 
 function SidebarItem({
   item,
-  collapsed,
-  mobileOpen,
+  rail,
   open,
-  selfActive,
-  childActive,
   visibleChildren,
   unreadCount,
+  activeHref,
   onToggle,
   onNavigate,
-  isActiveHref,
 }: {
   item: NavItem;
-  collapsed: boolean;
-  mobileOpen: boolean;
+  rail: boolean;
   open: boolean;
-  /** L'entrée pointe elle-même vers la route active. */
-  selfActive: boolean;
-  /** Une de ses sous-entrées pointe vers la route active. */
-  childActive: boolean;
   visibleChildren: NavChild[];
   unreadCount: number;
-  onToggle: () => void;
-  onNavigate: (href: string | null) => void;
-  isActiveHref: (href: string | null | undefined) => boolean;
+  activeHref: string | undefined;
+  onToggle: (open: boolean) => void;
+  onNavigate: () => void;
 }) {
-  // « Actif » au sens couleur : l'entrée ou l'un de ses enfants. Seul `selfActive`
-  // reçoit le fond doré plein (comportement du template : seul l'écran courant est
-  // teinté) ; `childActive` colore l'icône/le libellé en doré sans fond.
-  const active = selfActive || childActive;
-  const childBadge = (child: NavChild) =>
-    child.href === routes.notifications.list ? <CountBadge count={unreadCount} /> : null;
   const hasChildren = visibleChildren.length > 0;
-  // Sur mobile le tiroir est toujours "déployé" (pleine largeur, libellés visibles) —
-  // seul l'état "collapsed" du bureau produit le rail réduit + les bulles flottantes.
-  const rail = collapsed && !mobileOpen;
-  const showFlyout = rail && open && hasChildren;
-  const showInline = !rail && open && hasChildren;
-  // `getNavIcon` résout dynamiquement une icône par clé — react-hooks/static-components
-  // (React Compiler) refuse d'utiliser un composant sélectionné dynamiquement comme
-  // balise JSX (`<Icon />`), même quand la table de correspondance est statique
-  // (voir src/config/nav-icons.tsx). `createElement` produit le même élément sans
-  // passer par la syntaxe JSX que la règle inspecte.
-  const icon = createElement(getNavIcon(item.icon), {
-    className: "h-5 w-5 shrink-0",
-    style: { color: active ? "var(--color-accent)" : "var(--color-sidebar-icon)" },
-  });
+  const selected = !!item.href && item.href === activeHref;
+  const active = selected || visibleChildren.some((child) => child.href === activeHref);
+  const badge = (child: NavChild) => (child.href === routes.notifications.list ? <CountBadge count={unreadCount} /> : null);
+  // `createElement` : le React Compiler refuse un composant choisi dynamiquement comme balise JSX.
+  const icon = createElement(getNavIcon(item.icon), { className: iconClass(active) });
+  const label = navLabel(item);
+  const text = <span className={cn("flex-1 truncate", rail && "md:hidden")}>{label}</span>;
 
-  const totalUnreadInChildren = visibleChildren.some((c) => c.href === routes.notifications.list) ? unreadCount : 0;
+  if (!hasChildren) {
+    return (
+      <Link href={item.href ?? "#"} onClick={onNavigate} title={rail ? label : undefined} aria-current={selected ? "page" : undefined} className={rowClass(selected, active)}>
+        {icon}
+        {text}
+      </Link>
+    );
+  }
 
   return (
     <div className="relative flex flex-col">
-      <div
-        onClick={() => (hasChildren ? onToggle() : onNavigate(item.href ?? null))}
-        className={cn(
-          "flex h-10 cursor-pointer items-center gap-3 rounded-[10px] px-3",
-          !selfActive && "hover:bg-sidebar-hover",
-          !hasChildren && item.href === null && "opacity-50",
-        )}
-        style={selfActive ? { backgroundColor: "rgba(229,168,23,0.12)" } : undefined}
-      >
+      <button type="button" onClick={() => onToggle(!open)} title={rail ? label : undefined} aria-expanded={open} className={rowClass(rail && active, active)}>
         {icon}
-        <span
-          className={cn(
-            "flex-1 truncate text-[13.5px]",
-            active ? "font-semibold" : "font-medium",
-            collapsed && "md:hidden",
-          )}
-          style={{ color: active ? "var(--color-accent)" : "var(--color-sidebar-label)" }}
-        >
-          {navLabel(item)}
-        </span>
-        {/* Compteur non-lues remonté sur l'entête « Mon espace » quand le sous-menu est fermé. */}
-        {!open && !collapsed && totalUnreadInChildren > 0 ? <CountBadge count={totalUnreadInChildren} /> : null}
-        {hasChildren && (
-          <ChevronDown
-            className={cn("h-[18px] w-[18px] shrink-0 transition-transform", active ? "text-accent" : "text-sidebar-icon")}
-            style={{ transform: `rotate(${rail ? -90 : open ? 180 : 0}deg)` }}
-          />
-        )}
-      </div>
+        {text}
+        {!open && !rail && visibleChildren.some((child) => child.href === routes.notifications.list) ? <CountBadge count={unreadCount} /> : null}
+        <ChevronDown className={cn("h-[18px] w-[18px] shrink-0 text-sidebar-icon transition-transform", open && "rotate-180", rail && "md:hidden")} />
+      </button>
 
-      {showFlyout && (
+      {open ? (
         <div
-          className="absolute left-[calc(100%+10px)] top-[-4px] z-[45] flex min-w-[210px] flex-col gap-0.5 rounded-[13px] border border-sidebar-flyout-border bg-sidebar-flyout-bg p-2 shadow-[0_18px_42px_rgba(0,0,0,0.5)]"
-          style={{ animation: "njFade 120ms ease" }}
+          className={
+            rail
+              ? "absolute left-[calc(100%+20px)] top-0 z-[45] flex min-w-[220px] flex-col gap-0.5 rounded-[14px] border border-sidebar-flyout-border bg-sidebar-flyout-bg p-2 shadow-[0_18px_42px_rgba(0,0,0,0.28)]"
+              : "mb-1.5 ml-[21px] mt-0.5 flex flex-col gap-0.5 border-l border-sidebar-inline-border pl-2.5"
+          }
         >
-          <div className="whitespace-nowrap px-2.5 pb-2 pt-1.5 text-[9.5px] font-bold tracking-[0.14em] text-accent">
-            {navLabel(item)}
-          </div>
+          {rail ? <p className="px-2.5 pb-1.5 pt-1 text-[12px] font-semibold text-sidebar-foreground">{label}</p> : null}
           {visibleChildren.map((child) => {
-            const childIsActive = isActiveHref(child.href);
+            const childActive = child.href === activeHref;
             return (
-              <div
-                key={navLabel(child)}
-                onClick={() => onNavigate(child.href)}
+              <Link
+                key={child.label}
+                href={child.href ?? "#"}
+                onClick={onNavigate}
+                aria-current={childActive ? "page" : undefined}
                 className={cn(
-                  "flex h-[34px] cursor-pointer items-center gap-[9px] whitespace-nowrap rounded-[8px] px-2.5 text-[12.5px] font-medium",
-                  !child.href && "text-sidebar-flyout-child/50",
-                  child.href && !childIsActive && "text-sidebar-flyout-child hover:bg-[#262626] hover:text-white",
-                  childIsActive && "bg-white/[0.06] text-white",
+                  "flex h-9 items-center gap-2 whitespace-nowrap rounded-[8px] px-2.5 text-[13px] transition-colors",
+                  FOCUS,
+                  childActive ? "bg-accent/[0.12] font-semibold text-accent" : "text-sidebar-flyout-child hover:bg-sidebar-hover hover:text-sidebar-foreground",
                 )}
               >
-                {/* Barre d'accent (template ligne 322) : dorée quand actif, transparente sinon. */}
-                <span className={cn("h-4 w-[3px] shrink-0 rounded-[2px]", childIsActive ? "bg-accent" : "bg-transparent")} />
                 <span className="flex-1 truncate">{navLabel(child)}</span>
-                {childBadge(child)}
-              </div>
+                {badge(child)}
+              </Link>
             );
           })}
         </div>
-      )}
-
-      {showInline && (
-        <div className="mb-1.5 ml-5 mt-0.5 flex flex-col border-l border-sidebar-inline-border pl-[13px]">
-          {visibleChildren.map((child) => {
-            const childIsActive = isActiveHref(child.href);
-            return (
-              <div
-                key={navLabel(child)}
-                onClick={() => onNavigate(child.href)}
-                className={cn(
-                  "relative flex h-[34px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-[8px] pr-2.5 pl-3 text-[12.5px]",
-                  !child.href && "text-sidebar-inline-child/50",
-                  child.href && !childIsActive && "font-normal text-sidebar-inline-child hover:text-white",
-                  childIsActive && "font-medium text-white",
-                )}
-              >
-                {/* Repère d'actif : barre dorée débordant sur le filet de gauche. */}
-                {childIsActive ? <span className="absolute -left-[14px] top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-[2px] bg-accent" /> : null}
-                <span className="flex-1 truncate">{navLabel(child)}</span>
-                {childBadge(child)}
-              </div>
-            );
-          })}
-        </div>
-      )}
+      ) : null}
     </div>
   );
 }

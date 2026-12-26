@@ -2,10 +2,9 @@
 
 import { use, useState } from "react";
 import { notFound } from "next/navigation";
-import { Ban, BadgeCheck, FolderOpen, Landmark, MessagesSquare, Pencil, Star, Users } from "lucide-react";
+import { Ban, BadgeCheck, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/data-display/page-header";
 import { SummaryCard } from "@/components/data-display/summary-card";
 import { ErrorState } from "@/components/data-display/error-state";
@@ -14,21 +13,18 @@ import { SupplierFormDialog } from "@/modules/suppliers/components/supplier-form
 import { VerifySupplierDialog } from "@/modules/suppliers/components/verify-supplier-dialog";
 import { BlacklistSupplierDialog } from "@/modules/suppliers/components/blacklist-supplier-dialog";
 import { ContactsTab } from "@/modules/suppliers/components/contacts-tab";
-import { BankAccountsTab } from "@/modules/suppliers/components/bank-accounts-tab";
-import { DocumentsTab } from "@/modules/suppliers/components/documents-tab";
-import { EvaluationsTab } from "@/modules/suppliers/components/evaluations-tab";
-import { CommunicationLogsTab } from "@/modules/suppliers/components/communication-logs-tab";
 import { useSupplier } from "@/modules/suppliers/hooks/use-supplier";
 import { SUPPLIER_RELIABILITY_BAR_CLASSES, SUPPLIER_RELIABILITY_LABELS, SUPPLIER_RELIABILITY_TONES } from "@/modules/suppliers/badges";
 import { routes } from "@/config/routes";
 import { formatDate, toNumber } from "@/lib/format";
 import { formatCountryLabel } from "@/lib/countries";
 import { translate } from "@/i18n/translate";
+import { isUuid } from "@/lib/uuid";
 
 export default function SupplierDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const supplierId = Number(id);
-  if (!Number.isInteger(supplierId)) notFound();
+  const supplierId = id;
+  if (!isUuid(supplierId)) notFound();
 
   const query = useSupplier(supplierId);
   const [editOpen, setEditOpen] = useState(false);
@@ -136,45 +132,7 @@ export default function SupplierDetailPage({ params }: { params: Promise<{ id: s
         }
       />
 
-      <Tabs defaultValue="contacts">
-        <TabsList>
-          <TabsTrigger value="contacts">
-            <Users className="h-[18px] w-[18px]" />
-            {translate("tab.contacts")}
-          </TabsTrigger>
-          <TabsTrigger value="bank-accounts">
-            <Landmark className="h-[18px] w-[18px]" />
-            {translate("t.comptesBancairesTab")}
-          </TabsTrigger>
-          <TabsTrigger value="documents">
-            <FolderOpen className="h-[18px] w-[18px]" />
-            {translate("tab.documents")}
-          </TabsTrigger>
-          <TabsTrigger value="evaluations">
-            <Star className="h-[18px] w-[18px]" />
-            {translate("t.evaluationsTab")}
-          </TabsTrigger>
-          <TabsTrigger value="communications">
-            <MessagesSquare className="h-[18px] w-[18px]" />
-            {translate("t.historiqueDeCommunicationTab")}
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="contacts">
-          <ContactsTab supplierId={supplier.id} />
-        </TabsContent>
-        <TabsContent value="bank-accounts">
-          <BankAccountsTab supplierId={supplier.id} />
-        </TabsContent>
-        <TabsContent value="documents">
-          <DocumentsTab supplierId={supplier.id} />
-        </TabsContent>
-        <TabsContent value="evaluations">
-          <EvaluationsTab supplierId={supplier.id} />
-        </TabsContent>
-        <TabsContent value="communications">
-          <CommunicationLogsTab supplierId={supplier.id} />
-        </TabsContent>
-      </Tabs>
+      <ContactsTab supplierId={supplier.id} />
 
       <SupplierFormDialog open={editOpen} onOpenChange={setEditOpen} supplier={supplier} />
       <VerifySupplierDialog open={verifyOpen} onOpenChange={setVerifyOpen} supplierId={supplier.id} />

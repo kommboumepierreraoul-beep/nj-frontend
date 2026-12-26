@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Doc/spec_pages_commandes.md § « Action Changer le statut » — motif obligatoire uniquement si `status = ANNULEE` (rejeté en 422 sinon). */
 export const changeStatusSchema = z
   .object({
-    status: z.enum(["BROUILLON", "PROFORMA_ENVOYEE", "CONFIRMEE", "EN_PREPARATION", "EXPEDIEE", "LIVREE", "CLOTUREE", "ANNULEE"]),
+    status: z.enum(["BROUILLON", "PROFORMA_ENVOYEE", "CONFIRMEE", "EXPEDIEE", "LIVREE", "ANNULEE"]),
     reason: z.string().optional().or(z.literal("")),
   })
   .superRefine((values, ctx) => {

@@ -22,7 +22,7 @@ export default function AccountProfilePage() {
     <div className="max-w-2xl space-y-6">
       <PageHeader title={translate("page.account.title")} description={translate("page.account.desc")} />
 
-      <div className="rounded-lg border border-border bg-surface p-5">
+      <div className="rounded-[14px] border border-border bg-surface p-5">
         <div className="flex flex-wrap items-center gap-4">
           <Avatar name={user.full_name || user.name} src={user.avatar_url} size={64} />
           <div className="min-w-0 flex-1">
@@ -30,7 +30,7 @@ export default function AccountProfilePage() {
             <p className="text-sm text-muted-foreground">{user.email}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Badge tone={ROLE_TONES[user.role]}>{ROLE_LABELS[user.role]}</Badge>
+            {user.is_platform_admin ? <Badge tone="accent">{translate("platform.role")}</Badge> : user.organization ? <Badge tone={ROLE_TONES[user.organization.role]}>{ROLE_LABELS[user.organization.role]}</Badge> : null}
             <Badge tone={statusTone(user.is_active)}>{statusLabel(user.is_active)}</Badge>
           </div>
         </div>

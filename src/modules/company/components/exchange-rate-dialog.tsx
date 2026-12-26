@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { FormField, FormSection } from "@/components/forms/form-section";
 import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-form-chrome";
 import { exchangeRateSchema, type ExchangeRateSchema } from "../schemas";
-import { useCurrencyMutations } from "../hooks/use-company";
+import { useAddExchangeRate } from "../hooks/use-company";
 import type { AdminCurrency } from "../types";
 import { translate } from "@/i18n/translate";
 
@@ -23,7 +23,7 @@ export function ExchangeRateDialog({
   onOpenChange: (open: boolean) => void;
   currency: AdminCurrency | null;
 }) {
-  const { addRate } = useCurrencyMutations();
+  const addRate = useAddExchangeRate();
   const {
     register,
     handleSubmit,
@@ -64,7 +64,7 @@ export function ExchangeRateDialog({
           </div>
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={addRate.isPending}>
+            <Button type="submit" loading={addRate.isPending}>
               Enregistrer le taux
             </Button>
           </DialogFormFooter>

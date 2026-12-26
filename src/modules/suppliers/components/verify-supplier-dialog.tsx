@@ -12,13 +12,13 @@ import type { SupplierVerificationMethod } from "../types";
 import { translate } from "@/i18n/translate";
 
 /** Doc/spec_pages_fournisseurs.md § 1 — action « Vérifier le fournisseur ». */
-export function VerifySupplierDialog({ open, onOpenChange, supplierId }: { open: boolean; onOpenChange: (open: boolean) => void; supplierId: number }) {
+export function VerifySupplierDialog({ open, onOpenChange, supplierId }: { open: boolean; onOpenChange: (open: boolean) => void; supplierId: string }) {
   const [method, setMethod] = useState<SupplierVerificationMethod>("DOCUMENTS_ONLY");
   const mutation = useVerifySupplier(supplierId);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[420px] p-[26px]">
+      <DialogContent className="max-w-[420px] p-6">
         <DialogTitle className="sr-only">{translate("t.verifierLeFournisseur")}</DialogTitle>
         <div className="flex items-start gap-3.5">
           <span className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[13px] bg-accent-bg text-link">
@@ -51,7 +51,7 @@ export function VerifySupplierDialog({ open, onOpenChange, supplierId }: { open:
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
           <Button
             type="button"
-            disabled={mutation.isPending}
+            loading={mutation.isPending}
             onClick={() => mutation.mutate({ verification_method: method }, { onSuccess: () => onOpenChange(false) })}
           >{translate("action.confirm")}</Button>
         </div>

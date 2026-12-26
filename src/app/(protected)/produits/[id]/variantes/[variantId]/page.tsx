@@ -2,13 +2,13 @@
 
 import { use, useState } from "react";
 import { notFound } from "next/navigation";
-import { SlidersHorizontal, Truck, History } from "lucide-react";
+import { Truck, History } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { InfoItem } from "@/components/data-display/summary-card";
 import { PageHeader } from "@/components/data-display/page-header";
 import { ErrorState } from "@/components/data-display/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsCount, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { VariantAttributesTab } from "@/modules/products/components/variant-attributes-tab";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { VariantSuppliersTab } from "@/modules/products/components/variant-suppliers-tab";
 import { VariantPriceHistoryTab } from "@/modules/products/components/variant-price-history-tab";
 import { useProduct } from "@/modules/products/hooks/use-product";
@@ -17,16 +17,17 @@ import { VARIANT_LEVEL_LABELS, VARIANT_LEVEL_TONES } from "@/modules/products/ba
 import { routes } from "@/config/routes";
 import { formatCurrency } from "@/lib/format";
 import { translate } from "@/i18n/translate";
+import { isUuid } from "@/lib/uuid";
 
 export default function VariantDetailPage({ params }: { params: Promise<{ id: string; variantId: string }> }) {
   const { id, variantId } = use(params);
-  const productId = Number(id);
-  const variantIdNum = Number(variantId);
-  if (!Number.isInteger(productId) || !Number.isInteger(variantIdNum)) notFound();
+  const productId = id;
+  const variantIdNum = variantId;
+  if (!isUuid(productId) || !isUuid(variantIdNum)) notFound();
 
   const productQuery = useProduct(productId);
   const variantQuery = useProductVariant(productId, variantIdNum);
-  const [tab, setTab] = useState<"attributes" | "suppliers" | "price-history">("attributes");
+  const [tab, setTab] = useState<"suppliers" | "price-history">("suppliers");
 
   if (productQuery.isLoading || variantQuery.isLoading) {
     return (
@@ -79,40 +80,22 @@ export default function VariantDetailPage({ params }: { params: Promise<{ id: st
 
       <Tabs value={tab} onValueChange={(value) => setTab(value as typeof tab)}>
         <TabsList>
-          <TabsTrigger value="attributes">
-            <SlidersHorizontal className="h-[18px] w-[18px]" />
-            {translate("t.attributsPersonnalises")}
-            <TabsCount>{variant.attribute_values.length}</TabsCount>
-          </TabsTrigger>
           <TabsTrigger value="suppliers">
             <Truck className="h-[18px] w-[18px]" />
             {translate("t.fournisseursLies")}
-            <TabsCount>{variant.supplier_links.length}</TabsCount>
           </TabsTrigger>
           <TabsTrigger value="price-history">
             <History className="h-[18px] w-[18px]" />
             {translate("t.historiqueDesPrix")}
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="attributes">
-          <VariantAttributesTab productId={productId} variantId={variantIdNum} attributeValues={variant.attribute_values} />
-        </TabsContent>
         <TabsContent value="suppliers">
-          <VariantSuppliersTab productId={productId} variantId={variantIdNum} links={variant.supplier_links} />
+          <VariantSuppliersTab productId={productId} variantId={variantIdNum} />
         </TabsContent>
         <TabsContent value="price-history">
           <VariantPriceHistoryTab productId={productId} variantId={variantIdNum} />
         </TabsContent>
       </Tabs>
-    </div>
-  );
-}
-
-function InfoItem({ label, value, className }: { label: string; value: string; className?: string }) {
-  return (
-    <div className={className}>
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className="mt-0.5 text-sm text-foreground">{value}</p>
     </div>
   );
 }

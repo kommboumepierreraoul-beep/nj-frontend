@@ -50,7 +50,7 @@ export function ProductFormDialog({
   const countries = useCountries();
   const units = useUnits();
   const createMutation = useCreateProduct();
-  const updateMutation = useUpdateProduct(product?.id ?? 0);
+  const updateMutation = useUpdateProduct(product?.id ?? "");
   const isPending = createMutation.isPending || updateMutation.isPending;
   const [slugTouched, setSlugTouched] = useState(false);
 
@@ -116,7 +116,7 @@ export function ProductFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[760px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[88vh] flex-col">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader
             title={isEdit ? "Modifier le produit" : "Nouveau produit"}
             actions={<HelpButton entries={helpEntries()} />}
@@ -181,7 +181,7 @@ export function ProductFormDialog({
             </FormSection>
 
             <FormSection title={translate("section.sensibilite")}>
-              <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5">
+              <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
                 <Label htmlFor="is_sensitive">Produit sensible</Label>
                 <Switch id="is_sensitive" checked={isSensitive} onCheckedChange={(value) => setValue("is_sensitive", value)} />
               </div>
@@ -198,7 +198,7 @@ export function ProductFormDialog({
                   control={control}
                   name="default_unit_id"
                   render={({ field }) => (
-                    <Select value={field.value ? String(field.value) : NONE} onValueChange={(value) => field.onChange(value === NONE ? undefined : Number(value))}>
+                    <Select value={field.value ? String(field.value) : NONE} onValueChange={(value) => field.onChange(value === NONE ? undefined : value)}>
                       <SelectTrigger id="default_unit_id">
                         <SelectValue placeholder={translate("ph.selectionner")} />
                       </SelectTrigger>
@@ -222,7 +222,7 @@ export function ProductFormDialog({
                     <Combobox
                       id="country_of_origin_id"
                       value={field.value ? String(field.value) : undefined}
-                      onChange={(value) => field.onChange(value ? Number(value) : undefined)}
+                      onChange={(value) => field.onChange(value || undefined)}
                       placeholder={translate("ph.selectionner")}
                       searchPlaceholder={translate("ph.rechercherUnPays")}
                       clearLabel="Aucun"
@@ -253,7 +253,7 @@ export function ProductFormDialog({
 
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" loading={isPending}>
               {isEdit ? "Enregistrer" : translate("t.creerLeProduit")}
             </Button>
           </DialogFormFooter>

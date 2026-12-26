@@ -23,7 +23,7 @@ export function useCreateSalesOrder() {
   });
 }
 
-export function useUpdateSalesOrder(id: number) {
+export function useUpdateSalesOrder(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: SalesOrderUpdatePayload) => salesOrdersApi.update(id, payload),
@@ -40,7 +40,7 @@ export function useDeleteSalesOrder() {
   const queryClient = useQueryClient();
   const router = useRouter();
   return useMutation({
-    mutationFn: (id: number) => salesOrdersApi.remove(id),
+    mutationFn: (id: string) => salesOrdersApi.remove(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sales-orders", "list"] });
       toast.success(translate("toast.commandeSupprimee"));
@@ -51,7 +51,7 @@ export function useDeleteSalesOrder() {
 }
 
 /** § « Action Changer le statut » — passer à `PROFORMA_ENVOYEE` exige une ligne sélectionnée, à `ANNULEE` un motif : messages renvoyés tels quels par l'API plutôt que redéfinis côté client. */
-export function useChangeSalesOrderStatus(id: number) {
+export function useChangeSalesOrderStatus(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: ChangeStatusPayload) => salesOrdersApi.changeStatus(id, payload),

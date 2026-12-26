@@ -12,7 +12,7 @@ import { useDeleteSupplierContact, useSupplierContacts } from "../hooks/use-supp
 import type { SupplierContact } from "../types";
 import { translate } from "@/i18n/translate";
 
-export function ContactsTab({ supplierId }: { supplierId: number }) {
+export function ContactsTab({ supplierId }: { supplierId: string }) {
   const query = useSupplierContacts(supplierId);
   const deleteMutation = useDeleteSupplierContact(supplierId);
   const [formOpen, setFormOpen] = useState(false);

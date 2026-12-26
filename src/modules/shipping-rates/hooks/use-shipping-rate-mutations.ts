@@ -23,7 +23,7 @@ export function useCreateShippingRate() {
   });
 }
 
-export function useUpdateShippingRate(id: number) {
+export function useUpdateShippingRate(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: Partial<ShippingRatePayload>) => shippingRatesApi.update(id, payload),
@@ -38,7 +38,7 @@ export function useUpdateShippingRate(id: number) {
 export function useDeleteShippingRate() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => shippingRatesApi.remove(id),
+    mutationFn: (id: string) => shippingRatesApi.remove(id),
     onSuccess: () => {
       invalidate(queryClient);
       toast.success(translate("toast.palierSupprime"));

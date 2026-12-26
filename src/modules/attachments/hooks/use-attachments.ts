@@ -7,20 +7,20 @@ import { ApiError } from "@/lib/http/api-error";
 import type { AttachableType, CreateAttachmentPayload, UpdateAttachmentPayload } from "../types";
 import { translate } from "@/i18n/translate";
 
-function key(attachableType: AttachableType, attachableId: number) {
+function key(attachableType: AttachableType, attachableId: string) {
   return ["attachments", attachableType, attachableId] as const;
 }
 
-export function useAttachments(attachableType: AttachableType, attachableId: number | undefined) {
+export function useAttachments(attachableType: AttachableType, attachableId: string | undefined) {
   return useQuery({
-    queryKey: key(attachableType, attachableId ?? 0),
-    queryFn: () => attachmentsApi.list({ attachable_type: attachableType, attachable_id: attachableId as number }),
+    queryKey: key(attachableType, attachableId ?? ""),
+    queryFn: () => attachmentsApi.list({ attachable_type: attachableType, attachable_id: attachableId as string }),
     enabled: attachableId !== undefined,
     select: (data) => data.data,
   });
 }
 
-export function useCreateAttachment(attachableType: AttachableType, attachableId: number) {
+export function useCreateAttachment(attachableType: AttachableType, attachableId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: Omit<CreateAttachmentPayload, "attachable_type" | "attachable_id">) =>
@@ -33,10 +33,10 @@ export function useCreateAttachment(attachableType: AttachableType, attachableId
   });
 }
 
-export function useUpdateAttachment(attachableType: AttachableType, attachableId: number) {
+export function useUpdateAttachment(attachableType: AttachableType, attachableId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, payload }: { id: number; payload: UpdateAttachmentPayload }) =>
+    mutationFn: ({ id, payload }: { id: string; payload: UpdateAttachmentPayload }) =>
       attachmentsApi.update(id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: key(attachableType, attachableId) });
@@ -46,10 +46,10 @@ export function useUpdateAttachment(attachableType: AttachableType, attachableId
   });
 }
 
-export function useDeleteAttachment(attachableType: AttachableType, attachableId: number) {
+export function useDeleteAttachment(attachableType: AttachableType, attachableId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => attachmentsApi.remove(id),
+    mutationFn: (id: string) => attachmentsApi.remove(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: key(attachableType, attachableId) });
       toast.success(translate("toast.pieceJointeSupprimee"));

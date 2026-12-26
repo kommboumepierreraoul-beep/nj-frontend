@@ -8,13 +8,15 @@ import { ApiError } from "@/lib/http/api-error";
 import { translate } from "@/i18n/translate";
 
 const STATE_STORAGE_KEY = "nj.auth.google_state";
+export const RETURN_TO_STORAGE_KEY = "nj.auth.return_to";
 
 /** Étape 1 : demande l'URL d'autorisation Google et redirige le navigateur. */
-export function useGoogleRedirect() {
+export function useGoogleRedirect(returnTo: string | null) {
   return useMutation({
     mutationFn: () => authApi.googleRedirect(),
     onSuccess: ({ url, state }) => {
       window.sessionStorage.setItem(STATE_STORAGE_KEY, state);
+      window.sessionStorage.setItem(RETURN_TO_STORAGE_KEY, returnTo ?? "");
       window.location.href = url;
     },
     onError: () => toast.error(translate("toast.connexionGoogleIndisponiblePourLeMoment")),

@@ -7,7 +7,6 @@ import type {
   CompanyPaymentMethodPayload,
   CompanySettings,
   CompanySettingsPayload,
-  CurrencyPayload,
   ExchangeRatePayload,
 } from "../types";
 
@@ -41,16 +40,12 @@ export const companyApi = {
   paymentMethods: () => apiClient.get<{ data: CompanyPaymentMethod[] }>(endpoints.company.paymentMethods),
   createPaymentMethod: (payload: CompanyPaymentMethodPayload) =>
     apiClient.post<{ data: CompanyPaymentMethod }>(endpoints.company.paymentMethods, payload),
-  updatePaymentMethod: (id: number, payload: Partial<CompanyPaymentMethodPayload>) =>
+  updatePaymentMethod: (id: string, payload: Partial<CompanyPaymentMethodPayload>) =>
     apiClient.put<{ data: CompanyPaymentMethod }>(endpoints.company.paymentMethodDetail(id), payload),
-  deletePaymentMethod: (id: number) => apiClient.delete<ApiMessage>(endpoints.company.paymentMethodDetail(id)),
+  deletePaymentMethod: (id: string) => apiClient.delete<ApiMessage>(endpoints.company.paymentMethodDetail(id)),
 
-  // --- Devises (écriture ; la lecture passe par referenceData.currencies) ---
+  // --- Taux de change (la liste des devises est gérée par la plateforme) ---
   currencies: () => apiClient.get<{ data: AdminCurrency[] }>(endpoints.company.currencies),
-  createCurrency: (payload: CurrencyPayload) => apiClient.post<{ data: AdminCurrency }>(endpoints.company.currencies, payload),
-  updateCurrency: (id: number, payload: Partial<CurrencyPayload>) =>
-    apiClient.put<{ data: AdminCurrency }>(endpoints.company.currencyDetail(id), payload),
-  deleteCurrency: (id: number) => apiClient.delete<ApiMessage>(endpoints.company.currencyDetail(id)),
-  addExchangeRate: (id: number, payload: ExchangeRatePayload) =>
+  addExchangeRate: (id: string, payload: ExchangeRatePayload) =>
     apiClient.post<{ data: AdminCurrency }>(endpoints.company.currencyExchangeRates(id), payload),
 };

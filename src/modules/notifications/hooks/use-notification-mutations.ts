@@ -14,7 +14,7 @@ function invalidate(queryClient: ReturnType<typeof useQueryClient>) {
 export function useMarkNotificationRead() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => notificationsApi.markRead(id),
+    mutationFn: (id: string) => notificationsApi.markRead(id),
     onSuccess: () => invalidate(queryClient),
     onError: (error) => toast.error(error instanceof ApiError ? error.message : "Impossible de marquer cette notification comme lue."),
   });

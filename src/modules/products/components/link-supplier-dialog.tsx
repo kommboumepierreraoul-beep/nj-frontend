@@ -35,8 +35,8 @@ export function LinkSupplierDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  productId: number;
-  variantId: number;
+  productId: string;
+  variantId: string;
   link?: VariantSupplierLink | null;
 }) {
   const isEdit = Boolean(link);
@@ -51,7 +51,7 @@ export function LinkSupplierDialog({
     }));
     // Sur édition, garder le fournisseur lié affiché même hors résultats de recherche.
     if (link && !options.some((option) => option.value === String(link.supplier.id))) {
-      options.unshift({ value: String(link.supplier.id), label: link.supplier.name, description: undefined });
+      options.unshift({ value: String(link.supplier.id), label: link.supplier.company_name, description: undefined });
     }
     return options;
   }, [suppliers.data, link]);
@@ -105,7 +105,7 @@ export function LinkSupplierDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[600px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[85vh] flex-col">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader
             title={isEdit ? "Modifier la liaison" : "Lier un fournisseur"}
             actions={<HelpButton entries={helpEntries()} />}
@@ -121,7 +121,7 @@ export function LinkSupplierDialog({
                     <Combobox
                       id="supplier_id"
                       value={field.value ? String(field.value) : undefined}
-                      onValueChange={(next) => field.onChange(next ? Number(next) : undefined)}
+                      onValueChange={(next) => field.onChange(next || undefined)}
                       options={supplierOptions}
                       loading={suppliers.isFetching}
                       disabled={isEdit}
@@ -144,7 +144,7 @@ export function LinkSupplierDialog({
                   control={control}
                   name="currency_id"
                   render={({ field }) => (
-                    <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(Number(value))}>
+                    <Select value={field.value ? String(field.value) : ""} onValueChange={field.onChange}>
                       <SelectTrigger id="currency_id">
                         <SelectValue placeholder={translate("ph.selectionner")} />
                       </SelectTrigger>
@@ -172,14 +172,14 @@ export function LinkSupplierDialog({
             <FormField label={translate("section.notes")} htmlFor="notes">
               <Textarea id="notes" {...register("notes")} rows={2} />
             </FormField>
-            <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5">
+            <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
               <Label htmlFor="is_preferred">{translate("t.fournisseurPrefere")}</Label>
               <Switch id="is_preferred" checked={isPreferred} onCheckedChange={(value) => setValue("is_preferred", value)} />
             </div>
           </div>
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" loading={isPending}>
               {isEdit ? "Enregistrer" : "Lier"}
             </Button>
           </DialogFormFooter>

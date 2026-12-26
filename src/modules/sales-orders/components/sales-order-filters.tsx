@@ -15,7 +15,7 @@ export function SalesOrderFilters({ filters, onChange }: { filters: SalesOrderLi
 
   return (
     <FilterBar>
-      <Select value={filters.client_id ? String(filters.client_id) : ALL} onValueChange={(value) => onChange({ client_id: value === ALL ? undefined : Number(value) })}>
+      <Select value={filters.client_id ? String(filters.client_id) : ALL} onValueChange={(value) => onChange({ client_id: value === ALL ? undefined : value })}>
         <SelectTrigger className="w-[46vw] sm:w-56">
           <SelectValue placeholder={translate("ph.client")} />
         </SelectTrigger>

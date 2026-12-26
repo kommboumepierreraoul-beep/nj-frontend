@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Check, ChevronDown, ChevronRight, FolderTree, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { storageUrl } from "@/lib/media";
 import type { ProductCategory } from "../types";
 import { translate } from "@/i18n/translate";
 
@@ -13,7 +12,7 @@ interface CategoryNode extends ProductCategory {
 }
 
 function buildTree(categories: ProductCategory[]): CategoryNode[] {
-  const byId = new Map<number, CategoryNode>();
+  const byId = new Map<string, CategoryNode>();
   categories.forEach((category) => byId.set(category.id, { ...category, children: [] }));
   const roots: CategoryNode[] = [];
   byId.forEach((node) => {
@@ -35,7 +34,7 @@ function nodeOrDescendantMatches(node: CategoryNode, query: string): boolean {
 }
 
 function CategoryIcon({ category }: { category: ProductCategory }) {
-  const url = storageUrl(category.image_path);
+  const url = category.image_url ?? undefined;
   if (url) {
     // eslint-disable-next-line @next/next/no-img-element -- icône de catégorie déjà hébergée par l'API
     return <img src={url} alt="" className="h-4 w-4 shrink-0 rounded-[4px] object-cover" />;
@@ -63,12 +62,12 @@ export function CategoryTreeSelect({
   triggerClassName,
 }: {
   categories: ProductCategory[];
-  value?: number;
-  onChange: (value: number | undefined) => void;
+  value?: string;
+  onChange: (value: string | undefined) => void;
   placeholder?: string;
   clearLabel?: string;
   /** Exclut une catégorie et toute sa descendance (sélecteur de catégorie parente : une catégorie ne peut pas devenir sa propre descendante). */
-  excludeId?: number;
+  excludeId?: string;
   disabled?: boolean;
   id?: string;
   /** Classes appliquées au bouton déclencheur (largeur/hauteur selon le contexte : filtre compact vs champ de formulaire pleine largeur). */
@@ -76,11 +75,11 @@ export function CategoryTreeSelect({
 }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   const available = useMemo(() => {
     if (excludeId === undefined) return categories;
-    const excluded = new Set<number>([excludeId]);
+    const excluded = new Set<string>([excludeId]);
     let changed = true;
     while (changed) {
       changed = false;
@@ -99,7 +98,7 @@ export function CategoryTreeSelect({
   const selected = value ? byId.get(value) : undefined;
   const query = search.trim().toLowerCase();
 
-  function toggle(nodeId: number) {
+  function toggle(nodeId: string) {
     setExpanded((current) => {
       const next = new Set(current);
       if (next.has(nodeId)) next.delete(nodeId);

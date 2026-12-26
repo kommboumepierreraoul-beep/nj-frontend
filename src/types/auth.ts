@@ -14,4 +14,3 @@ export type {
   ResetPasswordPayload,
   SessionItem,
 } from "@/modules/auth/types";
-export type { UserRole } from "@/types/permissions";

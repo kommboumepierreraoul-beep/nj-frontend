@@ -48,7 +48,7 @@ export function buildSalesOrdersListRows(orders: SalesOrder[], withTotals: boole
     rows.push(["TOTAUX PAR DEVISE", "Total"]);
     const byCurrency = new Map<string, number>();
     for (const order of orders) {
-      byCurrency.set(order.currency.code, (byCurrency.get(order.currency.code) ?? 0) + order.total_amount);
+      byCurrency.set(order.currency.code, (byCurrency.get(order.currency.code) ?? 0) + Number(order.total_amount));
     }
     for (const [code, total] of byCurrency) {
       rows.push([code, total]);
@@ -86,7 +86,7 @@ export function buildSalesOrderExportRows(
   rows.push(["Statut de paiement", PAYMENT_STATUS_LABELS[order.payment_status]]);
   rows.push(["Date de commande", formatDate(order.order_date)]);
   rows.push(["Valide jusqu'au", order.valid_until ? formatDate(order.valid_until) : "—"]);
-  rows.push(["Mode de facturation", BILLING_MODE_LABELS[order.billing_mode]]);
+  rows.push(["Mode de facturation", order.billing_mode ? BILLING_MODE_LABELS[order.billing_mode] : "—"]);
   rows.push([
     "Transport",
     `${TRANSPORT_MODE_LABELS[order.transport_mode]}${order.carrier_name ? ` · ${order.carrier_name}` : ""}${order.tracking_number ? ` · ${order.tracking_number}` : ""}`,
@@ -116,8 +116,8 @@ export function buildSalesOrderExportRows(
 
   const activePayments = payments.filter((payment) => !payment.is_voided);
   const paid =
-    activePayments.filter((p) => p.direction === "ENCAISSEMENT").reduce((sum, p) => sum + p.amount, 0) -
-    activePayments.filter((p) => p.direction === "REMBOURSEMENT").reduce((sum, p) => sum + p.amount, 0);
+    activePayments.filter((p) => p.direction === "ENCAISSEMENT").reduce((sum, p) => sum + Number(p.amount), 0) -
+    activePayments.filter((p) => p.direction === "REMBOURSEMENT").reduce((sum, p) => sum + Number(p.amount), 0);
 
   rows.push(["MONTANTS", "", order.currency.code]);
   rows.push(["Sous-total", order.subtotal_amount]);
@@ -129,7 +129,7 @@ export function buildSalesOrderExportRows(
   }
   rows.push(["Total", order.total_amount]);
   rows.push(["Encaissé", paid]);
-  rows.push(["Reste dû", Math.max(0, order.total_amount - paid - order.credited_amount)]);
+  rows.push(["Reste dû", Math.max(0, Number(order.total_amount) - paid - Number(order.credited_amount))]);
   rows.push([]);
 
   if (options.scope_payments && payments.length > 0) {
@@ -155,8 +155,8 @@ export function buildSalesOrderExportRows(
     history.forEach((entry) => {
       rows.push([
         formatDateTime(entry.created_at),
-        `${entry.previous_status ? SALES_ORDER_STATUS_LABELS[entry.previous_status] : "Création"} → ${SALES_ORDER_STATUS_LABELS[entry.new_status]}`,
-        entry.changed_by?.name ?? "",
+        `${entry.from_status ? SALES_ORDER_STATUS_LABELS[entry.from_status] : "Création"} → ${SALES_ORDER_STATUS_LABELS[entry.to_status]}`,
+        entry.changed_by?.full_name ?? "",
         entry.reason ?? "",
       ]);
     });

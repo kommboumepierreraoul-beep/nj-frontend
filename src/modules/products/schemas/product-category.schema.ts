@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { optionalId } from "@/lib/zod";
 
 /**
  * Doc/spec_pages_produits.md § 1 — formulaire « Catégorie ».
@@ -9,7 +10,7 @@ import { z } from "zod";
  * `CreateProductCategoryPayload.image`/`UpdateProductCategoryPayload.image`.
  */
 export const productCategorySchema = z.object({
-  parent_id: z.coerce.number().int().optional(),
+  parent_id: optionalId(),
   name: z.string().min(1, "Le nom est requis.").max(255),
   slug: z.string().min(1, "Le slug est requis.").max(255),
   description: z.string().optional().or(z.literal("")),

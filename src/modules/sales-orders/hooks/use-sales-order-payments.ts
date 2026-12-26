@@ -7,21 +7,21 @@ import { ApiError } from "@/lib/http/api-error";
 import type { RecordPaymentPayload, SalesOrderPaymentListFilters, VoidPaymentPayload } from "../types";
 import { translate } from "@/i18n/translate";
 
-function paymentsKey(id: number) {
+function paymentsKey(id: string) {
   return ["sales-orders", "payments", id] as const;
 }
 
 /** `payment_status` est recalculé côté serveur à chaque mouvement — la fiche commande est donc toujours invalidée en même temps que la liste des paiements. */
-export function useSalesOrderPayments(id: number) {
+export function useSalesOrderPayments(id: string) {
   return useQuery({
     queryKey: paymentsKey(id),
     queryFn: () => salesOrdersApi.payments(id),
     select: (data) => data.data,
-    enabled: Number.isInteger(id) && id > 0,
+    enabled: Boolean(id),
   });
 }
 
-export function useRecordSalesOrderPayment(id: number) {
+export function useRecordSalesOrderPayment(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: RecordPaymentPayload) => salesOrdersApi.recordPayment(id, payload),
@@ -35,10 +35,10 @@ export function useRecordSalesOrderPayment(id: number) {
   });
 }
 
-export function useVoidSalesOrderPayment(id: number) {
+export function useVoidSalesOrderPayment(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ paymentId, payload }: { paymentId: number; payload: VoidPaymentPayload }) => salesOrdersApi.voidPayment(id, paymentId, payload),
+    mutationFn: ({ paymentId, payload }: { paymentId: string; payload: VoidPaymentPayload }) => salesOrdersApi.voidPayment(id, paymentId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: paymentsKey(id) });
       queryClient.invalidateQueries({ queryKey: ["sales-orders", "detail", id] });
@@ -66,7 +66,7 @@ export function useSalesOrderPaymentsRegistry(filters: SalesOrderPaymentListFilt
 export function useVoidSalesOrderPaymentGlobal() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ salesOrderId, paymentId, payload }: { salesOrderId: number; paymentId: number; payload: VoidPaymentPayload }) =>
+    mutationFn: ({ salesOrderId, paymentId, payload }: { salesOrderId: string; paymentId: string; payload: VoidPaymentPayload }) =>
       salesOrdersApi.voidPayment(salesOrderId, paymentId, payload),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["sales-order-payments"] });

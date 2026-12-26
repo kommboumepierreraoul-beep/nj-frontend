@@ -34,13 +34,13 @@ export function EmitCreditNoteDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  salesOrderId: number;
-  invoiceId: number | null;
+  salesOrderId: string;
+  invoiceId: string | null;
   currencyCode: string;
 }) {
   const invoiceQuery = useInvoice(invoiceId ?? undefined);
   const mutation = useEmitCreditNote(salesOrderId);
-  const [checked, setChecked] = useState<Record<number, boolean>>({});
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [language, setLanguage] = useState<DocumentLanguageChoice>("");
 
   const {
@@ -70,7 +70,7 @@ export function EmitCreditNoteDialog({
     }
     const selectedIds = Object.entries(checked)
       .filter(([, isChecked]) => isChecked)
-      .map(([id]) => Number(id));
+      .map(([id]) => id);
     const payloadItems = selectedIds.map((itemId) => {
       const quantityValue = (values as unknown as Record<string, string>)[`quantity_${itemId}`];
       return { invoice_item_id: itemId, quantity: quantityValue ? Number(quantityValue) : undefined };
@@ -81,7 +81,7 @@ export function EmitCreditNoteDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[560px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[85vh] flex-col">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader
             title={translate("form.head.emettreUnAvoir")}
             subtitle={translate("t.laCommissionDOrigineResteDueIntegralementUnAvoirNeLaMo")}
@@ -100,7 +100,7 @@ export function EmitCreditNoteDialog({
             {invoiceQuery.isLoading ? (
               <Skeleton className="h-24 w-full" />
             ) : (
-              <div className="space-y-2 rounded-md border border-border bg-background/40 p-3">
+              <div className="space-y-2 rounded-[10px] border border-border bg-background/40 p-3">
                 {items.map((item) => (
                   <div key={item.id} className="flex items-center gap-3 text-sm">
                     {mode === "PARTIEL" ? (
@@ -135,7 +135,7 @@ export function EmitCreditNoteDialog({
             <DocumentLanguageSelect value={language} onChange={setLanguage} disabled={mutation.isPending} />
             <div className="flex gap-2.5">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-              <Button type="submit" disabled={mutation.isPending}>
+              <Button type="submit" loading={mutation.isPending}>
                 {translate("t.confirmerLAvoir")}
               </Button>
             </div>

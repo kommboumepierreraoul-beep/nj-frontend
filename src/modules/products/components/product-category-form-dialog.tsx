@@ -17,7 +17,6 @@ import { CategoryTreeSelect } from "./category-tree-select";
 import { productCategorySchema, type ProductCategorySchema } from "../schemas/product-category.schema";
 import { useCreateProductCategory, useProductCategories, useUpdateProductCategory } from "../hooks/use-product-categories";
 import { slugify } from "@/lib/utils";
-import { storageUrl } from "@/lib/media";
 import type { ProductCategory } from "../types";
 import { translate } from "@/i18n/translate";
 
@@ -101,7 +100,7 @@ export function ProductCategoryFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[600px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[85vh] flex-col">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader
             title={isEdit ? translate("t.modifierLaCategorie") : translate("t.nouvelleCategorie")}
             actions={<HelpButton entries={helpEntries()} />}
@@ -153,18 +152,18 @@ export function ProductCategoryFormDialog({
                   setImage(file);
                   if (file) setRemoveImage(false);
                 }}
-                existingUrl={!removeImage ? storageUrl(category?.image_path) : undefined}
+                existingUrl={!removeImage ? category?.image_url ?? undefined : undefined}
                 onRemoveExisting={() => setRemoveImage(true)}
               />
             </FormField>
-            <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5">
+            <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
               <Label htmlFor="is_active">{translate("t.categorieActive")}</Label>
               <Switch id="is_active" checked={isActive} onCheckedChange={(value) => setValue("is_active", value)} />
             </div>
           </div>
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" loading={isPending}>
               {isEdit ? "Enregistrer" : translate("t.creer")}
             </Button>
           </DialogFormFooter>

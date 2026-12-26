@@ -13,7 +13,7 @@ export interface NotificationData {
 }
 
 export interface Notification {
-  id: number;
+  id: string;
   category: NotificationCategory;
   priority: NotificationPriority;
   title: string;

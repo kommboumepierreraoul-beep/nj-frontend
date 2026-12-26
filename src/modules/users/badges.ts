@@ -1,17 +1,17 @@
 import type { BadgeProps } from "@/components/ui/badge";
-import type { UserRole } from "@/types/permissions";
+import type { OrganizationRole } from "@/types/permissions";
 import { translate } from "@/i18n/translate";
 
-/** Doc/spec_pages_utilisateurs.md § 7 « Composants transverses ». */
-export const ROLE_LABELS: Record<UserRole, string> = {
-  get SUPER_ADMIN() { return translate("badge.users.role.SUPER_ADMIN"); },
-  get ADMIN() { return translate("badge.users.role.ADMIN"); },
+export const ROLE_LABELS: Record<OrganizationRole, string> = {
+  get PROPRIETAIRE() { return translate("badge.users.role.PROPRIETAIRE"); },
+  get GESTIONNAIRE() { return translate("badge.users.role.GESTIONNAIRE"); },
+  get LECTURE() { return translate("badge.users.role.LECTURE"); },
 };
 
-/** « SUPER_ADMIN (couleur distincte, ex. violet/or) vs ADMIN (couleur neutre) » — repris avec les tons disponibles du système de badges. */
-export const ROLE_TONES: Record<UserRole, NonNullable<BadgeProps["tone"]>> = {
-  SUPER_ADMIN: "accent",
-  ADMIN: "neutral",
+export const ROLE_TONES: Record<OrganizationRole, NonNullable<BadgeProps["tone"]>> = {
+  PROPRIETAIRE: "accent",
+  GESTIONNAIRE: "neutral",
+  LECTURE: "neutral",
 };
 
 export function statusLabel(isActive: boolean): string {

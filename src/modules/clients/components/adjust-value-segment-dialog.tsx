@@ -24,7 +24,7 @@ export function AdjustValueSegmentDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  clientId: number;
+  clientId: string;
   currentSegment: ValueSegment;
 }) {
   const [segment, setSegment] = useState<ValueSegment>(currentSegment);
@@ -32,7 +32,7 @@ export function AdjustValueSegmentDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[440px] p-[26px]">
+      <DialogContent className="max-w-[440px] p-6">
         <DialogTitle className="sr-only">{translate("t.ajusterLeSegmentDeValeur")}</DialogTitle>
         <div className="flex items-start gap-3.5">
           <span className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[13px] bg-warning-bg text-warning">
@@ -65,7 +65,7 @@ export function AdjustValueSegmentDialog({
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
           <Button
             type="button"
-            disabled={mutation.isPending}
+            loading={mutation.isPending}
             onClick={() => mutation.mutate(segment, { onSuccess: () => onOpenChange(false) })}
           >{translate("action.confirm")}</Button>
         </div>

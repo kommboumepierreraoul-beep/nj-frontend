@@ -124,7 +124,7 @@ export function ImportDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-[720px] p-0">
-        <div className="flex max-h-[86vh] flex-col">
+        <div className="flex min-h-0 flex-col">
           <DialogFormHeader
             title={title}
             subtitle={translate("t.importCsvSeparateurPointVirguleOuVirguleChaqueLign")}
@@ -159,7 +159,7 @@ export function ImportDialog({
               {fileName ? <span className="text-xs text-muted-foreground">{fileName}</span> : null}
             </div>
 
-            <div className="rounded-md border border-border bg-background/40 px-3 py-2 text-xs text-muted-foreground">
+            <div className="rounded-[10px] border border-border bg-background/40 px-3 py-2 text-xs text-muted-foreground">
               Colonnes attendues :{" "}
               {columns.map((c, i) => (
                 <span key={c.field}>
@@ -173,7 +173,7 @@ export function ImportDialog({
             {parseError ? <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">{parseError}</p> : null}
 
             {unknownHeaders.length > 0 ? (
-              <p className="rounded-md border border-border-2 bg-background/40 px-3 py-2 text-xs text-muted-foreground">
+              <p className="rounded-[10px] border border-border-2 bg-background/40 px-3 py-2 text-xs text-muted-foreground">
                 Colonnes ignorées (non reconnues) : {unknownHeaders.join(", ")}
               </p>
             ) : null}
@@ -186,7 +186,7 @@ export function ImportDialog({
                   {invalidCount > 0 ? <span className="text-destructive">{invalidCount} incomplète(s) (ignorée(s))</span> : null}
                 </div>
 
-                <div className="overflow-x-auto rounded-md border border-border">
+                <div className="overflow-x-auto rounded-[10px] border border-border">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-surface-subtle">
                       <tr>

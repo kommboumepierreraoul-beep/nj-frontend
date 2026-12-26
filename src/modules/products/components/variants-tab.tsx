@@ -18,7 +18,7 @@ import type { ProductVariant } from "../types";
 import { translate } from "@/i18n/translate";
 
 /** Section « Variantes » de la fiche produit (Doc/spec_pages_produits.md § 3.4). */
-export function VariantsTab({ productId }: { productId: number }) {
+export function VariantsTab({ productId }: { productId: string }) {
   const router = useRouter();
   const query = useProductVariants(productId);
   const deleteMutation = useDeleteVariant(productId);

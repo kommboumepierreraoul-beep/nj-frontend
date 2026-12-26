@@ -24,8 +24,8 @@ export function RecordPriceDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  productId: number;
-  variantId: number;
+  productId: string;
+  variantId: string;
 }) {
   const currencies = useCurrencies();
   const mutation = useRecordVariantPrice(productId, variantId);
@@ -52,7 +52,7 @@ export function RecordPriceDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[480px] p-0">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[85vh] flex-col">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader title={translate("form.head.nouveauReleveDePrix")} pending={mutation.isPending} />
 
           <div className="space-y-4 px-6 py-5">
@@ -67,7 +67,7 @@ export function RecordPriceDialog({
               control={control}
               name="currency_id"
               render={({ field }) => (
-                <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(Number(value))}>
+                <Select value={field.value ? String(field.value) : ""} onValueChange={field.onChange}>
                   <SelectTrigger id="currency_id">
                     <SelectValue placeholder={translate("ph.selectionner")} />
                   </SelectTrigger>
@@ -109,7 +109,7 @@ export function RecordPriceDialog({
 
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={mutation.isPending}>{translate("action.save")}</Button>
+            <Button type="submit" loading={mutation.isPending}>{translate("action.save")}</Button>
           </DialogFormFooter>
         </form>
       </DialogContent>

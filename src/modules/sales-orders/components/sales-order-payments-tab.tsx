@@ -5,6 +5,8 @@ import { Ban, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DataTable, type DataTableColumn } from "@/components/data-display/data-table";
+import { PdfActions } from "@/components/data-display/pdf-viewer";
+import { endpoints } from "@/lib/http/endpoints";
 import { ConfirmDialog } from "@/components/forms/confirm-dialog";
 import { RecordPaymentDialog } from "./record-payment-dialog";
 import { useSalesOrderPayments, useVoidSalesOrderPayment } from "../hooks/use-sales-order-payments";
@@ -27,8 +29,8 @@ export function SalesOrderPaymentsTab({ salesOrder }: { salesOrder: SalesOrder }
 
   const payments = query.data ?? [];
   const active = payments.filter((payment) => !payment.is_voided);
-  const grossCollected = active.filter((payment) => payment.direction === "ENCAISSEMENT").reduce((sum, payment) => sum + payment.amount, 0);
-  const refunded = active.filter((payment) => payment.direction === "REMBOURSEMENT").reduce((sum, payment) => sum + payment.amount, 0);
+  const grossCollected = active.filter((payment) => payment.direction === "ENCAISSEMENT").reduce((sum, payment) => sum + Number(payment.amount), 0);
+  const refunded = active.filter((payment) => payment.direction === "REMBOURSEMENT").reduce((sum, payment) => sum + Number(payment.amount), 0);
   const hasRefunds = refunded > 0;
 
   const columns: DataTableColumn<SalesOrderPayment>[] = [
@@ -47,25 +49,27 @@ export function SalesOrderPaymentsTab({ salesOrder }: { salesOrder: SalesOrder }
       key: "actions",
       header: "",
       className: "text-right",
-      render: (row) =>
-        row.is_voided ? null : (
-          <div className="flex justify-end">
+      render: (row) => (
+        <div className="flex justify-end gap-1">
+          {row.receipt_id ? <PdfActions source={{ title: row.receipt_number, fileName: `${row.receipt_number}.pdf`, path: endpoints.invoices.pdf(row.receipt_id) }} /> : null}
+          {row.is_voided ? null : (
             <Button variant="ghost" size="icon" title="Annuler ce mouvement" onClick={() => setToVoid(row)}>
               <Ban className="h-4 w-4" />
             </Button>
-          </div>
-        ),
+          )}
+        </div>
+      ),
     },
   ];
 
   const net = grossCollected - refunded;
-  const remaining = Math.max(0, salesOrder.total_amount - net - salesOrder.credited_amount);
+  const remaining = Math.max(0, Number(salesOrder.total_amount) - net - Number(salesOrder.credited_amount));
   /** Doc/spec_pages_commandes.md § « Onglet Paiements » — même formule de rappel que la maquette (NJ Global Trade Commandes.dc.html lignes 1871-1876). */
   const hint =
     (hasRefunds
       ? `Encaissé brut ${formatCurrency(grossCollected, salesOrder.currency.code)} − remboursé ${formatCurrency(refunded, salesOrder.currency.code)} = net encaissé ${formatCurrency(net, salesOrder.currency.code)} / ${formatCurrency(salesOrder.total_amount, salesOrder.currency.code)}`
       : `Encaissé ${formatCurrency(net, salesOrder.currency.code)} / ${formatCurrency(salesOrder.total_amount, salesOrder.currency.code)}`) +
-    ` — reste ${formatCurrency(remaining, salesOrder.currency.code)}${salesOrder.credited_amount ? ` après ${formatCurrency(salesOrder.credited_amount, salesOrder.currency.code)} d'avoirs` : ""}.`;
+    ` — reste ${formatCurrency(remaining, salesOrder.currency.code)}${Number(salesOrder.credited_amount) > 0 ? ` après ${formatCurrency(salesOrder.credited_amount, salesOrder.currency.code)} d'avoirs` : ""}.`;
 
   return (
     <div className="space-y-4">

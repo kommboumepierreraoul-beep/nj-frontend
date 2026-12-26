@@ -1,6 +1,7 @@
 import { env } from "@/config/env";
 import { useAuthStore } from "@/stores/auth.store";
 import { ApiError } from "./api-error";
+import { getActiveLocale } from "@/i18n/locale";
 import { translate } from "@/i18n/translate";
 
 interface RequestOptions extends Omit<RequestInit, "body"> {
@@ -10,6 +11,8 @@ interface RequestOptions extends Omit<RequestInit, "body"> {
   timeoutMs?: number;
   /** Corps déjà prêt à l'emploi (FormData) : ne pas sérialiser en JSON ni forcer Content-Type (le navigateur pose la boundary multipart lui-même). Utilisé par l'upload de pièces jointes. */
   raw?: boolean;
+  /** Réponse attendue : un PDF, rendu sous forme de Blob. */
+  pdf?: boolean;
 }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -17,21 +20,25 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 const UPLOAD_TIMEOUT_MS = 60_000;
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, skipAuth = false, timeoutMs = DEFAULT_TIMEOUT_MS, headers, raw = false, ...rest } = options;
+  const { body, skipAuth = false, timeoutMs = DEFAULT_TIMEOUT_MS, headers, raw = false, pdf = false, ...rest } = options;
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   const finalHeaders = new Headers(headers);
   finalHeaders.set("Accept", "application/json");
+  finalHeaders.set("Accept-Language", getActiveLocale());
   if (body !== undefined && !raw) {
     finalHeaders.set("Content-Type", "application/json");
   }
 
   if (!skipAuth) {
-    const token = useAuthStore.getState().token;
+    const { token, user } = useAuthStore.getState();
     if (token) {
       finalHeaders.set("Authorization", `Bearer ${token}`);
+    }
+    if (user?.organization) {
+      finalHeaders.set("X-Organization-Id", String(user.organization.id));
     }
   }
 
@@ -69,6 +76,9 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     throw apiError;
   }
 
+  // Le type est imposé : ce contenu s'affiche dans une page de l'application.
+  if (pdf) return new Blob([await response.arrayBuffer()], { type: "application/pdf" }) as T;
+
   return payload as T;
 }
 
@@ -87,6 +97,8 @@ export const apiClient = {
   patch: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     request<T>(path, { ...options, method: "PATCH", body }),
   delete: <T>(path: string, options?: RequestOptions) => request<T>(path, { ...options, method: "DELETE" }),
+  /** Un PDF servi par l'API, ou généré à la demande quand un corps est fourni. */
+  pdf: (path: string, body?: unknown) => request<Blob>(path, { method: body === undefined ? "GET" : "POST", body, pdf: true, timeoutMs: UPLOAD_TIMEOUT_MS }),
   /** POST multipart/form-data (téléversement de fichier — voir modules/attachments). */
   postForm: <T>(path: string, formData: FormData, options?: Omit<RequestOptions, "body" | "raw">) =>
     request<T>(path, { ...options, method: "POST", body: formData, raw: true, timeoutMs: options?.timeoutMs ?? UPLOAD_TIMEOUT_MS }),

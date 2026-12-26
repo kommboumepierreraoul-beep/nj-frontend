@@ -23,7 +23,7 @@ export function useCreateCommissionRule() {
   });
 }
 
-export function useUpdateCommissionRule(id: number) {
+export function useUpdateCommissionRule(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: Partial<CommissionRulePayload>) => commissionRulesApi.update(id, payload),
@@ -38,7 +38,7 @@ export function useUpdateCommissionRule(id: number) {
 export function useDeleteCommissionRule() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => commissionRulesApi.remove(id),
+    mutationFn: (id: string) => commissionRulesApi.remove(id),
     onSuccess: () => {
       invalidate(queryClient);
       toast.success(translate("toast.palierSupprime"));

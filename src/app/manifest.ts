@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "NJ Global Trade",
     short_name: "NJ Trade",
     description: "Plateforme de gestion commerciale, achats et facturation NJ Global Trade.",
-    start_url: "/",
+    start_url: "/dashboard",
     scope: "/",
     display: "standalone",
     background_color: "#fcfcfa",

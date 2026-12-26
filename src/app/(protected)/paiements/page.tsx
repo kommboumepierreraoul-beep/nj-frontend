@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/data-display/page-header";
 import { DataTable, type DataTableColumn } from "@/components/data-display/data-table";
+import { PdfActions } from "@/components/data-display/pdf-viewer";
+import { endpoints } from "@/lib/http/endpoints";
 import { PageSuspense } from "@/components/layout/page-suspense";
 import { ConfirmDialog } from "@/components/forms/confirm-dialog";
 import { ExportDialog } from "@/components/forms/export-dialog";
@@ -128,16 +130,18 @@ function PaymentsRegistryPageContent() {
     {
       key: "actions",
       header: "",
-      width: "60px",
+      width: "130px",
       align: "right",
-      render: (row) =>
-        row.is_voided ? null : (
-          <div className="flex justify-end">
+      render: (row) => (
+        <div className="flex justify-end gap-1">
+          {row.receipt_id ? <PdfActions source={{ title: row.receipt_number, fileName: `${row.receipt_number}.pdf`, path: endpoints.invoices.pdf(row.receipt_id) }} /> : null}
+          {row.is_voided ? null : (
             <Button variant="ghost" size="icon" title={translate("tooltip.voidMovement")} onClick={() => setToVoid(row)}>
               <Ban className="h-4 w-4" />
             </Button>
-          </div>
-        ),
+          )}
+        </div>
+      ),
     },
   ];
 
@@ -153,7 +157,7 @@ function PaymentsRegistryPageContent() {
       {totals.length > 0 ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {totals.map((total) => (
-            <div key={total.currency_id} className="rounded-lg border border-border bg-surface p-4">
+            <div key={total.currency_id} className="rounded-[14px] border border-border bg-surface p-4">
               <p className="text-[11px] font-semibold tracking-[0.1em] text-muted-foreground uppercase">{total.currency_code}</p>
               <p className="mt-1 text-xl font-bold text-foreground">{formatCurrency(total.net, total.currency_code)}</p>
               <p className="mt-1 text-xs text-muted-foreground">

@@ -1,5 +1,4 @@
 import type { Attachment } from "@/modules/attachments/types";
-import { storageUrl } from "@/lib/media";
 import type { Product } from "./types";
 
 /**
@@ -17,5 +16,5 @@ export function getPrimaryImage(product: Pick<Product, "attachments">): Attachme
 
 /** Raccourci : URL publique du visuel principal d'un produit, ou `undefined` s'il n'y en a pas. */
 export function getPrimaryImageUrl(product: Pick<Product, "attachments">): string | undefined {
-  return storageUrl(getPrimaryImage(product)?.file_path);
+  return getPrimaryImage(product)?.url ?? undefined;
 }

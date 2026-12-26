@@ -1,8 +1,12 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { AuthUser } from "@/modules/auth/types";
-import { hasPermission as checkPermission, hasRole as checkRole } from "@/lib/auth/permissions";
-import type { UserRole } from "@/types/permissions";
+import type { ApiUser, AuthUser } from "@/modules/auth/types";
+import { hasPermission as checkPermission } from "@/lib/auth/permissions";
+
+/** Garde l'organisation déjà choisie si l'utilisateur en est toujours membre, sinon prend la première. */
+function withOrganization(user: ApiUser, organizationId?: string): AuthUser {
+  return { ...user, organization: user.organizations.find((item) => item.id === organizationId) ?? user.organizations[0] ?? null };
+}
 
 interface AuthState {
   user: AuthUser | null;
@@ -10,13 +14,15 @@ interface AuthState {
   isAuthenticated: boolean;
   /** true une fois la relecture de localStorage terminée côté client (voir AppProviders). */
   hasHydrated: boolean;
+  /** Déconnexion demandée (et non session expirée) : on ne revient pas à la page quittée. */
+  signedOut: boolean;
 
-  setSession: (user: AuthUser, token: string) => void;
-  setUser: (user: AuthUser) => void;
-  clearSession: () => void;
+  setSession: (user: ApiUser, token: string) => void;
+  setUser: (user: ApiUser) => void;
+  selectOrganization: (organizationId: string) => void;
+  clearSession: (signedOut?: boolean) => void;
   setHasHydrated: (value: boolean) => void;
   hasPermission: (code: string) => boolean;
-  hasRole: (role: UserRole) => boolean;
 }
 
 /**
@@ -39,16 +45,23 @@ export const useAuthStore = create<AuthState>()(
       token: null,
       isAuthenticated: false,
       hasHydrated: false,
+      signedOut: false,
 
-      setSession: (user, token) => set({ user, token, isAuthenticated: true }),
-      setUser: (user) => set({ user }),
-      clearSession: () => set({ user: null, token: null, isAuthenticated: false }),
+      setSession: (user, token) => set({ user: withOrganization(user), token, isAuthenticated: true, signedOut: false }),
+      setUser: (user) => set({ user: withOrganization(user, get().user?.organization?.id) }),
+      selectOrganization: (organizationId) => {
+        const user = get().user;
+        if (user) set({ user: withOrganization(user, organizationId) });
+      },
+      clearSession: (signedOut = false) => set({ user: null, token: null, isAuthenticated: false, signedOut }),
       setHasHydrated: (value) => set({ hasHydrated: value }),
       hasPermission: (code) => checkPermission(get().user, code),
-      hasRole: (role) => checkRole(get().user, role),
     }),
     {
       name: "nj.auth",
+      // Les sessions d'avant les identifiants UUID désignent une organisation inconnue : on se reconnecte.
+      version: 2,
+      migrate: () => ({ user: null, token: null, isAuthenticated: false }),
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       partialize: (state) => ({

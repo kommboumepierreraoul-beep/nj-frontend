@@ -4,7 +4,7 @@ import { z } from "zod";
 export const inviteUserSchema = z.object({
   full_name: z.string().min(1, "Le nom complet est obligatoire.").max(255),
   email: z.string().min(1, "L'email est obligatoire.").email("Format d'email invalide.").max(255),
-  role: z.enum(["ADMIN", "SUPER_ADMIN"]),
+  role: z.enum(["PROPRIETAIRE", "GESTIONNAIRE", "LECTURE"]),
 });
 
 export type InviteUserSchema = z.infer<typeof inviteUserSchema>;

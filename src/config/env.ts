@@ -12,6 +12,8 @@ const envSchema = z.object({
     .string()
     .url("NEXT_PUBLIC_API_BASE_URL doit être une URL absolue, ex. http://localhost:8000/api"),
   NEXT_PUBLIC_APP_URL: z.string().url("NEXT_PUBLIC_APP_URL doit être une URL absolue, ex. http://localhost:3000"),
+  /** Domaine propre à l'espace super admin. Absent : même domaine que l'application. */
+  NEXT_PUBLIC_PLATFORM_URL: z.string().url("NEXT_PUBLIC_PLATFORM_URL doit être une URL absolue, ex. https://admin.exemple.com").optional(),
   NEXT_PUBLIC_APP_NAME: z.string().min(1).default("NJ Global Trade"),
 });
 
@@ -19,6 +21,7 @@ function loadEnv() {
   const parsed = envSchema.safeParse({
     NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+    NEXT_PUBLIC_PLATFORM_URL: process.env.NEXT_PUBLIC_PLATFORM_URL || undefined,
     NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
   });
 

@@ -1,13 +1,14 @@
 import { z } from "zod";
+import { translate } from "@/i18n/translate";
 
 export const changePasswordSchema = z
   .object({
-    current_password: z.string().min(1, "Le mot de passe actuel est requis."),
-    password: z.string().min(8, "8 caractères minimum."),
-    password_confirmation: z.string().min(1, "Confirmez le nouveau mot de passe."),
+    current_password: z.string().min(1, translate("t.currentPasswordRequired")),
+    password: z.string().min(8, translate("t.passwordMin")),
+    password_confirmation: z.string().min(1, translate("t.passwordConfirm")),
   })
   .refine((data) => data.password === data.password_confirmation, {
-    message: "Les mots de passe ne correspondent pas.",
+    message: translate("t.passwordMismatch"),
     path: ["password_confirmation"],
   });
 

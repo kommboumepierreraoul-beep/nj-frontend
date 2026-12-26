@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { Controller, FormProvider, useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,10 +17,13 @@ import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
 import { useCompanySettings } from "@/modules/company/hooks/use-company";
 import { salesOrderSchema, type SalesOrderSchema } from "../schemas/sales-order.schema";
 import { useCreateSalesOrder } from "../hooks/use-sales-order-mutations";
-import { SalesOrderItemRow } from "./sales-order-item-row";
+import { SalesOrderItemFields } from "./sales-order-item-fields";
 import { SALES_ORDER_TYPE_LABELS, TRANSPORT_MODE_LABELS } from "../badges";
 import type { SalesOrderItemType, SalesOrderType } from "../types";
+import { useAuthStore } from "@/stores/auth.store";
 import { translate } from "@/i18n/translate";
+
+const MAX_OFFERS = 3;
 
 const helpEntries = () => [
   {
@@ -41,7 +44,6 @@ function blankItem(type: SalesOrderType) {
     item_type: itemTypeForOrderType(type),
     quantity: 1,
     unit_price: 0,
-    is_selected: true,
   };
 }
 
@@ -56,8 +58,16 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
   const currencies = useCurrencies();
   const companySettings = useCompanySettings();
   const defaultTaxRate = companySettings.data?.default_tax_rate ?? 0;
+  const defaultCurrencyId = useAuthStore((state) => state.user?.organization?.default_currency_id) ?? undefined;
   const createMutation = useCreateSalesOrder();
-
+  const form = useForm<SalesOrderSchema>({
+    resolver: zodResolver(salesOrderSchema),
+    defaultValues: {
+      type: "MULTI_PRODUITS",
+      order_date: new Date().toISOString().slice(0, 10),
+      items: [blankItem("MULTI_PRODUITS")],
+    },
+  });
   const {
     register,
     handleSubmit,
@@ -66,17 +76,11 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
     setValue,
     control,
     formState: { errors },
-  } = useForm<SalesOrderSchema>({
-    resolver: zodResolver(salesOrderSchema),
-    defaultValues: {
-      type: "MULTI_PRODUITS",
-      order_date: new Date().toISOString().slice(0, 10),
-      items: [blankItem("MULTI_PRODUITS")],
-    },
-  });
+  } = form;
 
   const { fields, append, remove, replace } = useFieldArray({ control, name: "items" });
   const orderType = watch("type");
+  const isComparison = orderType === "PRODUIT_UNIQUE_MULTI_CHOIX";
 
   useEffect(() => {
     if (!open) return;
@@ -84,9 +88,12 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
       type: "MULTI_PRODUITS",
       order_date: new Date().toISOString().slice(0, 10),
       tax_rate: defaultTaxRate,
+      currency_id: defaultCurrencyId,
       items: [blankItem("MULTI_PRODUITS")],
     });
-  }, [open, reset, defaultTaxRate]);
+  }, [open, reset, defaultTaxRate, defaultCurrencyId]);
+
+  const currencyId = watch("currency_id");
 
   function handleTypeChange(nextType: SalesOrderType) {
     setValue("type", nextType);
@@ -98,6 +105,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
       ...values,
       carrier_name: values.carrier_name || undefined,
       tracking_number: values.tracking_number || undefined,
+      need: values.need || undefined,
       notes: values.notes || undefined,
       internal_notes: values.internal_notes || undefined,
       items: values.items.map((item) => ({
@@ -113,13 +121,17 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[860px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[90vh] flex-col">
+        <FormProvider {...form}>
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader title={translate("form.head.nouvelleCommandeClient")} actions={<HelpButton entries={helpEntries()} />} pending={createMutation.isPending} />
 
           <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
             <FormSection title={translate("section.commande")} cols={2}>
               <FormField label={translate("ph.client")} required error={errors.client_id?.message}>
                 <Controller control={control} name="client_id" render={({ field }) => <ClientPickerField value={field.value} onChange={field.onChange} />} />
+              </FormField>
+              <FormField label={translate("field.besoinDuClient")} htmlFor="need" error={errors.need?.message} span={2}>
+                <Input id="need" {...register("need")} placeholder={translate("ph.exemple200SacsADosAvecLogo")} />
               </FormField>
               <FormField label={translate("ph.typeDeCommande")} htmlFor="type" required>
                 <Controller
@@ -146,7 +158,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
                   control={control}
                   name="currency_id"
                   render={({ field }) => (
-                    <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(Number(value))}>
+                    <Select value={field.value ? String(field.value) : ""} onValueChange={field.onChange}>
                       <SelectTrigger id="currency_id">
                         <SelectValue placeholder={translate("ph.selectionner")} />
                       </SelectTrigger>
@@ -204,26 +216,26 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
               </FormField>
             </FormSection>
 
-            <FormSection title={translate("section.lignes")}>
+            <FormSection title={translate(isComparison ? "section.offres" : "section.lignes")} description={isComparison ? translate("t.troisOffresMaximumLeClientEnChoisitUne") : undefined}>
               <div className="space-y-3">
                 {fields.map((field, index) => (
-                  <SalesOrderItemRow
-                    key={field.id}
-                    index={index}
-                    control={control}
-                    register={register}
-                    watch={watch}
-                    setValue={setValue}
-                    errors={errors.items}
-                    orderType={orderType}
-                    onRemove={() => remove(index)}
-                  />
+                  <div key={field.id} className="space-y-3 rounded-[14px] border border-border-2 bg-background/40 p-4">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{translate(isComparison ? "t.offreN" : "t.ligneN", { x: index + 1 })}</p>
+                      <Button type="button" variant="ghost" size="icon" title={translate("action.delete")} onClick={() => remove(index)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <SalesOrderItemFields index={index} currencyId={currencyId} />
+                  </div>
                 ))}
                 {errors.items?.message ? <p className="text-xs text-destructive">{errors.items.message}</p> : null}
-                <Button type="button" variant="outline" size="sm" onClick={() => append(blankItem(orderType))}>
-                  <Plus className="h-4 w-4" />
-                  Ajouter une ligne
-                </Button>
+                {isComparison && fields.length >= MAX_OFFERS ? null : (
+                  <Button type="button" variant="outline" size="sm" onClick={() => append(blankItem(orderType))}>
+                    <Plus className="h-4 w-4" />
+                    {translate(isComparison ? "t.ajouterUneOffre" : "form.head.ajouterUneLigne")}
+                  </Button>
+                )}
               </div>
             </FormSection>
 
@@ -239,11 +251,12 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
 
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={createMutation.isPending}>
+            <Button type="submit" loading={createMutation.isPending}>
               Créer la commande
             </Button>
           </DialogFormFooter>
         </form>
+        </FormProvider>
       </DialogContent>
     </Dialog>
   );

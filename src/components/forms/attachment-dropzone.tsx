@@ -9,6 +9,8 @@ import { DialogFormFooter, DialogFormHeader } from "@/components/forms/dialog-fo
 import { FormField } from "@/components/forms/form-section";
 import { ConfirmDialog } from "@/components/forms/confirm-dialog";
 import { EmptyState } from "@/components/data-display/empty-state";
+import { PdfActions } from "@/components/data-display/pdf-viewer";
+import { endpoints } from "@/lib/http/endpoints";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useAttachments,
@@ -17,7 +19,6 @@ import {
   useUpdateAttachment,
 } from "@/modules/attachments/hooks/use-attachments";
 import type { AttachableType, Attachment, AttachmentType } from "@/modules/attachments/types";
-import { storageUrl } from "@/lib/media";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { translate } from "@/i18n/translate";
@@ -50,7 +51,7 @@ export function AttachmentDropzone({
   className,
 }: {
   attachableType: AttachableType;
-  attachableId: number;
+  attachableId: string;
   mediaTypes: AttachmentType[];
   allowPrimary?: boolean;
   className?: string;
@@ -162,15 +163,15 @@ export function AttachmentDropzone({
         ) : (
           attachmentsQuery.data.map((attachment) => {
             const isImage = attachment.mime_type?.startsWith("image/");
-            const url = storageUrl(attachment.file_path);
+            const url = attachment.url;
             return (
               <div
                 key={attachment.id}
-                className="flex items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2.5"
+                className="flex items-center gap-3 rounded-[14px] border border-border bg-surface px-3 py-2.5"
               >
                 {isImage ? (
                   // eslint-disable-next-line @next/next/no-img-element -- miniature d'une pièce jointe déjà hébergée par l'API, pas d'optimisation Next nécessaire
-                  <img src={url} alt="" className="h-9 w-9 shrink-0 rounded-md border border-border object-cover" />
+                  <img src={url} alt="" className="h-9 w-9 shrink-0 rounded-[10px] border border-border object-cover" />
                 ) : (
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-background text-muted-foreground">
                     <FileText className="h-4 w-4" />
@@ -187,6 +188,11 @@ export function AttachmentDropzone({
                     {attachment.media_types.map((type) => MEDIA_TYPE_LABELS[type]).join(", ")} · {formatDateTime(attachment.uploaded_at)}
                   </span>
                 </a>
+                {attachment.mime_type === "application/pdf" ? (
+                  <span className="flex shrink-0">
+                    <PdfActions source={{ title: attachment.file_name, fileName: attachment.file_name, path: endpoints.attachments.pdf(attachment.id) }} />
+                  </span>
+                ) : null}
                 {allowPrimary ? (
                   <button
                     type="button"
@@ -254,7 +260,7 @@ export function AttachmentDropzone({
             <Button type="button" variant="outline" onClick={() => setEditing(null)}>
               Annuler
             </Button>
-            <Button type="button" onClick={submitEdit} disabled={updateMutation.isPending || editMediaTypes.length === 0}>
+            <Button type="button" onClick={submitEdit} loading={updateMutation.isPending} disabled={editMediaTypes.length === 0}>
               Enregistrer
             </Button>
           </DialogFormFooter>

@@ -12,7 +12,7 @@ import { getChannelIcon } from "@/config/channel-icons";
 import type { ClientContact } from "../types";
 import { translate } from "@/i18n/translate";
 
-export function ContactsTab({ clientId }: { clientId: number }) {
+export function ContactsTab({ clientId }: { clientId: string }) {
   const query = useClientContacts(clientId);
   const deleteMutation = useDeleteClientContact(clientId);
   const [formOpen, setFormOpen] = useState(false);

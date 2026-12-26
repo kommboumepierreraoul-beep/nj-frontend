@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, ImageOff, Pause, Play } from "lucide-react";
 import { useAttachments } from "@/modules/attachments/hooks/use-attachments";
-import { storageUrl } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import { translate } from "@/i18n/translate";
 
@@ -16,8 +15,8 @@ const AUTO_PLAY_MS = 4200;
  * "les images ne s'affichent pas dans la fiche produit"), l'onglet
  * « Pièces jointes » plus bas ne montrant qu'une liste générique.
  *
- * Résolution des visuels via `storageUrl()` (`@/lib/media`) à partir de
- * `attachment.file_path` — l'API ne renvoie jamais d'URL absolue précalculée
+ * Résolution des visuels via `` (`@/lib/media`) à partir de
+ * `attachment.url` — l'API ne renvoie jamais d'URL absolue précalculée
  * (voir le commentaire de `storageUrl`), c'est le même patron que
  * `attachment-dropzone.tsx` et `modules/products/utils.ts::getPrimaryImageUrl`.
  *
@@ -29,7 +28,7 @@ const AUTO_PLAY_MS = 4200;
  * notion de "slot") ne permet pas ce comportement ; l'état vide renvoie
  * simplement vers l'onglet « Pièces jointes » pour ajouter des visuels.
  */
-export function ProductImageGallery({ productId }: { productId: number }) {
+export function ProductImageGallery({ productId }: { productId: string }) {
   const attachmentsQuery = useAttachments("product", productId);
 
   const images = useMemo(
@@ -64,7 +63,7 @@ export function ProductImageGallery({ productId }: { productId: number }) {
     return (
       <div className="flex flex-col gap-3 rounded-[14px] border border-border bg-surface p-[18px]">
         <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">{translate("t.visuelsDuProduit")}</p>
-        <div className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-xl border border-border bg-background px-6 text-center">
+        <div className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-[14px] border border-border bg-background px-6 text-center">
           <ImageOff className="h-6 w-6 text-text-tertiary" />
           <p className="max-w-[240px] text-[12px] text-text-tertiary">
             Aucun visuel n&apos;est encore rattaché à ce produit. Ajoutez-en depuis l&apos;onglet « Pièces jointes » ci-dessous.
@@ -105,12 +104,12 @@ export function ProductImageGallery({ productId }: { productId: number }) {
         </div>
       </div>
 
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-background">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[14px] border border-border bg-background">
         {images.map((image, i) => (
           // eslint-disable-next-line @next/next/no-img-element -- visuels produit hébergés par le backend (disque "public"), pas d'optimisation Next nécessaire
           <img
             key={image.id}
-            src={storageUrl(image.file_path)}
+            src={image.url}
             alt={image.file_name}
             className={cn(
               "absolute inset-0 h-full w-full object-cover transition-opacity duration-[420ms]",
@@ -184,7 +183,7 @@ export function ProductImageGallery({ productId }: { productId: number }) {
             >
               <span className="relative aspect-square w-full overflow-hidden rounded-[7px] bg-background">
                 {/* eslint-disable-next-line @next/next/no-img-element -- idem visualiseur principal */}
-                <img src={storageUrl(image.file_path)} alt={image.file_name} className="h-full w-full object-cover" />
+                <img src={image.url} alt={image.file_name} className="h-full w-full object-cover" />
               </span>
               <span className={cn("truncate text-[9.5px] font-semibold", i === index ? "text-accent-hover" : "text-text-tertiary")}>
                 {image.is_primary ? "Principal" : `Visuel ${i + 1}`}

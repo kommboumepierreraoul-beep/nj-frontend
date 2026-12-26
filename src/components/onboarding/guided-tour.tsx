@@ -274,7 +274,7 @@ export function GuidedTour({
               <button
                 type="button"
                 onClick={prev}
-                className="inline-flex h-8 items-center gap-1 rounded-lg border border-border px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                className="inline-flex h-8 items-center gap-1 rounded-[14px] border border-border px-2.5 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 {translate("tour.prev")}

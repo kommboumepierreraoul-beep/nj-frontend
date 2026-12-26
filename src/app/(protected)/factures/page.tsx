@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { Download, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/data-display/page-header";
 import { ListPageActions } from "@/components/data-display/list-page-actions";
 import { DataTable, type DataTableColumn } from "@/components/data-display/data-table";
+import { PdfActions } from "@/components/data-display/pdf-viewer";
+import { endpoints } from "@/lib/http/endpoints";
 import { PageSuspense } from "@/components/layout/page-suspense";
 import { ExportDialog } from "@/components/forms/export-dialog";
 import { useQueryParams } from "@/hooks/use-query-params";
@@ -115,11 +116,9 @@ function InvoicesRegistryPageContent() {
       className: "text-right",
       render: (row) =>
         row.pdf_url ? (
-          <a href={row.pdf_url} target="_blank" rel="noreferrer" title={translate("tooltip.downloadPdf")}>
-            <Button variant="ghost" size="icon" type="button">
-              <Download className="h-4 w-4" />
-            </Button>
-          </a>
+          <div className="flex justify-end gap-1">
+            <PdfActions source={{ title: row.invoice_number, fileName: `${row.invoice_number}.pdf`, path: endpoints.invoices.pdf(row.id) }} />
+          </div>
         ) : null,
     },
   ];

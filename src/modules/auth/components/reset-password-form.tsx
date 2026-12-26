@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,7 +9,20 @@ import { useResetPassword } from "../hooks/use-reset-password";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { routes } from "@/config/routes";
 import { translate } from "@/i18n/translate";
+
+/** Un lien périmé ou déjà utilisé se remplace depuis la page « mot de passe oublié ». */
+function NewLink({ message }: { message: string }) {
+  return (
+    <p role="alert" className="text-sm text-destructive">
+      {message}{" "}
+      <Link href={routes.auth.forgotPassword} className="font-semibold text-link underline underline-offset-4">
+        {translate("t.requestNewLink")}
+      </Link>
+    </p>
+  );
+}
 
 export function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -23,7 +37,7 @@ export function ResetPasswordForm() {
   } = useForm<ResetPasswordSchema>({ resolver: zodResolver(resetPasswordSchema) });
 
   if (!token || !email) {
-    return <p className="text-sm text-destructive">{translate("t.lienDeReinitialisationInvalideOuIncomplet")}</p>;
+    return <NewLink message={translate("t.lienDeReinitialisationInvalideOuIncomplet")} />;
   }
 
   return (
@@ -33,7 +47,7 @@ export function ResetPasswordForm() {
       noValidate
     >
       <div className="space-y-1.5">
-        <Label htmlFor="password">Nouveau mot de passe</Label>
+        <Label htmlFor="password">{translate("t.newPassword")}</Label>
         <Input id="password" type="password" autoComplete="new-password" {...register("password")} />
         {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
       </div>
@@ -44,7 +58,8 @@ export function ResetPasswordForm() {
           <p className="text-sm text-destructive">{errors.password_confirmation.message}</p>
         )}
       </div>
-      <Button type="submit" className="w-full" disabled={resetPassword.isPending}>
+      {resetPassword.isError ? <NewLink message={resetPassword.error.message} /> : null}
+      <Button type="submit" className="w-full" loading={resetPassword.isPending}>
         {resetPassword.isPending ? translate("t.reinitialisation") : translate("t.reinitialiserLeMotDePasse")}
       </Button>
     </form>

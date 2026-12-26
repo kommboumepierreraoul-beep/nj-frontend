@@ -20,7 +20,7 @@ import { translate } from "@/i18n/translate";
 export function ShippingRateFormDialog({ open, onOpenChange, rate }: { open: boolean; onOpenChange: (open: boolean) => void; rate?: ShippingRate | null }) {
   const isEdit = Boolean(rate);
   const createMutation = useCreateShippingRate();
-  const updateMutation = useUpdateShippingRate(rate?.id ?? 0);
+  const updateMutation = useUpdateShippingRate(rate?.id ?? "");
   const isPending = createMutation.isPending || updateMutation.isPending;
 
   const {
@@ -64,7 +64,7 @@ export function ShippingRateFormDialog({ open, onOpenChange, rate }: { open: boo
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[560px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[85vh] flex-col">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader title={isEdit ? "Modifier le palier" : "Nouveau palier de tarif"} pending={isPending} />
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
             <FormSection cols={2}>
@@ -107,14 +107,14 @@ export function ShippingRateFormDialog({ open, onOpenChange, rate }: { open: boo
             <FormField label={translate("field.delaiIndicatif")} htmlFor="lead_time_label" required error={errors.lead_time_label?.message}>
               <Input id="lead_time_label" {...register("lead_time_label")} placeholder={translate("ph.ex7A10Jours")} />
             </FormField>
-            <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5">
+            <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
               <Label htmlFor="is_active">Palier actif</Label>
               <Switch id="is_active" checked={isActive ?? true} onCheckedChange={(value) => setValue("is_active", value)} />
             </div>
           </div>
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" loading={isPending}>
               {isEdit ? "Enregistrer" : translate("t.creerLePalier")}
             </Button>
           </DialogFormFooter>

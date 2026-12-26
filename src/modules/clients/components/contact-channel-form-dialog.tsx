@@ -68,7 +68,7 @@ export function ContactChannelFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[440px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[85vh] flex-col">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader title={isEdit ? "Modifier le canal" : "Nouveau canal"} pending={isPending} />
           <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
             <FormField label={translate("field.code")} htmlFor="code" required error={errors.code?.message}>
@@ -103,14 +103,14 @@ export function ContactChannelFormDialog({
                 )}
               />
             </FormField>
-            <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5">
+            <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
               <Label htmlFor="is_active">Canal actif</Label>
               <Switch id="is_active" checked={isActive} onCheckedChange={(value) => setValue("is_active", value)} />
             </div>
           </div>
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" loading={isPending}>
               {isEdit ? "Enregistrer" : translate("t.creer")}
             </Button>
           </DialogFormFooter>

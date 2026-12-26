@@ -3,18 +3,14 @@
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import { ROLE_LABELS } from "../badges";
-import type { AdminUserListFilters } from "../types";
-import type { UserRole } from "@/types/permissions";
+import type { MemberListFilters } from "../types";
+import { ORGANIZATION_ROLES, type OrganizationRole } from "@/types/permissions";
 import { FilterBar } from "@/components/data-display/filter-bar";
 import { translate } from "@/i18n/translate";
 
-const ROLES: UserRole[] = ["SUPER_ADMIN", "ADMIN"];
-
 /** Doc/spec_pages_utilisateurs.md § C1 « Barre d'outils » — filtres booléens gérés en state local (pas `useQueryParams`, qui ne supporte pas les valeurs booléennes). */
-export function UserFilters({ filters, onChange }: { filters: AdminUserListFilters; onChange: (patch: Partial<AdminUserListFilters>) => void }) {
+export function UserFilters({ filters, onChange }: { filters: MemberListFilters; onChange: (patch: Partial<MemberListFilters>) => void }) {
   return (
     <FilterBar>
       <div className="relative w-[64vw] sm:w-64">
@@ -27,13 +23,13 @@ export function UserFilters({ filters, onChange }: { filters: AdminUserListFilte
         />
       </div>
 
-      <Select value={filters.role ?? "ALL"} onValueChange={(value) => onChange({ role: value === "ALL" ? undefined : (value as UserRole) })}>
+      <Select value={filters.role ?? "ALL"} onValueChange={(value) => onChange({ role: value === "ALL" ? undefined : (value as OrganizationRole) })}>
         <SelectTrigger className="w-[190px]">
           <SelectValue placeholder={translate("ph.tousLesRoles")} />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">{translate("t.tousLesRoles")}</SelectItem>
-          {ROLES.map((role) => (
+          {ORGANIZATION_ROLES.map((role) => (
             <SelectItem key={role} value={role}>
               {ROLE_LABELS[role]}
             </SelectItem>
@@ -54,13 +50,6 @@ export function UserFilters({ filters, onChange }: { filters: AdminUserListFilte
           <SelectItem value="INACTIVE">{translate("t.inactif")}</SelectItem>
         </SelectContent>
       </Select>
-
-      <div className="flex items-center gap-2 rounded-md border border-border px-3 py-2">
-        <Switch id="must-change-password" checked={filters.must_change_password ?? false} onCheckedChange={(value) => onChange({ must_change_password: value || undefined })} />
-        <Label htmlFor="must-change-password" className="text-sm">
-          {translate("t.motDePasseAChanger")}
-        </Label>
-      </div>
     </FilterBar>
   );
 }

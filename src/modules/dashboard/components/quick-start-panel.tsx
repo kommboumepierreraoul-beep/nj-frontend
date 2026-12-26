@@ -76,7 +76,7 @@ export function QuickStartPanel() {
           writeDismissed(false);
           setDismissed(false);
         }}
-        className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-[12.5px] font-medium text-muted-foreground transition-colors hover:border-accent hover:text-foreground"
+        className="inline-flex items-center gap-2 rounded-[14px] border border-border bg-surface px-3 py-2 text-[12.5px] font-medium text-muted-foreground transition-colors hover:border-accent hover:text-foreground"
       >
         <Compass className="h-4 w-4" />
         {translate("quickStart.reopen")}
@@ -132,7 +132,7 @@ export function QuickStartPanel() {
               <button
                 type="button"
                 onClick={() => startTour(action)}
-                className="mt-2 ml-12 inline-flex w-fit items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1 text-[11px] font-semibold text-link transition-colors hover:border-accent hover:bg-accent-bg"
+                className="mt-2 ml-12 inline-flex w-fit items-center gap-1.5 rounded-[10px] border border-border bg-background px-2 py-1 text-[11px] font-semibold text-link transition-colors hover:border-accent hover:bg-accent-bg"
               >
                 <PlayCircle className="h-3.5 w-3.5" />
                 {translate("quickStart.startTour")}

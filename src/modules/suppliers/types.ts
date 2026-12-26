@@ -8,7 +8,7 @@ export type CommunicationChannel = "WECHAT" | "ALIBABA" | "WHATSAPP" | "EMAIL" |
 export type CommunicationDirection = "INCOMING" | "OUTGOING";
 
 export interface Supplier {
-  id: number;
+  id: string;
   company_name: string;
   legal_name: string | null;
   contact_name: string | null;
@@ -39,7 +39,7 @@ export interface SupplierListFilters {
   is_active?: boolean;
   is_blacklisted?: boolean;
   reliability?: SupplierReliability;
-  category_id?: number;
+  category_id?: string;
   search?: string;
 }
 
@@ -56,7 +56,7 @@ export interface SupplierFormValues {
   province?: string;
   city?: string;
   address_line?: string;
-  country_id?: number;
+  country_id?: string;
   reliability?: SupplierReliability;
   payment_terms?: string;
   notes?: string;
@@ -73,7 +73,7 @@ export interface BlacklistSupplierPayload {
 }
 
 export interface SupplierContact {
-  id: number;
+  id: string;
   full_name: string;
   role_title: string | null;
   phone: string | null;
@@ -94,7 +94,7 @@ export interface SupplierContactPayload {
 }
 
 export interface SupplierBankAccount {
-  id: number;
+  id: string;
   method: SupplierPaymentMethod;
   account_name: string;
   account_number: string;
@@ -111,15 +111,15 @@ export interface SupplierBankAccountPayload {
   account_number: string;
   bank_name?: string;
   swift_code?: string;
-  currency_id: number;
+  currency_id: string;
   is_default?: boolean;
   is_active?: boolean;
 }
 
 export interface SupplierDocument {
-  id: number;
+  id: string;
   type: SupplierDocumentType;
-  attachment: { id: number; file_name: string; url: string };
+  attachment: { id: string; file_name: string; url: string };
   issue_date: string | null;
   expiry_date: string | null;
   is_verified: boolean;
@@ -128,7 +128,7 @@ export interface SupplierDocument {
 
 export interface SupplierDocumentPayload {
   type: SupplierDocumentType;
-  attachment_id: number;
+  attachment_id: string;
   issue_date?: string;
   expiry_date?: string;
   is_verified?: boolean;
@@ -136,8 +136,8 @@ export interface SupplierDocumentPayload {
 }
 
 export interface SupplierEvaluation {
-  id: number;
-  purchase_order: { id: number; reference: string } | null;
+  id: string;
+  purchase_order: { id: string; reference: string } | null;
   quality_score: number;
   communication_score: number;
   delay_respect_score: number;
@@ -148,7 +148,7 @@ export interface SupplierEvaluation {
 }
 
 export interface SupplierEvaluationPayload {
-  purchase_order_id?: number;
+  purchase_order_id?: string;
   quality_score: number;
   communication_score: number;
   delay_respect_score: number;
@@ -158,12 +158,12 @@ export interface SupplierEvaluationPayload {
 }
 
 export interface SupplierCommunicationLog {
-  id: number;
+  id: string;
   channel: CommunicationChannel;
   direction: CommunicationDirection;
   subject: string | null;
   summary: string;
-  attachment: { id: number; file_name: string; url: string } | null;
+  attachment: { id: string; file_name: string; url: string } | null;
   occurred_at: string;
 }
 
@@ -172,6 +172,6 @@ export interface SupplierCommunicationLogPayload {
   direction: CommunicationDirection;
   subject?: string;
   summary: string;
-  attachment_id?: number;
+  attachment_id?: string;
   occurred_at: string;
 }

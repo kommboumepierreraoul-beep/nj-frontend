@@ -19,6 +19,7 @@ import { useMarkAllNotificationsRead, useMarkNotificationRead } from "@/modules/
 import { NotificationFilters } from "@/modules/notifications/components/notification-filters";
 import { CATEGORY_ICONS, CATEGORY_LABELS, CATEGORY_TONES, PRIORITY_LABELS, PRIORITY_TONES } from "@/modules/notifications/badges";
 import { routes } from "@/config/routes";
+import { notificationLink } from "@/modules/notifications/link";
 import type { Notification, NotificationListFilters } from "@/modules/notifications/types";
 import { translate } from "@/i18n/translate";
 
@@ -54,8 +55,8 @@ function NotificationsPageContent() {
 
   function handleRowClick(notification: Notification) {
     if (!notification.is_read) markRead.mutate(notification.id);
-    const link = notification.data?.link;
-    if (typeof link === "string" && link) router.push(link);
+    const link = notificationLink(notification);
+    if (link) router.push(link);
   }
 
   const columns: DataTableColumn<Notification>[] = [

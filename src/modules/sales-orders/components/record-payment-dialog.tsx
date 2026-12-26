@@ -57,7 +57,7 @@ export function RecordPaymentDialog({ open, onOpenChange, salesOrder }: { open: 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[560px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[85vh] flex-col">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader title={translate("form.head.enregistrerUnMouvement")} pending={mutation.isPending} />
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
             <FormSection cols={2}>
@@ -86,7 +86,7 @@ export function RecordPaymentDialog({ open, onOpenChange, salesOrder }: { open: 
                   control={control}
                   name="currency_id"
                   render={({ field }) => (
-                    <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(Number(value))}>
+                    <Select value={field.value ? String(field.value) : ""} onValueChange={field.onChange}>
                       <SelectTrigger id="currency_id">
                         <SelectValue placeholder={translate("ph.selectionner")} />
                       </SelectTrigger>
@@ -127,7 +127,7 @@ export function RecordPaymentDialog({ open, onOpenChange, salesOrder }: { open: 
                     control={control}
                     name="invoice_id"
                     render={({ field }) => (
-                      <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(value ? Number(value) : undefined)}>
+                      <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(value || undefined)}>
                         <SelectTrigger id="invoice_id">
                           <SelectValue placeholder={translate("ph.aucun")} />
                         </SelectTrigger>
@@ -156,7 +156,7 @@ export function RecordPaymentDialog({ open, onOpenChange, salesOrder }: { open: 
           </div>
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={mutation.isPending}>
+            <Button type="submit" loading={mutation.isPending}>
               {direction === "REMBOURSEMENT" ? "Enregistrer le remboursement" : "Enregistrer l'encaissement"}
             </Button>
           </DialogFormFooter>

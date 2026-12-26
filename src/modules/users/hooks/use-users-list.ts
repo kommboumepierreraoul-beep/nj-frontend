@@ -2,9 +2,9 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { usersApi } from "../api/users.api";
-import type { AdminUserListFilters } from "../types";
+import type { MemberListFilters } from "../types";
 
-export function useUsersList(filters: AdminUserListFilters) {
+export function useUsersList(filters: MemberListFilters) {
   return useQuery({
     queryKey: ["users", "list", filters],
     queryFn: () => usersApi.list(filters),

@@ -10,6 +10,7 @@ export const salesOrderUpdateSchema = z.object({
   actual_volume_cbm: z.coerce.number().optional(),
   carrier_name: z.string().max(255).optional().or(z.literal("")),
   tracking_number: z.string().max(255).optional().or(z.literal("")),
+  need: z.string().max(255).optional(),
   notes: z.string().optional().or(z.literal("")),
   internal_notes: z.string().optional().or(z.literal("")),
   // TVA ajustable tant que la commande vit (Doc/tva_addendum.md) — recalcule

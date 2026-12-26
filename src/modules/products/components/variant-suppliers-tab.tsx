@@ -7,19 +7,20 @@ import { Badge } from "@/components/ui/badge";
 import { DataTable, type DataTableColumn } from "@/components/data-display/data-table";
 import { ConfirmDialog } from "@/components/forms/confirm-dialog";
 import { LinkSupplierDialog } from "./link-supplier-dialog";
-import { useRemoveVariantSupplierLink } from "../hooks/use-variant-suppliers";
+import { useRemoveVariantSupplierLink, useVariantSuppliers } from "../hooks/use-variant-suppliers";
 import { formatCurrency, formatDate } from "@/lib/format";
 import type { VariantSupplierLink } from "../types";
 import { translate } from "@/i18n/translate";
 
-export function VariantSuppliersTab({ productId, variantId, links }: { productId: number; variantId: number; links: VariantSupplierLink[] }) {
+export function VariantSuppliersTab({ productId, variantId }: { productId: string; variantId: string }) {
+  const query = useVariantSuppliers(productId, variantId);
   const deleteMutation = useRemoveVariantSupplierLink(productId, variantId);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<VariantSupplierLink | null>(null);
   const [toDelete, setToDelete] = useState<VariantSupplierLink | null>(null);
 
   const columns: DataTableColumn<VariantSupplierLink>[] = [
-    { key: "supplier", header: "Fournisseur", render: (row) => row.supplier.name },
+    { key: "supplier", header: "Fournisseur", render: (row) => row.supplier.company_name },
     { key: "sku", header: "SKU fournisseur", render: (row) => row.supplier_sku ?? "—" },
     { key: "price", header: "Prix unitaire", render: (row) => formatCurrency(row.unit_price, row.currency.code) },
     { key: "moq", header: "MOQ", render: (row) => row.moq ?? "—" },
@@ -72,7 +73,7 @@ export function VariantSuppliersTab({ productId, variantId, links }: { productId
           Lier un fournisseur
         </Button>
       </div>
-      <DataTable columns={columns} data={links} rowKey={(row) => row.id} emptyTitle={translate("t.aucunFournisseurLie")} />
+      <DataTable columns={columns} data={query.data} isLoading={query.isLoading} isError={query.isError} error={query.error} onRetry={() => query.refetch()} rowKey={(row) => row.id} emptyTitle={translate("t.aucunFournisseurLie")} />
       <LinkSupplierDialog open={formOpen} onOpenChange={setFormOpen} productId={productId} variantId={variantId} link={editing} />
       <ConfirmDialog
         open={Boolean(toDelete)}

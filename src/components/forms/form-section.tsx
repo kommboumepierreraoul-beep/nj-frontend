@@ -23,12 +23,12 @@ export function FormSection({
     <section className={cn("flex flex-col gap-3.5", className)}>
       {title ? (
         <div className="flex items-center gap-3">
-          <h3 className="whitespace-nowrap text-[10px] font-bold tracking-[0.14em] text-accent uppercase">{title}</h3>
+          <h3 className="whitespace-nowrap text-[11px] font-bold tracking-[0.12em] text-link uppercase">{title}</h3>
           <div className="h-px flex-1 bg-border" />
         </div>
       ) : null}
       {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
-      <div className={cn("grid grid-cols-1 gap-3.5", gridCols)}>{children}</div>
+      <div className={cn("grid grid-cols-1 gap-4", gridCols)}>{children}</div>
     </section>
   );
 }
@@ -49,13 +49,13 @@ export function FormField({
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn("flex flex-col gap-1.5", span === 2 && "sm:col-span-2", span === 3 && "sm:col-span-3")}>
+    <div className={cn("flex min-w-0 flex-col gap-1.5", span === 2 && "sm:col-span-2", span === 3 && "sm:col-span-3")}>
       <label htmlFor={htmlFor} className="text-[11px] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
         {label}
         {required ? <span className="text-destructive"> *</span> : null}
       </label>
       {children}
-      {error ? <p className="text-xs text-destructive">{error}</p> : null}
+      {error ? <p role="alert" className="text-xs text-destructive">{error}</p> : null}
     </div>
   );
 }

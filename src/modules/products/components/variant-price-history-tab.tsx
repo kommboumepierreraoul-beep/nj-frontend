@@ -13,7 +13,7 @@ import type { VariantPriceHistoryEntry } from "../types";
 import { translate } from "@/i18n/translate";
 
 /** Liste chronologique en lecture seule (Doc/spec_pages_produits.md § 4, onglet « Historique des prix »). */
-export function VariantPriceHistoryTab({ productId, variantId }: { productId: number; variantId: number }) {
+export function VariantPriceHistoryTab({ productId, variantId }: { productId: string; variantId: string }) {
   const query = useVariantPriceHistory(productId, variantId);
   const [formOpen, setFormOpen] = useState(false);
 
@@ -21,7 +21,7 @@ export function VariantPriceHistoryTab({ productId, variantId }: { productId: nu
     { key: "date", header: "Date d'effet", render: (row) => formatDate(row.effective_date) },
     { key: "price", header: "Prix", render: (row) => formatCurrency(row.price, row.currency.code) },
     { key: "source", header: "Source", render: (row) => <Badge tone="neutral">{PRICE_SOURCE_LABELS[row.source]}</Badge> },
-    { key: "supplier", header: "Fournisseur", render: (row) => row.supplier?.name ?? "—" },
+    { key: "supplier", header: "Fournisseur", render: (row) => row.supplier?.company_name ?? "—" },
     { key: "created_at", header: translate("t.enregistreLe"), render: (row) => formatDate(row.created_at) },
   ];
 

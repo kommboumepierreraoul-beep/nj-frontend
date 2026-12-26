@@ -1,12 +1,11 @@
-import type { Country, Currency, Tag } from "@/modules/reference-data/types";
+import type { Country, Currency } from "@/modules/reference-data/types";
 
 export interface ClientCategory {
-  id: number;
+  id: string;
   code: string;
   label: string;
   badge_color: string | null;
-  /** Chemin relatif au disque `public` — jamais une URL absolue. Résoudre avec `storageUrl()` (`@/lib/media`). */
-  badge_image_path: string | null;
+  badge_image_url: string | null;
   description: string | null;
   sort_order: number;
   is_active: boolean;
@@ -19,7 +18,7 @@ export interface CreateClientCategoryPayload {
   code: string;
   label: string;
   badge_color?: string;
-  /** Fichier téléversé (§ demande frontend : plus de saisie manuelle d'URL) — `badge_image_path` est calculé côté backend à partir de ce fichier, jamais saisi par l'utilisateur. */
+  /** Fichier téléversé (§ demande frontend : plus de saisie manuelle d'URL) — `badge_image_url` est calculé côté backend à partir de ce fichier, jamais saisi par l'utilisateur. */
   badge_image?: File;
   description?: string;
   sort_order?: number;
@@ -34,7 +33,7 @@ export interface UpdateClientCategoryPayload extends Partial<Omit<CreateClientCa
 }
 
 export interface ContactChannelType {
-  id: number;
+  id: string;
   code: string;
   label: string;
   icon: string | null;
@@ -58,7 +57,7 @@ export type BillingMode = "COMMISSION_VISIBLE" | "PRIX_GLOBAL";
 export type ClientLanguage = "FR" | "EN";
 
 export interface ClientContact {
-  id: number;
+  id: string;
   channel_type: ContactChannelType;
   value: string;
   label: string | null;
@@ -66,7 +65,7 @@ export interface ClientContact {
 }
 
 export interface Client {
-  id: number;
+  id: string;
   client_type: ClientType;
   full_name: string;
   legal_name: string | null;
@@ -77,7 +76,7 @@ export interface Client {
   address_line: string | null;
   preferred_currency: Currency | null;
   preferred_language: ClientLanguage;
-  referred_by_client: { id: number; full_name: string } | null;
+  referred_by_client: { id: string; full_name: string } | null;
   billing_mode: BillingMode;
   has_custom_commission: boolean;
   custom_commission_rate: number | null;
@@ -87,7 +86,6 @@ export interface Client {
   internal_notes: string | null;
   preferred_contact: ClientContact | null;
   contacts?: ClientContact[];
-  tags?: Tag[];
   created_at: string;
   updated_at: string;
 }
@@ -95,7 +93,7 @@ export interface Client {
 export interface ClientListFilters {
   page?: number;
   per_page?: number;
-  category_id?: number;
+  category_id?: string;
   status?: ClientStatus;
   client_type?: ClientType;
   value_segment?: ValueSegment;
@@ -106,14 +104,14 @@ export interface ClientFormValues {
   client_type: ClientType;
   full_name: string;
   legal_name?: string;
-  category_id?: number;
-  country_id?: number;
+  category_id?: string;
+  country_id?: string;
   city?: string;
   region?: string;
   address_line?: string;
-  preferred_currency_id?: number;
+  preferred_currency_id?: string;
   preferred_language: ClientLanguage;
-  referred_by_client_id?: number;
+  referred_by_client_id?: string;
   billing_mode: BillingMode;
   has_custom_commission: boolean;
   custom_commission_rate?: number;
@@ -123,7 +121,7 @@ export interface ClientFormValues {
 }
 
 export interface CreateContactPayload {
-  channel_type_id: number;
+  channel_type_id: string;
   value: string;
   label?: string;
   is_preferred?: boolean;

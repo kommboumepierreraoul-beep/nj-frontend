@@ -24,7 +24,7 @@ export function SessionsCard() {
   const hasOtherSessions = (query.data ?? []).some((session) => !session.is_current);
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-5">
+    <div className="rounded-[14px] border border-border bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-foreground">Sessions actives</h2>

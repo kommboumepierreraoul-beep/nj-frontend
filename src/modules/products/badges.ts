@@ -1,5 +1,5 @@
 import type { BadgeProps } from "@/components/ui/badge";
-import type { AttributeInputType, PriceSource, ProductStatus, VariantLevel } from "./types";
+import type { PriceSource, ProductStatus, VariantLevel } from "./types";
 import { translate } from "@/i18n/translate";
 
 /** Doc/spec_pages_produits.md § Badges de statut. */
@@ -32,14 +32,6 @@ export const VARIANT_LEVEL_TONES: Record<VariantLevel, NonNullable<BadgeProps["t
   DEUXIEME_CHOIX: "products",
   TROISIEME_CHOIX: "warning",
   STANDARD: "neutral",
-};
-
-export const ATTRIBUTE_INPUT_TYPE_LABELS: Record<AttributeInputType, string> = {
-  get TEXT() { return translate("badge.products.attributeInputType.TEXT"); },
-  get NUMBER() { return translate("badge.products.attributeInputType.NUMBER"); },
-  get SELECT() { return translate("badge.products.attributeInputType.SELECT"); },
-  get BOOLEAN() { return translate("badge.products.attributeInputType.BOOLEAN"); },
-  get COLOR() { return translate("badge.products.attributeInputType.COLOR"); },
 };
 
 export const PRICE_SOURCE_LABELS: Record<PriceSource, string> = {

@@ -9,19 +9,15 @@ import {
   Filter,
   Gauge,
   LayoutGrid,
-  LineChart,
   ListChecks,
   Package,
   Pencil,
-  PieChart,
   Plus,
   ReceiptText,
-  RefreshCw,
   ScrollText,
   ShieldCheck,
   SlidersHorizontal,
   Table2,
-  Timer,
   Truck,
   Upload,
   Users,
@@ -69,22 +65,7 @@ function buildPageGuides(): Record<string, GuideGroup[]> {
       rows: [
         { kind: "Élément", icon: <Gauge className={ICON} />, label: translate("guide.p.cartesKpi"), text: translate("guide.p.caEncaisseEtCommissionFacturesEnAttenteTauxDeTransformat") },
         { kind: "Élément", icon: <SlidersHorizontal className={ICON} />, label: translate("guide.p.filtreDePeriode"), text: translate("guide.p.jourSemaineMoisFacturesEnAttenteResteUnInstantaneIndepen") },
-        { kind: "Élément", icon: <BadgePercent className={ICON} />, label: translate("guide.p.caEncaisseVsPipeline"), text: translate("guide.p.deuxChiffresVolontairementDistinctsLeReellementPercuEtLe") },
         { kind: "Bouton", icon: <ReceiptText className={ICON} />, label: translate("guide.p.voirLesFacturesEnAttente"), text: translate("guide.p.ouvreLaListeCompletePourLaRelanceManuelleAucuneRelanceNE") },
-      ],
-    },
-    {
-      title: translate("guide.p.graphiquesEtSuivi"),
-      icon: <LineChart className="h-5 w-5" />,
-      rows: [
-        { kind: "Élément", icon: <RefreshCw className={ICON} />, label: translate("guide.p.actualisationAuto"), text: translate("guide.p.actualisationAutoTxt") },
-        { kind: "Élément", icon: <LineChart className={ICON} />, label: translate("guide.p.performanceMensuelle"), text: translate("guide.p.performanceMensuelleTxt") },
-        { kind: "Élément", icon: <PieChart className={ICON} />, label: translate("guide.p.qualiteRecouvrement"), text: translate("guide.p.qualiteRecouvrementTxt") },
-        { kind: "Élément", icon: <Timer className={ICON} />, label: translate("guide.p.velociteCycleVie"), text: translate("guide.p.velociteCycleVieTxt") },
-        { kind: "Élément", icon: <LayoutGrid className={ICON} />, label: translate("guide.p.panneauxModules"), text: translate("guide.p.panneauxModulesTxt") },
-        { kind: "Élément", icon: <ScrollText className={ICON} />, label: translate("guide.p.filsActivite"), text: translate("guide.p.filsActiviteTxt") },
-        { kind: "Élément", icon: <Bell className={ICON} />, label: translate("guide.p.badgeRelances"), text: translate("guide.p.badgeRelancesTxt") },
-        { kind: "Bouton", icon: <Download className={ICON} />, label: translate("guide.p.exporterLeRapport"), text: translate("guide.p.exporterLeRapportTxt") },
       ],
     },
   ],
@@ -160,47 +141,6 @@ function buildPageGuides(): Record<string, GuideGroup[]> {
       rows: [
         { kind: "Élément", icon: <ListChecks className={ICON} />, label: translate("guide.p.6Onglets"), text: translate("guide.p.contactsComptesBancairesDocumentsAvecDateDExpirationEval") },
         { kind: "Bouton", icon: <ShieldCheck className={ICON} />, label: translate("guide.p.verifierListeNoire"), text: translate("guide.p.laVerificationDemandeUneMethodeVisiteDUsineAppelVideoAud") },
-      ],
-    },
-  ],
-  "/rfq": [
-    listHeaderGroup("RFQ"),
-    {
-      title: translate("guide.p.demandesDePrix"),
-      icon: <ScrollText className="h-5 w-5" />,
-      rows: [
-        { kind: "Élément", icon: <ScrollText className={ICON} />, label: translate("guide.p.statutDuCycle"), text: translate("guide.p.brouillonEnvoyeeRepondueExpireeAnnuleeLeDetailPermetDeCo") },
-      ],
-    },
-  ],
-  "/rfq/[id]": [
-    {
-      title: translate("guide.p.detailRfq"),
-      icon: <ScrollText className="h-5 w-5" />,
-      rows: [
-        { kind: "Élément", icon: <ListChecks className={ICON} />, label: translate("guide.p.articlesFournisseursSollicites"), text: translate("guide.p.chaqueFournisseurSolliciteDeposeUnOuPlusieursDevisVousEn") },
-        { kind: "Bouton", icon: <FileText className={ICON} />, label: translate("guide.p.envoyerParWhatsapp"), text: translate("guide.p.envoiManuelDeLaDemandeAUnFournisseurSolliciteConfirmatio") },
-      ],
-    },
-  ],
-  "/commandes-fournisseurs": [
-    listHeaderGroup("commande"),
-    {
-      title: translate("guide.p.commandesFournisseurs"),
-      icon: <Truck className="h-5 w-5" />,
-      rows: [
-        { kind: "Élément", icon: <Truck className={ICON} />, label: translate("guide.p.statutLogistique"), text: translate("guide.p.brouillonEnvoyeeConfirmeeEnProductionExpedieeReceptionne") },
-      ],
-    },
-  ],
-  "/commandes-fournisseurs/[id]": [
-    {
-      title: translate("guide.p.detailCommandeFournisseur"),
-      icon: <Truck className="h-5 w-5" />,
-      rows: [
-        { kind: "Élément", icon: <ListChecks className={ICON} />, label: translate("guide.p.lignesDeVariantes"), text: translate("guide.p.ajoutModificationSuppressionDeLignesLeTotalSuitAutomatiq") },
-        { kind: "Élément", icon: <ScrollText className={ICON} />, label: translate("guide.p.lienRfq"), text: translate("guide.p.siLaCommandeNaitDUnDevisRetenuLeLienVersLaRfqDOrigineEst") },
-        { kind: "Bouton", icon: <FileText className={ICON} />, label: translate("guide.p.envoyerParWhatsapp"), text: translate("guide.p.envoiManuelDeLaCommandeAuFournisseur") },
       ],
     },
   ],
@@ -338,33 +278,12 @@ function buildPageGuides(): Record<string, GuideGroup[]> {
       ],
     },
   ],
-  "/parametres/analyse-flux": [
-    {
-      title: translate("guide.p.seuilsDAnalyseDesFlux"),
-      icon: <SlidersHorizontal className="h-5 w-5" />,
-      rows: [
-        { kind: "Élément", icon: <SlidersHorizontal className={ICON} />, label: translate("guide.p.seuilsParEtape"), text: translate("guide.p.achatVenteActiviteAuDelaDuSeuilJoursOuOccurrencesLEtapeR") },
-      ],
-    },
-  ],
   "/parametres/notifications": [
     {
       title: translate("guide.p.preferencesDeNotification"),
       icon: <Bell className="h-5 w-5" />,
       rows: [
         { kind: "Élément", icon: <Bell className={ICON} />, label: translate("guide.p.uneCaseEmailParCategorie"), text: translate("guide.p.leCanalInAppLaClocheResteToujoursActifVousChoisissezSeul") },
-      ],
-    },
-  ],
-  "/flow-analytics": [
-    {
-      title: translate("guide.p.analyseDesFlux"),
-      icon: <Gauge className="h-5 w-5" />,
-      rows: [
-        { kind: "Élément", icon: <Gauge className={ICON} />, label: translate("guide.p.5Onglets"), text: translate("guide.p.vueDEnsembleGoulotsFluxAchatFluxVenteFluxFinancierFluxDA") },
-        { kind: "Élément", icon: <SlidersHorizontal className={ICON} />, label: translate("guide.p.filtreDePeriode"), text: translate("guide.p.laFenetreAnalyseeJourSemaineMoisSAfficheSousLesFiltresCe") },
-        { kind: "Bouton", icon: <Download className={ICON} />, label: translate("guide.p.exporter"), text: translate("guide.p.leRapportDeLOngletOuvertEnCsvOuPdfSurLaPeriodeSelectionn") },
-        { kind: "Élément", icon: <Banknote className={ICON} />, label: translate("guide.p.margeEstimee"), text: translate("guide.p.approximationDernierPrixDuFournisseurPrefereSurLesComman") },
       ],
     },
   ],
@@ -407,45 +326,6 @@ function buildPageGuides(): Record<string, GuideGroup[]> {
       ],
     },
   ],
-  "/admin/users/[id]": [
-    {
-      title: translate("guide.p.ficheUtilisateur"),
-      icon: <Users className="h-5 w-5" />,
-      rows: [
-        { kind: "Élément", icon: <Users className={ICON} />, label: translate("guide.p.identiteActivite"), text: translate("guide.p.roleStatutDerniereConnexionSessionsActivesLectureSeuleIc") },
-        { kind: "Bouton", icon: <ShieldCheck className={ICON} />, label: translate("guide.p.desactiverSupprimer"), text: translate("guide.p.reserveAuSuperAdminDesactiverConserveLHistoriqueDAuditSu") },
-      ],
-    },
-  ],
-  "/admin/users/[id]/edit": [
-    {
-      title: translate("guide.p.modifierUnUtilisateur"),
-      icon: <Pencil className="h-5 w-5" />,
-      rows: [
-        { kind: "Élément", icon: <Pencil className={ICON} />, label: translate("guide.p.champsModifiables"), text: translate("guide.p.nomEMailRoleTelephoneLeChangementDeRolePrendEffetALaProc") },
-      ],
-    },
-  ],
-  "/admin/roles": [
-    {
-      title: translate("guide.p.roles"),
-      icon: <ShieldCheck className="h-5 w-5" />,
-      rows: [
-        { kind: "Élément", icon: <ShieldCheck className={ICON} />, label: translate("guide.p.deuxRolesFixes"), text: translate("guide.p.superAdminAccesTotalContourneTouteVerificationDePermissi") },
-        { kind: "Élément", icon: <ListChecks className={ICON} />, label: translate("guide.p.permissionsParModule"), text: translate("guide.p.chaqueModuleExposeViewEtManageLeTableauMontreCeQuiEstAcc") },
-      ],
-    },
-  ],
-  "/admin/permissions": [
-    {
-      title: translate("guide.p.rolesPermissions"),
-      icon: <ShieldCheck className="h-5 w-5" />,
-      rows: [
-        { kind: "Élément", icon: <ListChecks className={ICON} />, label: translate("guide.p.matriceModulePermission"), text: translate("guide.p.cocherDecocherAccordeOuRetireUnePermissionAuRoleAdminLeS") },
-        { kind: "Élément", icon: <ShieldCheck className={ICON} />, label: translate("guide.p.effetImmediat"), text: translate("guide.p.unRetraitDePermissionBloqueLAccesDesLaRequeteSuivanteYCo") },
-      ],
-    },
-  ],
   "/clients/categories": [
     {
       title: translate("guide.p.categoriesDeClientsProvenance"),
@@ -471,25 +351,6 @@ function buildPageGuides(): Record<string, GuideGroup[]> {
       icon: <Package className="h-5 w-5" />,
       rows: [
         { kind: "Élément", icon: <Package className={ICON} />, label: translate("guide.p.arborescence"), text: translate("guide.p.categoriesEtSousCategoriesPourClasserLeCatalogueUneCateg") },
-      ],
-    },
-  ],
-  "/produits/attributs": [
-    {
-      title: translate("guide.p.attributsDeProduit"),
-      icon: <SlidersHorizontal className="h-5 w-5" />,
-      rows: [
-        { kind: "Élément", icon: <SlidersHorizontal className={ICON} />, label: translate("guide.p.caracteristiquesValeurs"), text: translate("guide.p.exCouleurNoirBlancBleuLesValeursAssigneesAUneVarianteRem") },
-        { kind: "Élément", icon: <ListChecks className={ICON} />, label: translate("guide.p.typeDeSaisie"), text: translate("guide.p.listeFermeeOuTexteLibreFixeALaCreationDeLAttribut") },
-      ],
-    },
-  ],
-  "/produits/tags": [
-    {
-      title: translate("guide.p.tags"),
-      icon: <ListChecks className="h-5 w-5" />,
-      rows: [
-        { kind: "Élément", icon: <ListChecks className={ICON} />, label: translate("guide.p.etiquettesTransverses"), text: translate("guide.p.marquageLibreDesProduitsExRentreeScolairePromoSertAuFilt") },
       ],
     },
   ],

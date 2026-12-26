@@ -7,7 +7,7 @@
 export type ShippingMode = "AERIEN" | "MARITIME";
 
 export interface ShippingRate {
-  id: number;
+  id: string;
   mode: ShippingMode;
   min_quantity: number;
   max_quantity: number | null;

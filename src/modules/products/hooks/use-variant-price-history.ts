@@ -7,22 +7,22 @@ import { ApiError } from "@/lib/http/api-error";
 import type { RecordVariantPricePayload } from "../types";
 import { translate } from "@/i18n/translate";
 
-function key(productId: number, variantId: number) {
+function key(productId: string, variantId: string) {
   return ["products", "detail", productId, "variants", variantId, "price-history"] as const;
 }
 
-export function useVariantPriceHistory(productId: number, variantId: number) {
+export function useVariantPriceHistory(productId: string, variantId: string) {
   return useQuery({
     queryKey: key(productId, variantId),
-    queryFn: () => productsApi.priceHistory(productId, variantId),
+    queryFn: () => productsApi.priceHistory(variantId),
     select: (data) => data.data,
   });
 }
 
-export function useRecordVariantPrice(productId: number, variantId: number) {
+export function useRecordVariantPrice(productId: string, variantId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: RecordVariantPricePayload) => productsApi.recordPrice(productId, variantId, payload),
+    mutationFn: (payload: RecordVariantPricePayload) => productsApi.recordPrice(variantId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: key(productId, variantId) });
       queryClient.invalidateQueries({ queryKey: ["products", "detail", productId, "variants", variantId] });

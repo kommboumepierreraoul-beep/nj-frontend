@@ -12,6 +12,7 @@ import { FormField } from "@/components/forms/form-section";
 import { changeStatusSchema, type ChangeStatusSchema } from "../schemas/change-status.schema";
 import { useChangeSalesOrderStatus } from "../hooks/use-sales-order-mutations";
 import { SALES_ORDER_STATUS_LABELS } from "../badges";
+import { nextStatuses } from "../utils";
 import type { SalesOrder } from "../types";
 import { translate } from "@/i18n/translate";
 
@@ -23,6 +24,8 @@ import { translate } from "@/i18n/translate";
  */
 export function ChangeStatusDialog({ open, onOpenChange, salesOrder }: { open: boolean; onOpenChange: (open: boolean) => void; salesOrder: SalesOrder }) {
   const mutation = useChangeSalesOrderStatus(salesOrder.id);
+  const choices = nextStatuses(salesOrder);
+  const firstChoice = choices[0] ?? salesOrder.status;
 
   const {
     register,
@@ -31,11 +34,11 @@ export function ChangeStatusDialog({ open, onOpenChange, salesOrder }: { open: b
     watch,
     control,
     formState: { errors },
-  } = useForm<ChangeStatusSchema>({ resolver: zodResolver(changeStatusSchema), defaultValues: { status: salesOrder.status } });
+  } = useForm<ChangeStatusSchema>({ resolver: zodResolver(changeStatusSchema), defaultValues: { status: firstChoice } });
 
   useEffect(() => {
-    if (open) reset({ status: salesOrder.status, reason: "" });
-  }, [open, salesOrder.status, reset]);
+    if (open) reset({ status: firstChoice, reason: "" });
+  }, [open, firstChoice, reset]);
 
   const status = watch("status");
   const hasSelectedItem = (salesOrder.items ?? []).some((item) => item.is_selected);
@@ -46,7 +49,7 @@ export function ChangeStatusDialog({ open, onOpenChange, salesOrder }: { open: b
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[480px] p-[26px]">
+      <DialogContent className="max-w-[480px] p-6">
         <form onSubmit={handleSubmit(onSubmit)}>
           <DialogTitle className="sr-only">{translate("t.changerLeStatut")}</DialogTitle>
           <div className="flex items-start gap-3.5">
@@ -71,9 +74,9 @@ export function ChangeStatusDialog({ open, onOpenChange, salesOrder }: { open: b
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {Object.entries(SALES_ORDER_STATUS_LABELS).map(([value, label]) => (
+                      {choices.map((value) => (
                         <SelectItem key={value} value={value}>
-                          {label}
+                          {SALES_ORDER_STATUS_LABELS[value]}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -81,7 +84,7 @@ export function ChangeStatusDialog({ open, onOpenChange, salesOrder }: { open: b
                 )}
               />
             </FormField>
-            {status === "PROFORMA_ENVOYEE" && !hasSelectedItem ? (
+            {(status === "CONFIRMEE" || (status === "PROFORMA_ENVOYEE" && salesOrder.type !== "PRODUIT_UNIQUE_MULTI_CHOIX")) && !hasSelectedItem ? (
               <p className="text-xs text-warning">{translate("misc.aucuneLigneSelectionnee")}</p>
             ) : null}
             {status === "ANNULEE" ? (
@@ -96,7 +99,7 @@ export function ChangeStatusDialog({ open, onOpenChange, salesOrder }: { open: b
           </div>
           <div className="mt-6 flex justify-end gap-2.5">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={mutation.isPending}>{translate("action.confirm")}</Button>
+            <Button type="submit" loading={mutation.isPending}>{translate("action.confirm")}</Button>
           </div>
         </form>
       </DialogContent>

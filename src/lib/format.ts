@@ -43,6 +43,11 @@ export function formatNumber(value: number | string | null | undefined, digits =
   return new Intl.NumberFormat(intlLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(parsed);
 }
 
+/** Nombre abrégé pour un axe : 1 200 000 → « 1,2 M ». */
+export function formatCompact(value: number): string {
+  return new Intl.NumberFormat(intlLocale(), { notation: "compact", maximumFractionDigits: 1 }).format(value);
+}
+
 /** Pourcentage : `formatPercent(33.333, 1)` → « 33,3 % ». */
 export function formatPercent(value: number | string | null | undefined, digits = 0): string {
   const parsed = toNumber(value);

@@ -1,17 +1,16 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { storageUrl } from "@/lib/media";
 import type { ClientCategory } from "../types";
 import { translate } from "@/i18n/translate";
 
 /**
  * Badge de catégorie/provenance (Doc/spec_pages_clients.md § 11 et § Badges) :
  * couleur ou logo définis par l'utilisateur, jamais un mapping codé en dur —
- * `badge_image_path` prime sur `badge_color` si les deux sont renseignés.
+ * `badge_image_url` prime sur `badge_color` si les deux sont renseignés.
  *
- * ⚠️ `badge_image_path` est un chemin relatif au disque `public` du backend
+ * ⚠️ `badge_image_url` est un chemin relatif au disque `public` du backend
  * (`ClientCategoryResource`), jamais une URL absolue — toujours le résoudre
- * avec `storageUrl()` avant de le passer en `src`, sous peine de logo qui ne
+ * avec ` ?? undefined` avant de le passer en `src`, sous peine de logo qui ne
  * s'affiche jamais (même bug que sur les visuels produit, déjà corrigé).
  */
 export function CategoryBadge({ category, className }: { category: ClientCategory | null; className?: string }) {
@@ -19,7 +18,7 @@ export function CategoryBadge({ category, className }: { category: ClientCategor
     return <span className={cn("text-xs text-muted-foreground", className)}>{translate("t.sansCategorie")}</span>;
   }
 
-  const logoUrl = storageUrl(category.badge_image_path);
+  const logoUrl = category.badge_image_url ?? undefined;
   if (logoUrl) {
     return (
       <span className={cn("inline-flex items-center gap-1.5 rounded-full bg-background px-2.5 py-0.5 text-xs font-medium text-foreground", className)}>

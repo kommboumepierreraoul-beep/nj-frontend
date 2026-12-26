@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { optionalId } from "@/lib/zod";
 
 /** Doc/spec_pages_fournisseurs.md § 2, onglet « Historique de communication ». */
 export const supplierCommunicationLogSchema = z.object({
@@ -6,7 +7,7 @@ export const supplierCommunicationLogSchema = z.object({
   direction: z.enum(["INCOMING", "OUTGOING"]),
   subject: z.string().max(255).optional().or(z.literal("")),
   summary: z.string().min(1, "Le résumé est requis."),
-  attachment_id: z.coerce.number().int().optional(),
+  attachment_id: optionalId(),
   occurred_at: z.string().min(1, "La date est requise."),
 });
 

@@ -9,7 +9,7 @@ import type { CommissionType } from "@/modules/sales-orders/types";
  * ce barème.
  */
 export interface CommissionRule {
-  id: number;
+  id: string;
   label: string;
   min_amount: number;
   max_amount: number | null;
@@ -28,7 +28,7 @@ export interface CommissionRulePayload {
   max_amount?: number;
   commission_type: CommissionType;
   rate_or_amount: number;
-  currency_id?: number;
+  currency_id?: string;
   is_active?: boolean;
   sort_order?: number;
 }

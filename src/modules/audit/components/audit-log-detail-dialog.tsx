@@ -19,7 +19,7 @@ export function AuditLogDetailDialog({ open, onOpenChange, log }: { open: boolea
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[640px]">
-        <div className="flex max-h-[85vh] flex-col">
+        <div className="flex min-h-0 flex-col">
           <DialogFormHeader title={resolveActionLabel(log.entity_type, log.action)} />
           <div className="flex flex-wrap items-center gap-2 border-b border-border px-6 pb-3 pt-3 text-sm text-muted-foreground">
             <Badge tone={MODULE_TONES[auditModule]}>{MODULE_LABELS[auditModule]}</Badge>

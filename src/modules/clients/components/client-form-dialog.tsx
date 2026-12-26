@@ -48,7 +48,7 @@ export function ClientFormDialog({
   const countries = useCountries();
   const currencies = useCurrencies();
   const createMutation = useCreateClient();
-  const updateMutation = useUpdateClient(client?.id ?? 0);
+  const updateMutation = useUpdateClient(client?.id ?? "");
   const isPending = createMutation.isPending || updateMutation.isPending;
 
   const {
@@ -128,7 +128,7 @@ export function ClientFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[760px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[88vh] flex-col">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader
             title={isEdit ? "Modifier le client" : "Nouveau client"}
             actions={<HelpButton entries={helpEntries()} />}
@@ -171,7 +171,7 @@ export function ClientFormDialog({
                   control={control}
                   name="category_id"
                   render={({ field }) => (
-                    <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(value ? Number(value) : undefined)}>
+                    <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(value || undefined)}>
                       <SelectTrigger id="category_id">
                         <SelectValue placeholder={translate("ph.aucune")} />
                       </SelectTrigger>
@@ -194,7 +194,7 @@ export function ClientFormDialog({
                   control={control}
                   name="country_id"
                   render={({ field }) => (
-                    <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(value ? Number(value) : undefined)}>
+                    <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(value || undefined)}>
                       <SelectTrigger id="country_id">
                         <SelectValue placeholder={translate("ph.selectionner")} />
                       </SelectTrigger>
@@ -226,7 +226,7 @@ export function ClientFormDialog({
                   control={control}
                   name="preferred_currency_id"
                   render={({ field }) => (
-                    <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(value ? Number(value) : undefined)}>
+                    <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(value || undefined)}>
                       <SelectTrigger id="preferred_currency_id">
                         <SelectValue placeholder={translate("ph.deviseParDefaut")} />
                       </SelectTrigger>
@@ -294,7 +294,7 @@ export function ClientFormDialog({
               <FormField label={translate("field.validiteProformaJours")} htmlFor="proforma_validity_days" error={errors.proforma_validity_days?.message}>
                 <Input id="proforma_validity_days" type="number" min={1} {...register("proforma_validity_days")} placeholder="7" />
               </FormField>
-              <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5 sm:col-span-2">
+              <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5 sm:col-span-2">
                 <Label htmlFor="has_custom_commission">{translate("t.commissionDerogatoire")}</Label>
                 <Switch id="has_custom_commission" checked={hasCustomCommission} onCheckedChange={(value) => setValue("has_custom_commission", value)} />
               </div>
@@ -337,7 +337,7 @@ export function ClientFormDialog({
 
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" loading={isPending}>
               {isEdit ? "Enregistrer" : translate("t.creerLeClient")}
             </Button>
           </DialogFormFooter>

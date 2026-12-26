@@ -7,7 +7,7 @@
 export type PaymentMethodType = "MOBILE_MONEY" | "BANK_TRANSFER" | "CASH" | "OTHER";
 
 export interface CompanySettings {
-  id: number;
+  id: string;
   legal_name: string;
   tagline: string | null;
   address_line: string;
@@ -45,7 +45,7 @@ export interface CompanySettingsPayload {
 }
 
 export interface CompanyPaymentMethod {
-  id: number;
+  id: string;
   label: string;
   method_type: PaymentMethodType;
   account_number: string | null;
@@ -73,7 +73,7 @@ export interface CompanyPaymentMethodPayload {
 
 /** Devise vue depuis l'écran de gestion (avec le dernier taux connu). */
 export interface AdminCurrency {
-  id: number;
+  id: string;
   code: string;
   name: string;
   symbol: string | null;

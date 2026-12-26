@@ -25,8 +25,8 @@ export const attachmentsApi = {
     return apiClient.postForm<{ data: Attachment }>(endpoints.attachments.base, formData);
   },
 
-  update: (id: number, payload: UpdateAttachmentPayload) =>
+  update: (id: string, payload: UpdateAttachmentPayload) =>
     apiClient.put<{ data: Attachment }>(endpoints.attachments.detail(id), payload),
 
-  remove: (id: number) => apiClient.delete<ApiMessage>(endpoints.attachments.detail(id)),
+  remove: (id: string) => apiClient.delete<ApiMessage>(endpoints.attachments.detail(id)),
 };

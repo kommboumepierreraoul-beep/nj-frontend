@@ -16,7 +16,7 @@ export function useLogout() {
       // La session locale est effacée même si l'appel réseau échoue (jeton déjà
       // expiré côté serveur, par exemple) : l'utilisateur doit toujours pouvoir
       // se déconnecter localement.
-      clearSession();
+      clearSession(true);
       router.replace(routes.auth.login);
     },
   });

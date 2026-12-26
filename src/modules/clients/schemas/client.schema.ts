@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { optionalId, optionalNumber } from "@/lib/zod";
 
 /**
  * Reprend le formulaire « Client » (Doc/spec_pages_clients.md § 3). La règle
@@ -10,18 +11,18 @@ export const clientSchema = z
     client_type: z.enum(["PARTICULIER", "ENTREPRISE"]),
     full_name: z.string().min(1, "Le nom complet est requis.").max(255),
     legal_name: z.string().max(255).optional().or(z.literal("")),
-    category_id: z.coerce.number().int().optional(),
-    country_id: z.coerce.number().int().optional(),
+    category_id: optionalId(),
+    country_id: optionalId(),
     city: z.string().max(255).optional().or(z.literal("")),
     region: z.string().max(255).optional().or(z.literal("")),
     address_line: z.string().optional().or(z.literal("")),
-    preferred_currency_id: z.coerce.number().int().optional(),
+    preferred_currency_id: optionalId(),
     preferred_language: z.enum(["FR", "EN"]),
-    referred_by_client_id: z.coerce.number().int().optional(),
+    referred_by_client_id: optionalId(),
     billing_mode: z.enum(["COMMISSION_VISIBLE", "PRIX_GLOBAL"]),
     has_custom_commission: z.boolean(),
     custom_commission_rate: z.coerce.number().optional(),
-    proforma_validity_days: z.coerce.number().int().min(1).optional(),
+    proforma_validity_days: optionalNumber(z.coerce.number().int().min(1, "Au moins 1.")),
     status: z.enum(["ACTIF", "INACTIF", "VIP", "BLOQUE"]),
     internal_notes: z.string().optional().or(z.literal("")),
   })

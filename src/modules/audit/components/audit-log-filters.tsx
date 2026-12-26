@@ -102,9 +102,8 @@ export function AuditLogFilters({ filters, onChange }: { filters: AuditLogListFi
           <Label htmlFor="entity_id">{translate("t.idDEntite")}</Label>
           <Input
             id="entity_id"
-            type="number"
             value={filters.entity_id ?? ""}
-            onChange={(event) => onChange({ entity_id: event.target.value ? Number(event.target.value) : undefined })}
+            onChange={(event) => onChange({ entity_id: event.target.value ? event.target.value : undefined })}
           />
         </div>
 

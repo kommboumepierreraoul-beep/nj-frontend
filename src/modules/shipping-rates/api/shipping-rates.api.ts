@@ -8,6 +8,6 @@ import type { ShippingRate, ShippingRateListFilters, ShippingRatePayload } from 
 export const shippingRatesApi = {
   list: (filters: ShippingRateListFilters) => apiClient.get<{ data: ShippingRate[] }>(`${endpoints.shippingRates.base}${toQueryString(filters)}`),
   create: (payload: ShippingRatePayload) => apiClient.post<{ data: ShippingRate }>(endpoints.shippingRates.base, payload),
-  update: (id: number, payload: Partial<ShippingRatePayload>) => apiClient.put<{ data: ShippingRate }>(endpoints.shippingRates.detail(id), payload),
-  remove: (id: number) => apiClient.delete<ApiMessage>(endpoints.shippingRates.detail(id)),
+  update: (id: string, payload: Partial<ShippingRatePayload>) => apiClient.put<{ data: ShippingRate }>(endpoints.shippingRates.detail(id), payload),
+  remove: (id: string) => apiClient.delete<ApiMessage>(endpoints.shippingRates.detail(id)),
 };

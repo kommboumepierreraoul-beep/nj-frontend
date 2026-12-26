@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ShieldAlert, Tags, Pencil, Trash2, FolderTree, SlidersHorizontal, Package, Eye } from "lucide-react";
+import { ShieldAlert, Pencil, Trash2, FolderTree, Package, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/data-display/page-header";
@@ -84,7 +84,7 @@ function ProductsPageContent() {
       width: "minmax(220px,2.4fr)",
       render: (row) => (
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-surface-subtle">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-border bg-surface-subtle">
             {getPrimaryImageUrl(row) ? (
               // eslint-disable-next-line @next/next/no-img-element -- miniature produit déjà hébergée par l'API, pas d'optimisation Next nécessaire
               <img src={getPrimaryImageUrl(row)} alt="" className="h-full w-full object-cover" />
@@ -164,26 +164,12 @@ function ProductsPageContent() {
         actions={
           <ListPageActions
             secondary={
-              <>
-                <Button variant="outline" asChild>
-                  <Link href={routes.products.categories}>
-                    <FolderTree className="h-4 w-4" />
-                    Catégories
-                  </Link>
-                </Button>
-                <Button variant="outline" asChild>
-                  <Link href={routes.products.attributes}>
-                    <SlidersHorizontal className="h-4 w-4" />
-                    {translate("t.attributs")}
-                  </Link>
-                </Button>
-                <Button variant="outline" asChild>
-                  <Link href={routes.products.tags}>
-                    <Tags className="h-4 w-4" />
-                    {translate("t.tags")}
-                  </Link>
-                </Button>
-              </>
+              <Button variant="outline" asChild>
+                <Link href={routes.products.categories}>
+                  <FolderTree className="h-4 w-4" />
+                  Catégories
+                </Link>
+              </Button>
             }
             onImport={() => setImportOpen(true)}
             onExport={() => setExportOpen(true)}

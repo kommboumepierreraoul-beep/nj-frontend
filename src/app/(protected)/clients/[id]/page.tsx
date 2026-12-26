@@ -6,6 +6,7 @@ import { Pencil, ShieldAlert, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { InfoItem } from "@/components/data-display/summary-card";
 import { PageHeader } from "@/components/data-display/page-header";
 import { ErrorState } from "@/components/data-display/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,7 +14,7 @@ import { AttachmentDropzone } from "@/components/forms/attachment-dropzone";
 import { CategoryBadge } from "@/modules/clients/components/category-badge";
 import { ClientFormDialog } from "@/modules/clients/components/client-form-dialog";
 import { ContactsTab } from "@/modules/clients/components/contacts-tab";
-import { TagsTab } from "@/modules/clients/components/tags-tab";
+
 import { ChangeStatusDialog } from "@/modules/clients/components/change-status-dialog";
 import { AdjustValueSegmentDialog } from "@/modules/clients/components/adjust-value-segment-dialog";
 import { useClient } from "@/modules/clients/hooks/use-client";
@@ -29,11 +30,12 @@ import { routes } from "@/config/routes";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { formatCountryLabel } from "@/lib/countries";
 import { translate } from "@/i18n/translate";
+import { isUuid } from "@/lib/uuid";
 
 export default function ClientDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const clientId = Number(id);
-  if (!Number.isInteger(clientId)) notFound();
+  const clientId = id;
+  if (!isUuid(clientId)) notFound();
 
   const query = useClient(clientId);
   const [editOpen, setEditOpen] = useState(false);
@@ -90,7 +92,7 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
       {/* Ordre calqué sur `sf()` de viewClient() (NJ Global Trade
           Clients.dc.html lignes 1205-1210) : type/dénomination/provenance/
           parrain, puis localisation complète, puis préférences commerciales. */}
-      <div className="grid grid-cols-1 gap-4 rounded-lg border border-border bg-surface p-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 rounded-[14px] border border-border bg-surface p-5 sm:grid-cols-2 lg:grid-cols-3">
         <InfoItem label={translate("field.type")} value={CLIENT_TYPE_LABELS[client.client_type]} />
         <InfoItem label={translate("t.denominationLegale")} value={client.legal_name ?? "—"} />
         <InfoItem label={translate("ph.provenance")} value={client.category?.label ?? "—"} />
@@ -114,14 +116,11 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
       <Tabs defaultValue="contacts">
         <TabsList>
           <TabsTrigger value="contacts">{translate("tab.contacts")}</TabsTrigger>
-          <TabsTrigger value="tags">{translate("tab.tags")}</TabsTrigger>
+
           <TabsTrigger value="documents">{translate("tab.documents")}</TabsTrigger>
         </TabsList>
         <TabsContent value="contacts">
           <ContactsTab clientId={client.id} />
-        </TabsContent>
-        <TabsContent value="tags">
-          <TagsTab clientId={client.id} assignedTags={client.tags ?? []} />
         </TabsContent>
         <TabsContent value="documents">
           <AttachmentDropzone attachableType="client" attachableId={client.id} mediaTypes={["CLIENT_DOCUMENT", "OTHER"]} />
@@ -131,15 +130,6 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
       <ClientFormDialog open={editOpen} onOpenChange={setEditOpen} client={client} />
       <ChangeStatusDialog open={statusOpen} onOpenChange={setStatusOpen} clientId={client.id} currentStatus={client.status} />
       <AdjustValueSegmentDialog open={segmentOpen} onOpenChange={setSegmentOpen} clientId={client.id} currentSegment={client.value_segment} />
-    </div>
-  );
-}
-
-function InfoItem({ label, value, className }: { label: string; value: string; className?: string }) {
-  return (
-    <div className={className}>
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className="mt-0.5 text-sm text-foreground">{value}</p>
     </div>
   );
 }

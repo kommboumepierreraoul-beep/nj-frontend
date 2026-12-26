@@ -1,5 +1,6 @@
 import type { Currency } from "@/modules/reference-data/types";
 import type { BillingMode } from "@/modules/clients/types";
+import type { VariantLevel } from "@/modules/products/types";
 
 /**
  * Types du module Commandes clients (Doc/spec_pages_commandes.md). Amorcé
@@ -15,10 +16,8 @@ export type SalesOrderStatus =
   | "BROUILLON"
   | "PROFORMA_ENVOYEE"
   | "CONFIRMEE"
-  | "EN_PREPARATION"
   | "EXPEDIEE"
   | "LIVREE"
-  | "CLOTUREE"
   | "ANNULEE";
 
 export type SalesOrderPaymentStatus = "NON_PAYEE" | "PARTIELLEMENT_PAYEE" | "PAYEE";
@@ -37,25 +36,26 @@ export interface ClientCategorySummary {
   code: string;
   label: string;
   badge_color: string | null;
-  badge_image_path: string | null;
+  badge_image_url: string | null;
 }
 
 export interface SalesOrderClientSummary {
-  id: number;
+  id: string;
   full_name: string;
+  preferred_language: "FR" | "EN" | null;
   category: ClientCategorySummary | null;
 }
 
 /** Barème appliqué et figé à la création (§ « Éléments distinctifs » — jamais recalculé). */
 export interface CommissionRuleSummary {
-  id: number;
+  id: string;
   label: string;
 }
 
 export interface SalesOrderItem {
-  id: number;
+  id: string;
   item_type: SalesOrderItemType;
-  product_variant: { id: number; sku: string; name: string; level: string | null } | null;
+  product_variant: { id: string; sku: string; name: string; level: string | null } | null;
   label: string | null;
   description: string | null;
   quantity: number;
@@ -63,7 +63,18 @@ export interface SalesOrderItem {
   discount_amount: number;
   is_proposed_option: boolean;
   is_selected: boolean;
-  sourced_purchase_order_item_id: number | null;
+  /** Rang de l'offre dans un comparatif, attribué par l'API. */
+  option_level: VariantLevel | null;
+  /** Coût d'achat : interne, jamais imprimé sur un document client. */
+  supplier_id: string | null;
+  supplier?: { id: string; company_name: string } | null;
+  purchase_unit_price: number | null;
+  purchase_currency_id: string | null;
+  purchase_currency?: Currency | null;
+  /** Unités de la devise de vente pour 1 unité de la devise d'achat. */
+  purchase_exchange_rate: number | null;
+  moq: number | null;
+  lead_time_days: number | null;
   estimated_weight_kg: number | null;
   estimated_volume_cbm: number | null;
   notes: string | null;
@@ -73,15 +84,19 @@ export interface SalesOrderItem {
 /** § 1 « Section Lignes » — création imbriquée en même temps que la commande, ou ajout ultérieur via l'onglet Lignes (§2). */
 export interface SalesOrderItemPayload {
   item_type: SalesOrderItemType;
-  product_variant_id?: number;
+  product_variant_id?: string;
   label?: string;
   description?: string;
   quantity: number;
   unit_price: number;
   discount_amount?: number;
-  is_proposed_option?: boolean;
   is_selected?: boolean;
-  sourced_purchase_order_item_id?: number;
+  supplier_id?: string;
+  purchase_unit_price?: number;
+  purchase_currency_id?: string;
+  purchase_exchange_rate?: number;
+  moq?: number;
+  lead_time_days?: number;
   estimated_weight_kg?: number;
   estimated_volume_cbm?: number;
   notes?: string;
@@ -89,24 +104,30 @@ export interface SalesOrderItemPayload {
 }
 
 /** § 2 « Modifier une ligne » — `item_type`/`product_variant_id` non modifiables après création. */
-export interface SalesOrderItemUpdatePayload {
-  quantity?: number;
-  unit_price?: number;
-  discount_amount?: number;
-  is_selected?: boolean;
-  notes?: string;
-  sort_order?: number;
+export type SalesOrderItemUpdatePayload = {
+  [Key in keyof Omit<SalesOrderItemPayload, "item_type" | "product_variant_id">]?: SalesOrderItemPayload[Key] | null;
+};
+
+/** Montants d'une offre comme si elle était choisie. */
+export interface OptionAmount {
+  item_id: string;
+  option_level: VariantLevel | null;
+  commission_amount: number;
+  tax_amount: number;
+  total_amount: number;
+  gross_margin: number | null;
 }
 
 export interface SalesOrder {
-  id: number;
+  id: string;
   reference: string;
   client: SalesOrderClientSummary;
   type: SalesOrderType;
   status: SalesOrderStatus;
   payment_status: SalesOrderPaymentStatus;
   currency: Currency;
-  billing_mode: BillingMode;
+  /** Null : mode par défaut du client. */
+  billing_mode: BillingMode | null;
   subtotal_amount: number;
   discount_amount: number;
   commission_rule: CommissionRuleSummary | null;
@@ -129,6 +150,12 @@ export interface SalesOrder {
   order_date: string;
   validity_days: number | null;
   valid_until: string | null;
+  /** Demande du client, telle qu'il l'a exprimée. */
+  need: string | null;
+  /** Hors transport. Null tant que rien n'est choisi ou qu'un coût d'achat manque. */
+  gross_margin?: number | null;
+  /** Comparatifs uniquement. */
+  option_amounts?: OptionAmount[];
   notes: string | null;
   internal_notes: string | null;
   confirmed_at: string | null;
@@ -138,6 +165,7 @@ export interface SalesOrder {
   cancelled_at: string | null;
   cancellation_reason: string | null;
   items?: SalesOrderItem[];
+  payments?: { is_voided: boolean }[];
   created_at: string;
   updated_at: string;
 }
@@ -145,7 +173,7 @@ export interface SalesOrder {
 export interface SalesOrderListFilters {
   page?: number;
   per_page?: number;
-  client_id?: number;
+  client_id?: string;
   status?: SalesOrderStatus;
   payment_status?: SalesOrderPaymentStatus;
   type?: SalesOrderType;
@@ -153,9 +181,9 @@ export interface SalesOrderListFilters {
 
 /** § 1 « Formulaire Nouvelle commande » — commande + lignes créées en une seule fois. */
 export interface SalesOrderCreatePayload {
-  client_id: number;
+  client_id: string;
   type: SalesOrderType;
-  currency_id: number;
+  currency_id: string;
   billing_mode?: BillingMode;
   discount_amount?: number;
   transport_mode?: TransportMode;
@@ -163,6 +191,7 @@ export interface SalesOrderCreatePayload {
   tracking_number?: string;
   order_date: string;
   validity_days?: number;
+  need?: string;
   notes?: string;
   internal_notes?: string;
   /** TVA (Doc/tva_addendum.md) — omis => défaut société, 0 => aucune TVA. */
@@ -180,6 +209,7 @@ export interface SalesOrderUpdatePayload {
   actual_volume_cbm?: number;
   carrier_name?: string;
   tracking_number?: string;
+  need?: string;
   notes?: string;
   internal_notes?: string;
   /** TVA (Doc/tva_addendum.md) — recalcule tax_amount/total_amount sur le snapshot de montants courant. */
@@ -192,23 +222,25 @@ export interface ChangeStatusPayload {
 }
 
 export interface SalesOrderStatusHistoryEntry {
-  id: number;
-  previous_status: SalesOrderStatus | null;
-  new_status: SalesOrderStatus;
+  id: string;
+  from_status: SalesOrderStatus | null;
+  to_status: SalesOrderStatus;
   reason: string | null;
-  changed_by: { id: number; name: string } | null;
+  changed_by: { id: string; full_name: string } | null;
   created_at: string;
 }
 
 export interface SalesOrderPayment {
-  id: number;
+  id: string;
   direction: PaymentDirection;
   amount: number;
   currency: Currency;
   payment_method: SalesOrderPaymentMethod;
-  invoice_id: number | null;
+  invoice_id: string | null;
   external_reference: string | null;
   receipt_number: string;
+  /** Reçu PDF de l'encaissement, s'il existe. */
+  receipt_id?: string | null;
   paid_at: string;
   is_voided: boolean;
   voided_reason: string | null;
@@ -218,9 +250,9 @@ export interface SalesOrderPayment {
 
 /** Contexte commande/client, présent uniquement sur le registre transverse (§ ci-dessous). */
 export interface SalesOrderPaymentOrderSummary {
-  id: number;
+  id: string;
   reference: string;
-  client: { id: number; full_name: string } | null;
+  client: { id: string; full_name: string } | null;
 }
 
 export interface SalesOrderPaymentWithOrder extends SalesOrderPayment {
@@ -239,8 +271,8 @@ export interface SalesOrderPaymentListFilters {
   direction?: PaymentDirection;
   payment_method?: SalesOrderPaymentMethod;
   is_voided?: boolean;
-  client_id?: number;
-  currency_id?: number;
+  client_id?: string;
+  currency_id?: string;
   search?: string;
   paid_from?: string;
   paid_to?: string;
@@ -248,7 +280,7 @@ export interface SalesOrderPaymentListFilters {
 
 /** Un total par devise — jamais toutes devises confondues (cf. commentaire backend). */
 export interface SalesOrderPaymentCurrencyTotal {
-  currency_id: number;
+  currency_id: string;
   currency_code: string;
   gross_collected: number;
   total_refunded: number;
@@ -272,9 +304,9 @@ export interface SalesOrderPaymentRegistryResponse {
 export interface RecordPaymentPayload {
   direction?: PaymentDirection;
   amount: number;
-  currency_id: number;
+  currency_id: string;
   payment_method: SalesOrderPaymentMethod;
-  invoice_id?: number;
+  invoice_id?: string;
   external_reference?: string;
   paid_at: string;
   notes?: string;

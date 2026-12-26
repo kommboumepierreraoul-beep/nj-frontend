@@ -13,6 +13,8 @@ import {
   Headset,
   CircleUserRound,
   Bell,
+  Building2,
+  Coins,
   type LucideIcon,
 } from "lucide-react";
 
@@ -38,6 +40,8 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   support_agent: Headset,
   account_circle: CircleUserRound,
   notifications: Bell,
+  domain: Building2,
+  coins: Coins,
 };
 
 export function getNavIcon(name: string): LucideIcon {

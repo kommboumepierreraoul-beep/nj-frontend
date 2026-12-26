@@ -7,11 +7,11 @@ import { ApiError } from "@/lib/http/api-error";
 import type { CreateContactPayload, UpdateContactPayload } from "../types";
 import { translate } from "@/i18n/translate";
 
-function key(clientId: number) {
+function key(clientId: string) {
   return ["clients", "contacts", clientId] as const;
 }
 
-export function useClientContacts(clientId: number) {
+export function useClientContacts(clientId: string) {
   return useQuery({
     queryKey: key(clientId),
     queryFn: () => clientsApi.contacts(clientId),
@@ -19,7 +19,7 @@ export function useClientContacts(clientId: number) {
   });
 }
 
-export function useCreateClientContact(clientId: number) {
+export function useCreateClientContact(clientId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: CreateContactPayload) => clientsApi.createContact(clientId, payload),
@@ -32,10 +32,10 @@ export function useCreateClientContact(clientId: number) {
   });
 }
 
-export function useUpdateClientContact(clientId: number) {
+export function useUpdateClientContact(clientId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ contactId, payload }: { contactId: number; payload: UpdateContactPayload }) =>
+    mutationFn: ({ contactId, payload }: { contactId: string; payload: UpdateContactPayload }) =>
       clientsApi.updateContact(clientId, contactId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: key(clientId) });
@@ -46,10 +46,10 @@ export function useUpdateClientContact(clientId: number) {
   });
 }
 
-export function useDeleteClientContact(clientId: number) {
+export function useDeleteClientContact(clientId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (contactId: number) => clientsApi.removeContact(clientId, contactId),
+    mutationFn: (contactId: string) => clientsApi.removeContact(clientId, contactId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: key(clientId) });
       queryClient.invalidateQueries({ queryKey: ["clients", "detail", clientId] });

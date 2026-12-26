@@ -44,7 +44,7 @@ export const clientCategoriesApi = {
   list: () => apiClient.get<{ data: ClientCategory[] }>(endpoints.clients.categories),
   create: (payload: CreateClientCategoryPayload) =>
     apiClient.postForm<{ data: ClientCategory }>(endpoints.clients.categories, clientCategoryFormData(payload)),
-  update: (id: number, payload: UpdateClientCategoryPayload) => {
+  update: (id: string, payload: UpdateClientCategoryPayload) => {
     // PHP ne peuple $_FILES que pour une requête POST multipart : on "spoof"
     // donc un PUT via `_method` (mécanisme natif Laravel) plutôt que
     // `apiClient.put`, qui enverrait un vrai PUT dont le corps multipart ne
@@ -54,34 +54,32 @@ export const clientCategoriesApi = {
     formData.set("_method", "PUT");
     return apiClient.postForm<{ data: ClientCategory }>(endpoints.clients.categoryDetail(id), formData);
   },
-  remove: (id: number) => apiClient.delete<ApiMessage>(endpoints.clients.categoryDetail(id)),
+  remove: (id: string) => apiClient.delete<ApiMessage>(endpoints.clients.categoryDetail(id)),
 };
 
 export const contactChannelsApi = {
   list: () => apiClient.get<{ data: ContactChannelType[] }>(endpoints.clients.contactChannels),
   create: (payload: CreateContactChannelPayload) => apiClient.post<{ data: ContactChannelType }>(endpoints.clients.contactChannels, payload),
-  update: (id: number, payload: UpdateContactChannelPayload) =>
+  update: (id: string, payload: UpdateContactChannelPayload) =>
     apiClient.put<{ data: ContactChannelType }>(endpoints.clients.contactChannelDetail(id), payload),
-  remove: (id: number) => apiClient.delete<ApiMessage>(endpoints.clients.contactChannelDetail(id)),
+  remove: (id: string) => apiClient.delete<ApiMessage>(endpoints.clients.contactChannelDetail(id)),
 };
 
 export const clientsApi = {
   list: (filters: ClientListFilters) => apiClient.get<ApiCollection<Client>>(`${endpoints.clients.base}${toQueryString(filters)}`),
-  get: (id: number) => apiClient.get<{ data: Client }>(endpoints.clients.detail(id)),
+  get: (id: string) => apiClient.get<{ data: Client }>(endpoints.clients.detail(id)),
   create: (payload: ClientFormValues) => apiClient.post<{ data: Client }>(endpoints.clients.base, payload),
-  update: (id: number, payload: Partial<ClientFormValues>) => apiClient.put<{ data: Client }>(endpoints.clients.detail(id), payload),
-  remove: (id: number) => apiClient.delete<ApiMessage>(endpoints.clients.detail(id)),
-  changeStatus: (id: number, status: ClientStatus) => apiClient.put<{ data: Client }>(endpoints.clients.status(id), { status }),
-  adjustValueSegment: (id: number, value_segment: ValueSegment) =>
+  update: (id: string, payload: Partial<ClientFormValues>) => apiClient.put<{ data: Client }>(endpoints.clients.detail(id), payload),
+  remove: (id: string) => apiClient.delete<ApiMessage>(endpoints.clients.detail(id)),
+  changeStatus: (id: string, status: ClientStatus) => apiClient.put<{ data: Client }>(endpoints.clients.status(id), { status }),
+  adjustValueSegment: (id: string, value_segment: ValueSegment) =>
     apiClient.put<{ data: Client }>(endpoints.clients.valueSegment(id), { value_segment }),
 
-  contacts: (clientId: number) => apiClient.get<{ data: ClientContact[] }>(endpoints.clients.contacts(clientId)),
-  createContact: (clientId: number, payload: CreateContactPayload) =>
+  contacts: (clientId: string) => apiClient.get<{ data: ClientContact[] }>(endpoints.clients.contacts(clientId)),
+  createContact: (clientId: string, payload: CreateContactPayload) =>
     apiClient.post<{ data: ClientContact }>(endpoints.clients.contacts(clientId), payload),
-  updateContact: (clientId: number, contactId: number, payload: UpdateContactPayload) =>
+  updateContact: (clientId: string, contactId: string, payload: UpdateContactPayload) =>
     apiClient.put<{ data: ClientContact }>(endpoints.clients.contactDetail(clientId, contactId), payload),
-  removeContact: (clientId: number, contactId: number) => apiClient.delete<ApiMessage>(endpoints.clients.contactDetail(clientId, contactId)),
+  removeContact: (clientId: string, contactId: string) => apiClient.delete<ApiMessage>(endpoints.clients.contactDetail(clientId, contactId)),
 
-  syncTags: (clientId: number, tagIds: number[]) =>
-    apiClient.put<{ data: Client }>(endpoints.clients.tags(clientId), { tag_ids: tagIds }),
 };

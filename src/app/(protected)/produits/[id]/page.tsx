@@ -2,9 +2,10 @@
 
 import { use, useState } from "react";
 import { notFound } from "next/navigation";
-import { Pencil, ShieldAlert, Layers, Tag as TagIcon, Images } from "lucide-react";
+import { Pencil, ShieldAlert, Layers, Images } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { InfoItem } from "@/components/data-display/summary-card";
 import { PageHeader } from "@/components/data-display/page-header";
 import { ErrorState } from "@/components/data-display/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,7 +13,7 @@ import { Tabs, TabsContent, TabsCount, TabsList, TabsTrigger } from "@/component
 import { AttachmentDropzone } from "@/components/forms/attachment-dropzone";
 import { ProductFormDialog } from "@/modules/products/components/product-form-dialog";
 import { ProductImageGallery } from "@/modules/products/components/product-image-gallery";
-import { ProductTagsTab } from "@/modules/products/components/product-tags-tab";
+
 import { VariantsTab } from "@/modules/products/components/variants-tab";
 import { useProduct } from "@/modules/products/hooks/use-product";
 import { PRODUCT_STATUS_LABELS, PRODUCT_STATUS_TONES } from "@/modules/products/badges";
@@ -20,15 +21,16 @@ import { routes } from "@/config/routes";
 import { formatDate } from "@/lib/format";
 import { formatCountryLabel } from "@/lib/countries";
 import { translate } from "@/i18n/translate";
+import { isUuid } from "@/lib/uuid";
 
 export default function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const productId = Number(id);
-  if (!Number.isInteger(productId)) notFound();
+  const productId = id;
+  if (!isUuid(productId)) notFound();
 
   const query = useProduct(productId);
   const [editOpen, setEditOpen] = useState(false);
-  const [tab, setTab] = useState<"variants" | "tags" | "documents">("variants");
+  const [tab, setTab] = useState<"variants" | "documents">("variants");
 
   if (query.isLoading) {
     return (
@@ -98,11 +100,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             {translate("t.variantes")}
             <TabsCount>{product.variants_count ?? 0}</TabsCount>
           </TabsTrigger>
-          <TabsTrigger value="tags">
-            <TagIcon className="h-[18px] w-[18px]" />
-            {translate("t.tags")}
-            <TabsCount>{product.tags?.length ?? 0}</TabsCount>
-          </TabsTrigger>
           <TabsTrigger value="documents">
             <Images className="h-[18px] w-[18px]" />
             {translate("tab.attachments")}
@@ -111,24 +108,12 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
         <TabsContent value="variants">
           <VariantsTab productId={product.id} />
         </TabsContent>
-        <TabsContent value="tags">
-          <ProductTagsTab productId={product.id} assignedTags={product.tags ?? []} />
-        </TabsContent>
         <TabsContent value="documents">
           <AttachmentDropzone attachableType="product" attachableId={product.id} mediaTypes={["PRODUCT_IMAGE", "OTHER"]} allowPrimary />
         </TabsContent>
       </Tabs>
 
       <ProductFormDialog open={editOpen} onOpenChange={setEditOpen} product={product} />
-    </div>
-  );
-}
-
-function InfoItem({ label, value, className }: { label: string; value: string; className?: string }) {
-  return (
-    <div className={className}>
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className="mt-0.5 text-sm text-foreground">{value}</p>
     </div>
   );
 }

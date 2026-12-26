@@ -1,6 +1,5 @@
 import type { AuthUser } from "@/modules/auth/types";
-import type { UserRole } from "@/types/permissions";
-import { hasPermission, hasRole } from "@/lib/auth/permissions";
+import { hasPermission } from "@/lib/auth/permissions";
 import { translate } from "@/i18n/translate";
 import { routes } from "./routes";
 
@@ -20,7 +19,6 @@ export interface NavChild {
   labelKey?: string;
   href: string | null;
   permissions?: string[];
-  roles?: UserRole[];
 }
 
 export interface NavItem {
@@ -33,7 +31,6 @@ export interface NavItem {
   children?: NavChild[];
   /** Un seul des codes suffit (OR) — reflète les paires view/manage du plan du site § 3. */
   permissions?: string[];
-  roles?: UserRole[];
 }
 
 export interface NavGroup {
@@ -41,6 +38,53 @@ export interface NavGroup {
   labelKey?: string;
   items: NavItem[];
 }
+
+/** Aussi affiché en onglets en haut des pages de paramètres. */
+export const settingsNavItem: NavItem = {
+  label: "Paramètres",
+  labelKey: "nav.settings",
+  icon: "settings",
+  permissions: ["company_settings.view"],
+  children: [
+    { label: "Entreprise", labelKey: "nav.settings.company", href: routes.settings.company },
+    { label: "Commissions", labelKey: "nav.settings.commissions", href: routes.settings.commissions, permissions: ["commission_rules.view"] },
+    { label: "Tarifs de transport", labelKey: "nav.settings.shippingRates", href: routes.settings.shippingRates, permissions: ["shipping_rates.view"] },
+  ],
+};
+
+/** Menu de l'espace super admin : aucun écran d'une organisation n'y figure. */
+export const platformSettingsNavItem: NavItem = {
+  label: "Paramètres",
+  labelKey: "nav.settings",
+  icon: "settings",
+  href: null,
+  children: [
+    { label: "Administrateurs", labelKey: "nav.platformAdmins", href: routes.platform.settings },
+    { label: "Devises", labelKey: "nav.currencies", href: routes.platform.currencies },
+    { label: "État des services", labelKey: "nav.services", href: routes.platform.services },
+  ],
+};
+
+export const platformNavigation: NavGroup[] = [
+  {
+    label: "Plateforme",
+    labelKey: "nav.group.platform",
+    items: [
+      { label: "Organisations", labelKey: "nav.organizations", icon: "domain", href: routes.platform.organizations },
+      { label: "Comptes", labelKey: "nav.accounts", icon: "groups", href: routes.platform.accounts },
+      { label: "Journal", labelKey: "nav.platformLog", icon: "description", href: routes.platform.log },
+      platformSettingsNavItem,
+    ],
+  },
+  {
+    label: "Mon espace",
+    labelKey: "nav.group.monEspace",
+    items: [
+      { label: "Mon compte", labelKey: "nav.account", icon: "account_circle", href: routes.account.profile },
+      { label: "Sécurité & sessions", labelKey: "nav.account.security", icon: "admin_panel_settings", href: routes.account.security },
+    ],
+  },
+];
 
 /**
  * Structure calquée sur `navGroups()` de NJ Global Trade Dashboard.dc.html
@@ -62,49 +106,27 @@ export const navigation: NavGroup[] = [
     label: "Gestion",
     labelKey: "nav.group.gestion",
     items: [
-      {
-        label: "Produits",
-        labelKey: "nav.products",
-        icon: "inventory_2",
-        permissions: ["products.view", "products.manage"],
-        children: [
-          { label: "Catalogue", labelKey: "nav.products.catalog", href: routes.products.list },
-          { label: "Catégories", labelKey: "nav.products.categories", href: routes.products.categories },
-          { label: "Attributs", labelKey: "nav.products.attributes", href: routes.products.attributes },
-          { label: "Tags", labelKey: "nav.products.tags", href: routes.products.tags },
-        ],
-      },
+      { label: "Commandes", labelKey: "nav.salesOrders", icon: "shopping_cart", href: routes.salesOrders.list, permissions: ["sales_orders.view"] },
       {
         label: "Clients",
         labelKey: "nav.clients",
         icon: "groups",
-        permissions: ["clients.view", "clients.manage"],
+        permissions: ["clients.view"],
         children: [
           { label: "Clients", labelKey: "nav.clients.list", href: routes.clients.list },
           { label: "Provenances", labelKey: "nav.clients.provenances", href: routes.clients.categories },
           { label: "Canaux", labelKey: "nav.clients.channels", href: routes.clients.contactChannels },
         ],
       },
+      { label: "Fournisseurs", labelKey: "nav.suppliers", icon: "local_shipping", href: routes.suppliers.list, permissions: ["suppliers.view"] },
       {
-        label: "Fournisseurs",
-        labelKey: "nav.suppliers",
-        icon: "local_shipping",
-        permissions: ["suppliers.view", "suppliers.manage"],
+        label: "Produits",
+        labelKey: "nav.products",
+        icon: "inventory_2",
+        permissions: ["products.view"],
         children: [
-          { label: "Liste", labelKey: "nav.suppliers.list", href: routes.suppliers.list },
-          { label: "Demandes de prix", labelKey: "nav.suppliers.rfq", href: routes.suppliers.rfqList },
-          { label: "Commandes fournisseurs", labelKey: "nav.suppliers.po", href: routes.suppliers.purchaseOrderList },
-        ],
-      },
-      {
-        label: "Commandes",
-        labelKey: "nav.salesOrders",
-        icon: "shopping_cart",
-        permissions: ["sales_orders.view", "sales_orders.manage"],
-        children: [
-          { label: "Commandes clients", labelKey: "nav.salesOrders.list", href: routes.salesOrders.list },
-          { label: "Commissions", labelKey: "nav.settings.commissions", href: routes.settings.commissions },
-          { label: "Tarifs de transport", labelKey: "nav.settings.shippingRates", href: routes.settings.shippingRates },
+          { label: "Catalogue", labelKey: "nav.products.catalog", href: routes.products.list },
+          { label: "Catégories", labelKey: "nav.products.categories", href: routes.products.categories },
         ],
       },
     ],
@@ -113,70 +135,17 @@ export const navigation: NavGroup[] = [
     label: "Finances",
     labelKey: "nav.group.finances",
     items: [
-      {
-        label: "Paiements",
-        labelKey: "nav.payments",
-        icon: "credit_card",
-        permissions: ["sales_orders.manage_payments", "sales_orders.view"],
-        children: [
-          { label: "Liste", labelKey: "nav.payments.list", href: routes.payments.registry },
-          { label: "Méthodes", labelKey: "nav.payments.methods", href: null },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Facturation",
-    labelKey: "nav.group.facturation",
-    items: [
-      {
-        label: "Factures",
-        labelKey: "nav.invoices",
-        icon: "receipt_long",
-        href: routes.invoices.registry,
-        permissions: ["invoices.view"],
-      },
-    ],
-  },
-  {
-    label: "Rapports & analyses",
-    labelKey: "nav.group.rapports",
-    items: [
-      {
-        label: "Analyses",
-        labelKey: "nav.analytics",
-        icon: "monitoring",
-        permissions: ["flow_analytics.view"],
-        children: [
-          { label: "Flux", labelKey: "nav.analytics.flows", href: routes.flowAnalytics.home },
-          { label: "Performances", labelKey: "nav.analytics.performance", href: null },
-        ],
-      },
-      {
-        label: "Rapports",
-        labelKey: "nav.reports",
-        icon: "description",
-        href: null,
-      },
+      { label: "Paiements", labelKey: "nav.payments", icon: "credit_card", href: routes.payments.registry, permissions: ["sales_orders.view"] },
+      { label: "Factures", labelKey: "nav.invoices", icon: "receipt_long", href: routes.invoices.registry, permissions: ["invoices.view"] },
     ],
   },
   {
     label: "Administration",
     labelKey: "nav.group.administration",
     items: [
-      {
-        label: "Administration",
-        labelKey: "nav.group.administration",
-        icon: "admin_panel_settings",
-        roles: ["ADMIN", "SUPER_ADMIN"],
-        children: [
-          { label: "Utilisateurs", labelKey: "nav.users", href: routes.users.list, roles: ["ADMIN", "SUPER_ADMIN"] },
-          { label: "Rôles & permissions", labelKey: "nav.users.roles", href: routes.users.roles, roles: ["SUPER_ADMIN"] },
-          { label: "Catalogue des permissions", labelKey: "nav.users.permissions", href: routes.users.permissionsCatalog, roles: ["SUPER_ADMIN"] },
-          { label: "Journal d'activité", labelKey: "nav.auditLog", href: routes.audit.log, permissions: ["audit_logs.view"] },
-          { label: "Mon compte", labelKey: "nav.account", href: routes.account.profile },
-        ],
-      },
+      settingsNavItem,
+      { label: "Membres", labelKey: "nav.members", icon: "admin_panel_settings", href: routes.users.list, permissions: ["users.view"] },
+      { label: "Journal d'activité", labelKey: "nav.auditLog", icon: "description", href: routes.audit.log, permissions: ["audit_logs.view"] },
     ],
   },
   {
@@ -195,31 +164,6 @@ export const navigation: NavGroup[] = [
       },
     ],
   },
-  {
-    label: "Support",
-    labelKey: "nav.group.support",
-    items: [
-      {
-        label: "Assistance",
-        labelKey: "nav.assistance",
-        icon: "support_agent",
-        href: null,
-      },
-      {
-        label: "Paramètres",
-        labelKey: "nav.settings",
-        icon: "settings",
-        children: [
-          { label: "Entreprise", labelKey: "nav.settings.company", href: routes.settings.company },
-          { label: "Commercial", labelKey: "nav.settings.commercial", href: routes.settings.hub },
-          { label: "Clients", labelKey: "nav.settings.clients", href: routes.settings.hub },
-          { label: "Catalogue", labelKey: "nav.settings.catalog", href: routes.settings.hub },
-          { label: "Documents", labelKey: "nav.settings.documents", href: routes.settings.hub },
-          { label: "Accès", labelKey: "nav.settings.access", href: routes.settings.hub },
-        ],
-      },
-    ],
-  },
 ];
 
 /** Libellé d'entrée de navigation dans la locale active (repli sur `label` français). */
@@ -228,7 +172,6 @@ export function navLabel(entry: { label: string; labelKey?: string }): string {
 }
 
 export function isNavItemVisible(item: NavItem | NavChild, user: AuthUser | null): boolean {
-  if (item.roles && !item.roles.some((role) => hasRole(user, role))) return false;
   if (item.permissions && !item.permissions.some((code) => hasPermission(user, code))) return false;
   return true;
 }

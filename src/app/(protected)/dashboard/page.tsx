@@ -1,51 +1,30 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { toast } from "sonner";
+import { Banknote, CircleDollarSign, Hourglass, TrendingUp } from "lucide-react";
 import { useAuthStore } from "@/stores/auth.store";
 import { PageHeader } from "@/components/data-display/page-header";
+import { EmptyState } from "@/components/data-display/empty-state";
 import { ErrorState } from "@/components/data-display/error-state";
+import { TrendChart } from "@/components/data-display/trend-chart";
+import { KpiCard } from "@/components/data-display/kpi-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageSuspense } from "@/components/layout/page-suspense";
-import { ExportDialog } from "@/components/forms/export-dialog";
-import { exportRows, exportStamp, type ExportFormat } from "@/lib/export";
 import { useQueryParams } from "@/hooks/use-query-params";
-import { useDashboardStats } from "@/modules/dashboard/hooks/use-dashboard-stats";
-import { useDashboardOverview } from "@/modules/dashboard/hooks/use-dashboard-overview";
+import { useDashboardSummary } from "@/modules/dashboard/hooks/use-dashboard-summary";
+import { usePendingSalesOrders } from "@/modules/dashboard/hooks/use-pending-sales-orders";
 import { PeriodFilter } from "@/modules/dashboard/components/period-filter";
-import { RevenueKpiCard } from "@/modules/dashboard/components/revenue-kpi-card";
-import { PendingInvoicesKpiCard } from "@/modules/dashboard/components/pending-invoices-kpi-card";
-import { ConversionRateKpiCard } from "@/modules/dashboard/components/conversion-rate-kpi-card";
-import { ProvenancePerformanceCard } from "@/modules/dashboard/components/provenance-performance-card";
+import { ActivityPanel, CurrencyFigures, TopClients } from "@/modules/dashboard/components/activity-panel";
 import { QuickStartPanel } from "@/modules/dashboard/components/quick-start-panel";
-import { MonthlyPerformanceCard } from "@/modules/dashboard/components/monthly-performance-card";
-import { RecoveryQualityCard } from "@/modules/dashboard/components/recovery-quality-card";
-import { LifecycleVelocityCard } from "@/modules/dashboard/components/lifecycle-velocity-card";
-import { ModulePanelsGrid } from "@/modules/dashboard/components/module-panels-grid";
-import { ActivityFeeds } from "@/modules/dashboard/components/activity-feeds";
-import { buildDashboardReportRows } from "@/modules/dashboard/export";
 import type { DashboardPeriod } from "@/modules/dashboard/types";
+import { formatCurrency, formatDate } from "@/lib/format";
 import { routes } from "@/config/routes";
 import { translate } from "@/i18n/translate";
 
 function todayIso() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-/**
- * Pastille "PÉRIODE" affichée sur 3 des 4 cartes KPI (NJ Global Trade
- * Dashboard.dc.html lignes 388, 444, 471) — dérivée du filtre period/date
- * déjà connu du client, jamais une donnée renvoyée par l'API.
- */
-function periodBadgeLabel(period: DashboardPeriod, date: string): string {
-  const d = new Date(`${date}T00:00:00`);
-  if (Number.isNaN(d.getTime())) return "";
-  if (period === "day") return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
-  if (period === "week") return `Semaine du ${d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })}`;
-  return d.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  return new Date().toLocaleDateString("en-CA") // jour local, au format AAAA-MM-JJ;
 }
 
 export default function DashboardPage() {
@@ -59,127 +38,133 @@ export default function DashboardPage() {
 function DashboardPageContent() {
   const user = useAuthStore((state) => state.user);
   const [{ period, date }, setParams] = useQueryParams({ period: "month", date: todayIso() });
-  const [exportOpen, setExportOpen] = useState(false);
-
-  const stats = useDashboardStats({ period: period as DashboardPeriod, date });
-  const overview = useDashboardOverview();
-  const badgeLabel = periodBadgeLabel(period as DashboardPeriod, date);
-  const relances = overview.data?.relances_count ?? 0;
-
-  // Indicateur « temps réel » : les 2 requêtes se rafraîchissent toutes seules
-  // (focus + intervalle, voir les hooks). On affiche l'heure du dernier
-  // rafraîchissement réussi, ou un état « en cours » pendant un re-fetch.
-  const isRefreshing = stats.isFetching || overview.isFetching;
-  const lastUpdatedAt = Math.max(stats.dataUpdatedAt ?? 0, overview.dataUpdatedAt ?? 0);
-  const refreshLabel = isRefreshing
-    ? translate("dashboard.refreshing")
-    : lastUpdatedAt > 0
-      ? translate("dashboard.refreshedAt", { time: new Date(lastUpdatedAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) })
-      : null;
-
-  function handleExport(format: ExportFormat) {
-    if (!stats.data || !overview.data) return;
-    const ok = exportRows(
-      format,
-      `tableau-de-bord-njg-${exportStamp()}`,
-      translate("dashboard.export.heading"),
-      buildDashboardReportRows(stats.data, overview.data),
-    );
-    if (!ok) {
-      toast.error(translate("dashboard.export.popupBlocked"));
-      return;
-    }
-    setExportOpen(false);
-  }
+  const summary = useDashboardSummary(period as DashboardPeriod, date);
+  const reminders = summary.data?.reminders;
 
   return (
     <div className="space-y-6">
       <PageHeader
         title={translate("page.dashboard.title")}
-        description={`Bienvenue${user ? `, ${user.full_name || user.name}` : ""}. Voici l'état de l'activité en temps réel.`}
-        badges={
-          <>
-            {relances > 0 ? (
-              <Badge tone="destructive">{translate("dashboard.relances", { count: relances })}</Badge>
-            ) : null}
-            {refreshLabel ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${isRefreshing ? "animate-pulse bg-accent" : "bg-success"}`}
-                  aria-hidden
-                />
-                {refreshLabel}
-              </span>
-            ) : null}
-          </>
-        }
+        description={translate("dashboard.welcome", { x: user?.full_name || user?.name || "" })}
+        badges={reminders && reminders.overdue > 0 ? <Badge tone="destructive">{translate("dashboard.overdue", { count: reminders.overdue })}</Badge> : undefined}
         actions={
-          <>
-            <Button variant="outline" asChild>
-              <Link href={routes.salesOrders.list}>{translate("nav.salesOrders")}</Link>
-            </Button>
-            <Button onClick={() => setExportOpen(true)} disabled={!stats.data || !overview.data}>
-              {translate("dashboard.export.action")}
-            </Button>
-          </>
+          <Button variant="outline" asChild>
+            <Link href={routes.salesOrders.list}>{translate("nav.salesOrders")}</Link>
+          </Button>
         }
       />
 
       <QuickStartPanel />
 
-      <PeriodFilter period={period as DashboardPeriod} date={date} caption={badgeLabel} onChange={(patch) => setParams(patch)} />
+      <PeriodFilter
+        period={period as DashboardPeriod}
+        date={date}
+        caption={summary.data ? `${formatDate(summary.data.range.from)} – ${formatDate(summary.data.range.to)}` : undefined}
+        onChange={(patch) => setParams(patch)}
+      />
 
-      {stats.isError ? (
-        <ErrorState error={stats.error} onRetry={() => stats.refetch()} />
-      ) : stats.isLoading || !stats.data ? (
+      {summary.isError ? (
+        <ErrorState error={summary.error} onRetry={() => summary.refetch()} />
+      ) : !summary.data ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => (
-            <Skeleton key={index} className="h-40 w-full" />
+            <Skeleton key={index} className="h-36 w-full" />
           ))}
         </div>
+      ) : summary.data.currencies.length === 0 ? (
+        <EmptyState title={translate("dashboard.empty.title")} description={translate("dashboard.empty.desc")} />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <RevenueKpiCard revenue={stats.data.revenue} periodLabel={badgeLabel} />
-          <PendingInvoicesKpiCard summary={stats.data.factures_en_attente} />
-          <ConversionRateKpiCard rate={stats.data.taux_transformation} periodLabel={badgeLabel} />
-          <ProvenancePerformanceCard items={stats.data.performance_par_provenance} periodLabel={badgeLabel} />
-        </div>
+        summary.data.currencies.map((row) => (
+          <section key={row.currency.id} className="space-y-3">
+            <h2 className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+              {row.currency.code}
+            </h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <KpiCard label={translate("dashboard.sales")} icon={TrendingUp} value={<Amount value={row.sales_total} currency={row.currency.code} />} />
+              <KpiCard label={translate("dashboard.received")} icon={Banknote} tone="success" value={<Amount value={row.received_total} currency={row.currency.code} />} />
+              <KpiCard
+                label={translate("dashboard.unpaid")}
+                icon={Hourglass}
+                tone={row.unpaid_total > 0 ? "warning" : "default"}
+                value={<Amount value={row.unpaid_total} currency={row.currency.code} />}
+                subtext={translate("dashboard.unpaidHint")}
+              />
+              <KpiCard
+                label={translate("dashboard.margin")}
+                icon={CircleDollarSign}
+                value={<Amount value={row.gross_margin} currency={row.currency.code} />}
+                subtext={translate(row.orders_without_cost > 0 ? "dashboard.marginMissing" : "dashboard.marginHint", { count: row.orders_without_cost })}
+              />
+            </div>
+            <CurrencyFigures row={row} />
+            <TrendChart
+              title={translate("dashboard.chartTitle")}
+              hint={translate(period === "day" ? "dashboard.chartHintDay" : "dashboard.chartHint", { x: row.currency.code })}
+              data={row.series}
+              series={[
+                { key: "sales", label: translate("dashboard.sales"), color: "var(--color-chart-1)" },
+                { key: "received", label: translate("dashboard.received"), color: "var(--color-chart-2)" },
+                { key: "margin", label: translate("dashboard.margin"), color: "var(--color-chart-3)" },
+              ]}
+              formatValue={(value) => formatCurrency(value, row.currency.code)}
+            />
+            <TopClients row={row} />
+          </section>
+        ))
       )}
 
-      {overview.isError ? (
-        <ErrorState error={overview.error} onRetry={() => overview.refetch()} />
-      ) : overview.isLoading || !overview.data ? (
-        <div className="space-y-4">
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
-            <Skeleton className="h-[320px] w-full" />
-            <Skeleton className="h-[320px] w-full" />
-          </div>
-          <Skeleton className="h-48 w-full" />
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-64 w-full" />
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
-            <MonthlyPerformanceCard data={overview.data.performance_mensuelle} />
-            <RecoveryQualityCard data={overview.data.qualite_recouvrement} />
-          </div>
-          <LifecycleVelocityCard data={overview.data.velocite_cycle_vie} />
-          <ModulePanelsGrid panels={overview.data.panels} />
-          <ActivityFeeds feeds={overview.data.feeds} />
-        </div>
-      )}
+      {summary.data ? <ActivityPanel activity={summary.data.activity} /> : null}
 
-      <ExportDialog
-        open={exportOpen}
-        onOpenChange={setExportOpen}
-        title={translate("dashboard.export.action")}
-        subtitle={translate("dashboard.export.subtitle")}
-        onSubmit={(format) => handleExport(format)}
-      />
+      <PendingOrders count={reminders?.count} />
     </div>
+  );
+}
+
+function Amount({ value, currency }: { value: number; currency: string }) {
+  return <span className="text-[22px]">{formatCurrency(value, currency)}</span>;
+}
+
+function PendingOrders({ count }: { count?: number }) {
+  const query = usePendingSalesOrders(1, 5);
+  const orders = query.data?.data ?? [];
+
+  return (
+    <section className="overflow-hidden rounded-[14px] border border-border bg-surface">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+        <h2 className="text-sm font-bold text-foreground">
+          {translate("dashboard.pending")}
+          {count ? ` (${count})` : ""}
+        </h2>
+        <Button variant="outline" size="sm" asChild>
+          <Link href={routes.dashboard.pendingInvoices}>{translate("dashboard.feed.viewAll")}</Link>
+        </Button>
+      </div>
+      {query.isError ? (
+        <ErrorState error={query.error} onRetry={() => query.refetch()} />
+      ) : query.isLoading ? (
+        <Skeleton className="m-5 h-24" />
+      ) : orders.length === 0 ? (
+        <p className="px-5 py-8 text-center text-sm text-muted-foreground">{translate("dashboard.pendingEmpty")}</p>
+      ) : (
+        orders.map((order) => (
+          <Link
+            key={order.id}
+            href={routes.salesOrders.detail(order.id)}
+            className="flex items-center justify-between gap-3 border-b border-border/60 px-5 py-3.5 last:border-b-0 hover:bg-muted/50"
+          >
+            <span className="min-w-0">
+              <span className="block truncate text-[13px] font-semibold text-foreground">{order.reference}</span>
+              <span className="block truncate text-xs text-muted-foreground">{order.client.full_name}</span>
+            </span>
+            <span className="flex shrink-0 flex-col items-end gap-1">
+              <span className="text-[13px] font-bold tabular-nums">{order.balance_due === null ? translate("dashboard.awaitingChoice") : formatCurrency(order.balance_due, order.currency.code)}</span>
+              {order.valid_until ? (
+                <Badge tone={order.niveau_alerte === "DEPASSEE" ? "destructive" : order.niveau_alerte === "PROCHE" ? "warning" : "neutral"}>{formatDate(order.valid_until)}</Badge>
+              ) : null}
+            </span>
+          </Link>
+        ))
+      )}
+    </section>
   );
 }

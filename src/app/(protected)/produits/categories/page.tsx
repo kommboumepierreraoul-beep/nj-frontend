@@ -26,9 +26,9 @@ import { translate } from "@/i18n/translate";
  */
 function buildTree(
   categories: ProductCategory[],
-  collapsedIds: Set<number>,
+  collapsedIds: Set<string>,
 ): { category: ProductCategory; depth: number; hasChildren: boolean }[] {
-  const byParent = new Map<number | null, ProductCategory[]>();
+  const byParent = new Map<string | null, ProductCategory[]>();
   for (const category of categories) {
     const key = category.parent_id;
     if (!byParent.has(key)) byParent.set(key, []);
@@ -37,7 +37,7 @@ function buildTree(
   for (const list of byParent.values()) list.sort((a, b) => a.sort_order - b.sort_order);
 
   const rows: { category: ProductCategory; depth: number; hasChildren: boolean }[] = [];
-  function walk(parentId: number | null, depth: number) {
+  function walk(parentId: string | null, depth: number) {
     for (const category of byParent.get(parentId) ?? []) {
       const hasChildren = (byParent.get(category.id) ?? []).length > 0;
       rows.push({ category, depth, hasChildren });
@@ -56,9 +56,9 @@ export default function ProductCategoriesPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<ProductCategory | null>(null);
   const [toDelete, setToDelete] = useState<ProductCategory | null>(null);
-  const [collapsedIds, setCollapsedIds] = useState<Set<number>>(new Set());
+  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(new Set());
 
-  function toggleCollapsed(id: number) {
+  function toggleCollapsed(id: string) {
     setCollapsedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);

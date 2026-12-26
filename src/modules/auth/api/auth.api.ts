@@ -60,6 +60,6 @@ export const authApi = {
   sessions: () =>
     apiClient.get<{ data: SessionItem[] }>(endpoints.auth.sessions),
 
-  revokeSession: (tokenId: number | string) =>
+  revokeSession: (tokenId: string) =>
     apiClient.delete<ApiMessage>(endpoints.auth.revokeSession(tokenId)),
 };

@@ -23,7 +23,7 @@ export function useCreateSupplier() {
   });
 }
 
-export function useUpdateSupplier(id: number) {
+export function useUpdateSupplier(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: Partial<SupplierFormValues>) => suppliersApi.update(id, payload),
@@ -40,7 +40,7 @@ export function useDeleteSupplier() {
   const queryClient = useQueryClient();
   const router = useRouter();
   return useMutation({
-    mutationFn: (id: number) => suppliersApi.remove(id),
+    mutationFn: (id: string) => suppliersApi.remove(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["suppliers", "list"] });
       toast.success(translate("toast.fournisseurSupprime"));
@@ -50,7 +50,7 @@ export function useDeleteSupplier() {
   });
 }
 
-export function useVerifySupplier(id: number) {
+export function useVerifySupplier(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: VerifySupplierPayload) => suppliersApi.verify(id, payload),
@@ -63,7 +63,7 @@ export function useVerifySupplier(id: number) {
   });
 }
 
-export function useBlacklistSupplier(id: number) {
+export function useBlacklistSupplier(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: BlacklistSupplierPayload) => suppliersApi.blacklist(id, payload),

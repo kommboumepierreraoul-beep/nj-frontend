@@ -88,7 +88,7 @@ export function PaymentRegistryFilters({
         </SelectContent>
       </Select>
 
-      <Select value={filters.client_id ? String(filters.client_id) : ALL} onValueChange={(value) => onChange({ client_id: value === ALL ? undefined : Number(value) })}>
+      <Select value={filters.client_id ? String(filters.client_id) : ALL} onValueChange={(value) => onChange({ client_id: value === ALL ? undefined : value })}>
         <SelectTrigger className="w-[46vw] sm:w-56">
           <SelectValue placeholder={translate("ph.client")} />
         </SelectTrigger>
@@ -102,7 +102,7 @@ export function PaymentRegistryFilters({
         </SelectContent>
       </Select>
 
-      <Select value={filters.currency_id ? String(filters.currency_id) : ALL} onValueChange={(value) => onChange({ currency_id: value === ALL ? undefined : Number(value) })}>
+      <Select value={filters.currency_id ? String(filters.currency_id) : ALL} onValueChange={(value) => onChange({ currency_id: value === ALL ? undefined : value })}>
         <SelectTrigger className="w-[46vw] sm:w-32">
           <SelectValue placeholder={translate("ph.devise")} />
         </SelectTrigger>

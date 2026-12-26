@@ -19,6 +19,9 @@ export function getActiveLocale(): Locale {
 
 export function setActiveLocale(locale: Locale): void {
   active = locale;
+}
+
+export function storeLocale(locale: Locale): void {
   try {
     localStorage.setItem(STORAGE_KEY, locale);
   } catch {

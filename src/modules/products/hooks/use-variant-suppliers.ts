@@ -1,20 +1,28 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { productsApi } from "../api/products.api";
 import { ApiError } from "@/lib/http/api-error";
 import type { LinkVariantSupplierPayload } from "../types";
 import { translate } from "@/i18n/translate";
 
-function variantKey(productId: number, variantId: number) {
+function variantKey(productId: string, variantId: string) {
   return ["products", "detail", productId, "variants", variantId] as const;
 }
 
-export function useLinkVariantSupplier(productId: number, variantId: number) {
+export function useVariantSuppliers(productId: string, variantId: string) {
+  return useQuery({
+    queryKey: [...variantKey(productId, variantId), "suppliers"],
+    queryFn: () => productsApi.variantSuppliers(variantId),
+    select: (data) => data.data,
+  });
+}
+
+export function useLinkVariantSupplier(productId: string, variantId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: LinkVariantSupplierPayload) => productsApi.linkSupplier(productId, variantId, payload),
+    mutationFn: (payload: LinkVariantSupplierPayload) => productsApi.linkSupplier(variantId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: variantKey(productId, variantId) });
       toast.success(translate("toast.fournisseurLie"));
@@ -23,11 +31,11 @@ export function useLinkVariantSupplier(productId: number, variantId: number) {
   });
 }
 
-export function useUpdateVariantSupplierLink(productId: number, variantId: number) {
+export function useUpdateVariantSupplierLink(productId: string, variantId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ linkId, payload }: { linkId: number; payload: Partial<LinkVariantSupplierPayload> }) =>
-      productsApi.updateSupplierLink(productId, variantId, linkId, payload),
+    mutationFn: ({ linkId, payload }: { linkId: string; payload: Partial<LinkVariantSupplierPayload> }) =>
+      productsApi.updateSupplierLink(variantId, linkId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: variantKey(productId, variantId) });
       toast.success(translate("toast.liaisonMiseAJour"));
@@ -36,10 +44,10 @@ export function useUpdateVariantSupplierLink(productId: number, variantId: numbe
   });
 }
 
-export function useRemoveVariantSupplierLink(productId: number, variantId: number) {
+export function useRemoveVariantSupplierLink(productId: string, variantId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (linkId: number) => productsApi.removeSupplierLink(productId, variantId, linkId),
+    mutationFn: (linkId: string) => productsApi.removeSupplierLink(variantId, linkId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: variantKey(productId, variantId) });
       toast.success(translate("toast.liaisonSupprimee"));

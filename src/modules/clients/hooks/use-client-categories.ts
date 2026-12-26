@@ -32,7 +32,7 @@ export function useCreateClientCategory() {
 export function useUpdateClientCategory() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, payload }: { id: number; payload: UpdateClientCategoryPayload }) => clientCategoriesApi.update(id, payload),
+    mutationFn: ({ id, payload }: { id: string; payload: UpdateClientCategoryPayload }) => clientCategoriesApi.update(id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: KEY });
       toast.success(translate("toast.categorieMiseAJour"));
@@ -44,7 +44,7 @@ export function useUpdateClientCategory() {
 export function useDeleteClientCategory() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => clientCategoriesApi.remove(id),
+    mutationFn: (id: string) => clientCategoriesApi.remove(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: KEY });
       toast.success(translate("toast.categorieSupprimee"));

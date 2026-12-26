@@ -1,20 +1,18 @@
-"use client";
+import type { Metadata } from "next";
+import { SiteScreen } from "@/modules/site/components/site-screen";
+import { archivo } from "@/modules/site/font";
+import "@/modules/site/site.css";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useAuthStore } from "@/stores/auth.store";
-import { routes } from "@/config/routes";
+const title = "NJ Global Trade : le système de gestion des agences de sourcing";
+const description = "Centralisez la gestion de votre agence de sourcing et générez vos proformas depuis un seul système en ligne.";
 
-/** `/` n'est jamais une page en soi : redirige vers le tableau de bord ou la connexion dès que la session est connue. */
+export const metadata: Metadata = { title, description, openGraph: { title, description, type: "website", locale: "fr_FR" } };
+
+/** Site public de présentation. L'application commence à `/login`. */
 export default function Home() {
-  const router = useRouter();
-  const hasHydrated = useAuthStore((state) => state.hasHydrated);
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-
-  useEffect(() => {
-    if (!hasHydrated) return;
-    router.replace(isAuthenticated ? routes.dashboard.home : routes.auth.login);
-  }, [hasHydrated, isAuthenticated, router]);
-
-  return null;
+  return (
+    <div className={`site ${archivo.variable}`}>
+      <SiteScreen />
+    </div>
+  );
 }

@@ -28,8 +28,7 @@ function csvEscape(value: ExportCell): string {
   return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-function triggerDownload(name: string, mime: string, content: string): void {
-  const blob = new Blob([content], { type: mime });
+export function downloadBlob(name: string, blob: Blob): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -42,7 +41,7 @@ function triggerDownload(name: string, mime: string, content: string): void {
 
 function emitCsv(name: string, rows: ExportRow[]): void {
   const csv = "﻿" + rows.map((row) => (row ?? []).map(csvEscape).join(";")).join("\r\n");
-  triggerDownload(`${name}.csv`, "text/csv;charset=utf-8", csv);
+  downloadBlob(`${name}.csv`, new Blob([csv], { type: "text/csv;charset=utf-8" }));
 }
 
 function emitXlsx(name: string, rows: ExportRow[]): void {
@@ -55,7 +54,7 @@ function emitXlsx(name: string, rows: ExportRow[]): void {
     )
     .join("");
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>td{font-family:Arial,sans-serif;font-size:11pt}</style></head><body><table>${body}</table></body></html>`;
-  triggerDownload(`${name}.xls`, "application/vnd.ms-excel", html);
+  downloadBlob(`${name}.xls`, new Blob([html], { type: "application/vnd.ms-excel" }));
 }
 
 function emitPdf(name: string, title: string, rows: ExportRow[]): boolean {

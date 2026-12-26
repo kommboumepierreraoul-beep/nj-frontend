@@ -1,23 +1,34 @@
-import type { Permission, UserRole } from "@/types/permissions";
+import type { OrganizationRole } from "@/types/permissions";
 
-/**
- * Reflète exactement `UserResource::toArray()` (app/Http/Resources/UserResource.php,
- * lu le 2026-08-28) — pas un type "idéal", le type réel renvoyé par l'API.
- */
-export interface AuthUser {
-  id: number;
+export interface AuthOrganization {
+  id: string;
+  name: string;
+  default_currency_id: string | null;
+  role: OrganizationRole;
+  /** Codes `module.action`. */
+  permissions: string[];
+}
+
+/** Reflète `UserResource::toArray()` côté backend. */
+export interface ApiUser {
+  id: string;
   full_name: string;
   name: string;
   email: string;
   google_id: string | null;
   avatar_url: string | null;
-  role: UserRole;
   is_active: boolean;
+  is_platform_admin: boolean;
   must_change_password: boolean;
   last_login_at: string | null;
-  permissions: Permission[];
+  organizations: AuthOrganization[];
   created_at: string;
   updated_at: string;
+}
+
+/** Utilisateur tel que gardé en session : ses droits sont ceux de l'organisation active. */
+export interface AuthUser extends ApiUser {
+  organization: AuthOrganization | null;
 }
 
 export interface LoginPayload {
@@ -29,7 +40,7 @@ export interface LoginPayload {
 /** Forme commune à la réponse de POST /auth/login et POST /auth/google/callback. */
 export interface AuthSessionResponse {
   message: string;
-  user: AuthUser;
+  user: ApiUser;
   access_token: string;
   token_type: string;
 }
@@ -60,7 +71,7 @@ export interface ChangePasswordPayload {
 
 /** Une entrée de GET /auth/sessions (page "Sécurité & sessions", B2). */
 export interface SessionItem {
-  id: number;
+  id: string;
   name: string;
   is_current: boolean;
   last_used_at: string | null;

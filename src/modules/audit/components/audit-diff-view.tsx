@@ -26,7 +26,7 @@ export function AuditDiffView({ oldValue, newValue }: { oldValue: Record<string,
   return (
     <div className="space-y-2">
       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{translate("t.modifications")}</p>
-      <div className="overflow-x-auto rounded-md border border-border">
+      <div className="overflow-x-auto rounded-[10px] border border-border">
         <table className="w-full text-sm">
           <thead className="bg-background/60 text-xs uppercase text-muted-foreground">
             <tr>
@@ -57,7 +57,7 @@ function ValueList({ title, values }: { title: string; values: Record<string, un
   return (
     <div className="space-y-2">
       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</p>
-      <dl className="space-y-1.5 rounded-md border border-border bg-background/40 p-3 text-sm">
+      <dl className="space-y-1.5 rounded-[10px] border border-border bg-background/40 p-3 text-sm">
         {Object.entries(values).map(([key, value]) => (
           <div key={key} className="flex justify-between gap-4">
             <dt className="text-muted-foreground">{key}</dt>

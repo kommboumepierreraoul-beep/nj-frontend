@@ -23,7 +23,7 @@ export function useCreateClient() {
   });
 }
 
-export function useUpdateClient(id: number) {
+export function useUpdateClient(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: Partial<ClientFormValues>) => clientsApi.update(id, payload),
@@ -40,7 +40,7 @@ export function useDeleteClient() {
   const queryClient = useQueryClient();
   const router = useRouter();
   return useMutation({
-    mutationFn: (id: number) => clientsApi.remove(id),
+    mutationFn: (id: string) => clientsApi.remove(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["clients", "list"] });
       toast.success(translate("toast.clientSupprime"));
@@ -50,7 +50,7 @@ export function useDeleteClient() {
   });
 }
 
-export function useChangeClientStatus(id: number) {
+export function useChangeClientStatus(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (status: ClientStatus) => clientsApi.changeStatus(id, status),
@@ -63,7 +63,7 @@ export function useChangeClientStatus(id: number) {
   });
 }
 
-export function useAdjustValueSegment(id: number) {
+export function useAdjustValueSegment(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (value_segment: ValueSegment) => clientsApi.adjustValueSegment(id, value_segment),

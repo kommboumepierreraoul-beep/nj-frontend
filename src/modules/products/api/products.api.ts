@@ -3,21 +3,15 @@ import { endpoints } from "@/lib/http/endpoints";
 import { toQueryString } from "@/lib/http/query-string";
 import type { ApiCollection, ApiMessage } from "@/types/api";
 import type {
-  AssignVariantAttributePayload,
-  CreateProductAttributePayload,
   CreateProductCategoryPayload,
   LinkVariantSupplierPayload,
   Product,
-  ProductAttribute,
-  ProductAttributeValue,
   ProductCategory,
   ProductFormValues,
   ProductListFilters,
   ProductVariant,
   RecordVariantPricePayload,
-  UpdateProductAttributePayload,
   UpdateProductCategoryPayload,
-  VariantAttributeValue,
   VariantFormValues,
   VariantPriceHistoryEntry,
   VariantSupplierLink,
@@ -47,7 +41,7 @@ export const productCategoriesApi = {
   list: () => apiClient.get<{ data: ProductCategory[] }>(endpoints.products.categories),
   create: (payload: CreateProductCategoryPayload) =>
     apiClient.postForm<{ data: ProductCategory }>(endpoints.products.categories, categoryFormData(payload)),
-  update: (id: number, payload: UpdateProductCategoryPayload) => {
+  update: (id: string, payload: UpdateProductCategoryPayload) => {
     // PHP ne peuple $_FILES que pour une requête POST multipart : on "spoof"
     // donc un PUT via `_method` (mécanisme natif Laravel) plutôt que
     // `apiClient.put`, qui enverrait un vrai PUT dont le corps multipart ne
@@ -57,60 +51,39 @@ export const productCategoriesApi = {
     formData.set("_method", "PUT");
     return apiClient.postForm<{ data: ProductCategory }>(endpoints.products.categoryDetail(id), formData);
   },
-  remove: (id: number) => apiClient.delete<ApiMessage>(endpoints.products.categoryDetail(id)),
+  remove: (id: string) => apiClient.delete<ApiMessage>(endpoints.products.categoryDetail(id)),
 };
 
 export const productsApi = {
   list: (filters: ProductListFilters) => apiClient.get<ApiCollection<Product>>(`${endpoints.products.base}${toQueryString(filters)}`),
-  get: (id: number) => apiClient.get<{ data: Product }>(endpoints.products.detail(id)),
+  get: (id: string) => apiClient.get<{ data: Product }>(endpoints.products.detail(id)),
   create: (payload: ProductFormValues) => apiClient.post<{ data: Product }>(endpoints.products.base, payload),
-  update: (id: number, payload: Partial<ProductFormValues>) => apiClient.put<{ data: Product }>(endpoints.products.detail(id), payload),
-  remove: (id: number) => apiClient.delete<ApiMessage>(endpoints.products.detail(id)),
-  syncTags: (id: number, tagIds: number[]) => apiClient.put<{ data: Product }>(endpoints.products.tags(id), { tag_ids: tagIds }),
+  update: (id: string, payload: Partial<ProductFormValues>) => apiClient.put<{ data: Product }>(endpoints.products.detail(id), payload),
+  remove: (id: string) => apiClient.delete<ApiMessage>(endpoints.products.detail(id)),
 
-  variants: (productId: number) => apiClient.get<{ data: ProductVariant[] }>(endpoints.products.variants(productId)),
-  createVariant: (productId: number, payload: VariantFormValues) =>
+
+  variants: (productId: string) => apiClient.get<{ data: ProductVariant[] }>(endpoints.products.variants(productId)),
+  createVariant: (productId: string, payload: VariantFormValues) =>
     apiClient.post<{ data: ProductVariant }>(endpoints.products.variants(productId), payload),
-  variant: (productId: number, variantId: number) =>
+  variant: (productId: string, variantId: string) =>
     apiClient.get<{
-      data: ProductVariant & { attribute_values: VariantAttributeValue[]; supplier_links: VariantSupplierLink[] };
+      data: ProductVariant;
     }>(endpoints.products.variantDetail(productId, variantId)),
-  updateVariant: (productId: number, variantId: number, payload: Partial<VariantFormValues>) =>
+  updateVariant: (productId: string, variantId: string, payload: Partial<VariantFormValues>) =>
     apiClient.put<{ data: ProductVariant }>(endpoints.products.variantDetail(productId, variantId), payload),
-  removeVariant: (productId: number, variantId: number) =>
+  removeVariant: (productId: string, variantId: string) =>
     apiClient.delete<ApiMessage>(endpoints.products.variantDetail(productId, variantId)),
 
-  assignAttribute: (productId: number, variantId: number, payload: AssignVariantAttributePayload) =>
-    apiClient.post<{ data: VariantAttributeValue }>(endpoints.products.variantAttributes(productId, variantId), payload),
-  updateAttributeValue: (productId: number, variantId: number, valueId: number, payload: Partial<AssignVariantAttributePayload>) =>
-    apiClient.put<{ data: VariantAttributeValue }>(endpoints.products.variantAttributeDetail(productId, variantId, valueId), payload),
-  removeAttributeValue: (productId: number, variantId: number, valueId: number) =>
-    apiClient.delete<ApiMessage>(endpoints.products.variantAttributeDetail(productId, variantId, valueId)),
+  variantSuppliers: (variantId: string) => apiClient.get<{ data: VariantSupplierLink[] }>(endpoints.products.variantSuppliers(variantId)),
+  linkSupplier: (variantId: string, payload: LinkVariantSupplierPayload) =>
+    apiClient.post<{ data: VariantSupplierLink }>(endpoints.products.variantSuppliers(variantId), payload),
+  updateSupplierLink: (variantId: string, linkId: string, payload: Partial<LinkVariantSupplierPayload>) =>
+    apiClient.put<{ data: VariantSupplierLink }>(endpoints.products.variantSupplierDetail(variantId, linkId), payload),
+  removeSupplierLink: (variantId: string, linkId: string) =>
+    apiClient.delete<ApiMessage>(endpoints.products.variantSupplierDetail(variantId, linkId)),
 
-  linkSupplier: (productId: number, variantId: number, payload: LinkVariantSupplierPayload) =>
-    apiClient.post<{ data: VariantSupplierLink }>(endpoints.products.variantSuppliers(productId, variantId), payload),
-  updateSupplierLink: (productId: number, variantId: number, linkId: number, payload: Partial<LinkVariantSupplierPayload>) =>
-    apiClient.put<{ data: VariantSupplierLink }>(endpoints.products.variantSupplierDetail(productId, variantId, linkId), payload),
-  removeSupplierLink: (productId: number, variantId: number, linkId: number) =>
-    apiClient.delete<ApiMessage>(endpoints.products.variantSupplierDetail(productId, variantId, linkId)),
-
-  priceHistory: (productId: number, variantId: number) =>
-    apiClient.get<{ data: VariantPriceHistoryEntry[] }>(endpoints.products.variantPriceHistory(productId, variantId)),
-  recordPrice: (productId: number, variantId: number, payload: RecordVariantPricePayload) =>
-    apiClient.post<{ data: VariantPriceHistoryEntry }>(endpoints.products.variantPriceHistory(productId, variantId), payload),
-};
-
-export const productAttributesApi = {
-  list: () => apiClient.get<{ data: ProductAttribute[] }>(endpoints.products.attributes),
-  create: (payload: CreateProductAttributePayload) => apiClient.post<{ data: ProductAttribute }>(endpoints.products.attributes, payload),
-  update: (id: number, payload: UpdateProductAttributePayload) =>
-    apiClient.put<{ data: ProductAttribute }>(endpoints.products.attributeDetail(id), payload),
-  remove: (id: number) => apiClient.delete<ApiMessage>(endpoints.products.attributeDetail(id)),
-
-  createValue: (attributeId: number, payload: { value: string; sort_order?: number }) =>
-    apiClient.post<{ data: ProductAttributeValue }>(endpoints.products.attributeValues(attributeId), payload),
-  updateValue: (attributeId: number, valueId: number, payload: { value?: string; sort_order?: number }) =>
-    apiClient.put<{ data: ProductAttributeValue }>(endpoints.products.attributeValueDetail(attributeId, valueId), payload),
-  removeValue: (attributeId: number, valueId: number) =>
-    apiClient.delete<ApiMessage>(endpoints.products.attributeValueDetail(attributeId, valueId)),
+  priceHistory: (variantId: string) =>
+    apiClient.get<{ data: VariantPriceHistoryEntry[] }>(endpoints.products.variantPriceHistory(variantId)),
+  recordPrice: (variantId: string, payload: RecordVariantPricePayload) =>
+    apiClient.post<{ data: VariantPriceHistoryEntry }>(endpoints.products.variantPriceHistory(variantId), payload),
 };

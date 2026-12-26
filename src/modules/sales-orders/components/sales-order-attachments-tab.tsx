@@ -8,7 +8,7 @@ import { AttachmentDropzone } from "@/components/forms/attachment-dropzone";
  * (Doc/spec_pages_commandes.md § « Onglet Documents ») filtré aux 4 types de
  * média pertinents pour une commande.
  */
-export function SalesOrderAttachmentsTab({ salesOrderId }: { salesOrderId: number }) {
+export function SalesOrderAttachmentsTab({ salesOrderId }: { salesOrderId: string }) {
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">

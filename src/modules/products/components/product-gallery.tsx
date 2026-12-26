@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, ImageOff, Pause, Play } from "lucide-react";
 import { useAttachments } from "@/modules/attachments/hooks/use-attachments";
-import { storageUrl } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import { translate } from "@/i18n/translate";
 
@@ -16,7 +15,7 @@ import { translate } from "@/i18n/translate";
  * seul endroit où on ajoute/supprime/désigne le visuel principal — cette
  * galerie n'en est qu'une présentation en lecture, au-dessus des onglets.
  */
-export function ProductGallery({ productId }: { productId: number }) {
+export function ProductGallery({ productId }: { productId: string }) {
   const attachmentsQuery = useAttachments("product", productId);
   const images = useMemo(() => {
     const all = attachmentsQuery.data ?? [];
@@ -41,7 +40,7 @@ export function ProductGallery({ productId }: { productId: number }) {
   }, [hasMultiple, autoplay, images.length]);
 
   if (attachmentsQuery.isLoading) {
-    return <div className="aspect-[4/3] w-full animate-pulse rounded-xl border border-border bg-surface-subtle" />;
+    return <div className="aspect-[4/3] w-full animate-pulse rounded-[14px] border border-border bg-surface-subtle" />;
   }
 
   const current = images[index];
@@ -72,10 +71,10 @@ export function ProductGallery({ productId }: { productId: number }) {
         ) : null}
       </div>
 
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-surface-subtle">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[14px] border border-border bg-surface-subtle">
         {current ? (
           // eslint-disable-next-line @next/next/no-img-element -- galerie : image déjà hébergée par l'API, pas d'optimisation Next nécessaire
-          <img src={storageUrl(current.file_path)} alt="" className="h-full w-full object-cover" />
+          <img src={current.url} alt="" className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-text-quaternary">
             <ImageOff className="h-7 w-7" />
@@ -159,7 +158,7 @@ export function ProductGallery({ productId }: { productId: number }) {
               >
                 <span className="relative block aspect-square w-full overflow-hidden rounded-[6px] bg-background">
                   {/* eslint-disable-next-line @next/next/no-img-element -- vignette d'une pièce jointe déjà hébergée par l'API */}
-                  <img src={storageUrl(image.file_path)} alt="" className="h-full w-full object-cover" />
+                  <img src={image.url} alt="" className="h-full w-full object-cover" />
                 </span>
                 <span className={cn("truncate text-[9.5px] font-semibold", i === index ? "text-link" : "text-text-tertiary")}>
                   {image.is_primary ? "Principal" : `Visuel ${i + 1}`}

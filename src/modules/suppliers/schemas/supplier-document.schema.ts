@@ -8,7 +8,7 @@ import { z } from "zod";
 export const supplierDocumentSchema = z
   .object({
     type: z.enum(["BUSINESS_LICENSE", "CERTIFICATE_ISO", "CERTIFICATE_BSCI", "FACTORY_AUDIT_REPORT", "OTHER"]),
-    attachment_id: z.coerce.number().int({ message: "Le fichier est requis." }),
+    attachment_id: z.string({ message: "Le fichier est requis." }).uuid({ message: "Le fichier est requis." }),
     issue_date: z.string().optional().or(z.literal("")),
     expiry_date: z.string().optional().or(z.literal("")),
     is_verified: z.boolean(),

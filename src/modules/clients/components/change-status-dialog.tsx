@@ -19,7 +19,7 @@ export function ChangeStatusDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  clientId: number;
+  clientId: string;
   currentStatus: ClientStatus;
 }) {
   const [status, setStatus] = useState<ClientStatus>(currentStatus);
@@ -27,7 +27,7 @@ export function ChangeStatusDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[400px] p-[26px]">
+      <DialogContent className="max-w-[400px] p-6">
         <DialogTitle className="sr-only">{translate("t.changerLeStatut")}</DialogTitle>
         <div className="flex items-start gap-3.5">
           <span className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[13px] bg-accent-bg text-link">
@@ -60,7 +60,7 @@ export function ChangeStatusDialog({
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
           <Button
             type="button"
-            disabled={mutation.isPending}
+            loading={mutation.isPending}
             onClick={() => mutation.mutate(status, { onSuccess: () => onOpenChange(false) })}
           >{translate("action.confirm")}</Button>
         </div>

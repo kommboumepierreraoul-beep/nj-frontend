@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  */
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
   ({ className, ...props }, ref) => (
-    <div className="w-full overflow-x-auto rounded-lg border border-border bg-surface">
+    <div className="w-full overflow-x-auto rounded-[14px] border border-border bg-surface">
       <table ref={ref} className={cn("w-full caption-bottom text-sm", className)} {...props} />
     </div>
   ),

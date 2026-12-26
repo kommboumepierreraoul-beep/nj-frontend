@@ -4,7 +4,10 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth.store";
 import { useCurrentUser } from "../hooks/use-current-user";
+import { useLogout } from "../hooks/use-logout";
+import { Button } from "@/components/ui/button";
 import { routes } from "@/config/routes";
+import { homeRoute, isRouteInSpace, otherSpaceUrl } from "@/config/space";
 import { translate } from "@/i18n/translate";
 
 /**
@@ -21,27 +24,72 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const mustChangePassword = useAuthStore((state) => state.user?.must_change_password ?? false);
 
+  const hasOrganization = useAuthStore((state) => Boolean(state.user?.organization));
+  const isPlatform = useAuthStore((state) => state.user?.is_platform_admin ?? false);
+  const inSpace = isRouteInSpace(isPlatform, pathname);
+
   useCurrentUser();
 
   useEffect(() => {
     if (!hasHydrated) return;
 
     if (!isAuthenticated) {
-      const returnTo = encodeURIComponent(pathname);
-      router.replace(`${routes.auth.login}?returnTo=${returnTo}`);
+      const returnTo = encodeURIComponent(pathname + window.location.search);
+      router.replace(useAuthStore.getState().signedOut ? routes.auth.login : `${routes.auth.login}?returnTo=${returnTo}`);
       return;
     }
 
     if (mustChangePassword && pathname !== routes.auth.changePassword) {
       router.replace(routes.auth.changePassword);
+    } else if (!inSpace) {
+      router.replace(homeRoute(isPlatform));
     }
-  }, [hasHydrated, isAuthenticated, mustChangePassword, pathname, router]);
+  }, [hasHydrated, inSpace, isAuthenticated, isPlatform, mustChangePassword, pathname, router]);
 
   if (!hasHydrated || !isAuthenticated) {
     return <FullScreenSpinner />;
   }
 
+  const otherUrl = otherSpaceUrl(isPlatform);
+  if (otherUrl) return <OtherSpace url={otherUrl} />;
+  if (!inSpace) return <FullScreenSpinner />;
+
+  // Le changement de mot de passe obligatoire reste accessible sans organisation.
+  if (!isPlatform && !hasOrganization && !mustChangePassword) return <NoOrganization />;
+
   return <>{children}</>;
+}
+
+/** Les deux espaces ont chacun leur domaine et leur session : on y renvoie sans transmettre le jeton. */
+function OtherSpace({ url }: { url: string }) {
+  const logout = useLogout();
+  return (
+    <main className="flex h-dvh flex-col items-center justify-center gap-4 bg-background px-6 text-center">
+      <h1 className="text-lg font-bold text-foreground">{translate("platform.otherSpaceTitle")}</h1>
+      <p className="max-w-md text-sm text-muted-foreground">{translate("platform.otherSpaceText")}</p>
+      <div className="flex flex-wrap justify-center gap-2.5">
+        <Button asChild>
+          <a href={url}>{translate("platform.otherSpaceOpen")}</a>
+        </Button>
+        <Button variant="outline" onClick={() => logout.mutate()} disabled={logout.isPending}>
+          {translate("header.logout")}
+        </Button>
+      </div>
+    </main>
+  );
+}
+
+function NoOrganization() {
+  const logout = useLogout();
+  return (
+    <main className="flex h-dvh flex-col items-center justify-center gap-4 bg-background px-6 text-center">
+      <h1 className="text-lg font-bold text-foreground">{translate("t.aucuneOrganisationActive")}</h1>
+      <p className="max-w-md text-sm text-muted-foreground">{translate("t.demandezUneInvitationOuLaReactivation")}</p>
+      <Button variant="outline" onClick={() => logout.mutate()} disabled={logout.isPending}>
+        {translate("header.logout")}
+      </Button>
+    </main>
+  );
 }
 
 function FullScreenSpinner() {

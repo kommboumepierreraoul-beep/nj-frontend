@@ -1,15 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Bell, Download, FilePlus, MessageCircle, ReceiptText, Undo2 } from "lucide-react";
+import Link from "next/link";
+import { Bell, FilePlus, MessageCircle, ReceiptText, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DataTable, type DataTableColumn } from "@/components/data-display/data-table";
+import { PdfActions } from "@/components/data-display/pdf-viewer";
+import { routes } from "@/config/routes";
+import { endpoints } from "@/lib/http/endpoints";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/data-display/empty-state";
 import { ErrorState } from "@/components/data-display/error-state";
-import { EmitProformaDialog } from "./emit-proforma-dialog";
-import { EmitProformaComparativeDialog } from "./emit-proforma-comparative-dialog";
 import { EmitCreditNoteDialog } from "./emit-credit-note-dialog";
 import { RecordInvoicePaymentDialog } from "./record-invoice-payment-dialog";
 import { useSalesOrderInvoices } from "../hooks/use-sales-order-invoices";
@@ -39,16 +41,14 @@ import { translate } from "@/i18n/translate";
  */
 export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
   const query = useSalesOrderInvoices(salesOrder.id);
-  const [emitProformaOpen, setEmitProformaOpen] = useState(false);
   const [creditNoteTarget, setCreditNoteTarget] = useState<Invoice | null>(null);
   const [paymentTarget, setPaymentTarget] = useState<Invoice | null>(null);
   const sendWhatsappMutation = useSendInvoiceWhatsapp(salesOrder.id);
   const relanceWhatsappMutation = useRelanceInvoiceWhatsapp();
 
   const invoices = query.data ?? [];
-  const hasExistingProforma = invoices.some((invoice) => invoice.document_type === "PROFORMA");
   const hasFacture = invoices.some((invoice) => invoice.document_type === "FACTURE");
-  const canEmitProforma = salesOrder.status !== "ANNULEE" && salesOrder.status !== "CLOTUREE";
+  const canEmitProforma = salesOrder.status !== "ANNULEE";
 
   // Doc/communication_whatsapp_manuelle.md § 5 : InvoiceController::sendWhatsapp()
   // refuse un AVOIR et un document ANNULEE/REMPLACEE (EMISE/ENVOYEE restent
@@ -101,11 +101,7 @@ export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
       className: "text-right",
       render: (row) => (
         <div className="flex justify-end gap-1">
-          <a href={row.pdf_url} target="_blank" rel="noreferrer" title={translate("t.telechargerLePdf")}>
-            <Button variant="ghost" size="icon" type="button">
-              <Download className="h-4 w-4" />
-            </Button>
-          </a>
+          {row.pdf_url ? <PdfActions source={{ title: row.invoice_number, fileName: `${row.invoice_number}.pdf`, path: endpoints.invoices.pdf(row.id) }} /> : null}
           {canSendWhatsapp(row) ? (
             <Button
               variant="ghost"
@@ -148,9 +144,11 @@ export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-medium text-foreground">{translate("t.historiqueDesDocuments")}</p>
         {canEmitProforma ? (
-          <Button size="sm" onClick={() => setEmitProformaOpen(true)}>
-            <FilePlus className="h-4 w-4" />
-            {translate("t.emettreUneProforma")}
+          <Button asChild size="sm">
+            <Link href={routes.salesOrders.proforma(salesOrder.id)}>
+              <FilePlus className="h-4 w-4" />
+              {translate("t.emettreUneProforma")}
+            </Link>
           </Button>
         ) : null}
       </div>
@@ -166,16 +164,11 @@ export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
       )}
 
       {salesOrder.payment_status === "PAYEE" && !hasFacture ? (
-        <p className="rounded-md border border-border-2 bg-background/40 px-3 py-2 text-xs text-muted-foreground">
+        <p className="rounded-[10px] border border-border-2 bg-background/40 px-3 py-2 text-xs text-muted-foreground">
           Facture non générée : aucune ligne sélectionnée sur cette commande au moment du paiement intégral, ou commande soldée par avoir sans encaissement.
         </p>
       ) : null}
 
-      {salesOrder.type === "PRODUIT_UNIQUE_MULTI_CHOIX" ? (
-        <EmitProformaComparativeDialog open={emitProformaOpen} onOpenChange={setEmitProformaOpen} salesOrder={salesOrder} hasExistingProforma={hasExistingProforma} />
-      ) : (
-        <EmitProformaDialog open={emitProformaOpen} onOpenChange={setEmitProformaOpen} salesOrder={salesOrder} hasExistingProforma={hasExistingProforma} />
-      )}
       <EmitCreditNoteDialog
         open={Boolean(creditNoteTarget)}
         onOpenChange={(open) => !open && setCreditNoteTarget(null)}

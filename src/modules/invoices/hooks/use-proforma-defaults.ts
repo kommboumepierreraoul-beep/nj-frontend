@@ -9,7 +9,7 @@ import { invoicesApi } from "../api/invoices.api";
  * résolus côté serveur. Chargées à l'ouverture du dialogue d'émission comparative pour
  * pré-remplir le formulaire.
  */
-export function useProformaDefaults(salesOrderId: number, enabled: boolean) {
+export function useProformaDefaults(salesOrderId: string, enabled: boolean) {
   return useQuery({
     queryKey: ["invoices", "proforma-defaults", salesOrderId],
     queryFn: () => invoicesApi.proformaDefaults(salesOrderId),

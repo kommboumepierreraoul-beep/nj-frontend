@@ -2,14 +2,10 @@ import { apiClient } from "@/lib/http/api-client";
 import { endpoints } from "@/lib/http/endpoints";
 import { toQueryString } from "@/lib/http/query-string";
 import type { ApiCollection } from "@/types/api";
-import type { DashboardOverview, DashboardPendingSalesOrder, DashboardStats, DashboardStatsFilters } from "../types";
+import type { DashboardPendingSalesOrder, DashboardPeriod, DashboardSummary } from "../types";
 
 export const dashboardApi = {
-  stats: (filters: DashboardStatsFilters) =>
-    apiClient.get<DashboardStats>(`${endpoints.dashboard.stats}${toQueryString(filters)}`),
-
-  /** Blocs sous les 4 cartes KPI — sans paramètre de période (Doc/spec_pages_dashboard.md § 3). */
-  overview: () => apiClient.get<DashboardOverview>(endpoints.dashboard.overview),
+  summary: (filters: { period: DashboardPeriod; date: string }) => apiClient.get<DashboardSummary>(`${endpoints.dashboard.summary}${toQueryString(filters)}`),
 
   pendingSalesOrders: (page: number, perPage = 20) =>
     apiClient.get<ApiCollection<DashboardPendingSalesOrder>>(

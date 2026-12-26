@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { optionalId } from "@/lib/zod";
 
 /** Doc/spec_pages_fournisseurs.md § 1 — formulaire « Fournisseur ». */
 export const supplierSchema = z.object({
@@ -14,7 +15,7 @@ export const supplierSchema = z.object({
   province: z.string().max(255).optional().or(z.literal("")),
   city: z.string().max(255).optional().or(z.literal("")),
   address_line: z.string().optional().or(z.literal("")),
-  country_id: z.coerce.number().int().optional(),
+  country_id: optionalId(),
   reliability: z.enum(["INCONNU", "FAIBLE", "MOYEN", "BON", "EXCELLENT"]).optional(),
   payment_terms: z.string().optional().or(z.literal("")),
   notes: z.string().optional().or(z.literal("")),

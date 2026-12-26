@@ -38,7 +38,7 @@ export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open:
   useEffect(() => {
     if (!open) return;
     reset({
-      billing_mode: salesOrder.billing_mode,
+      billing_mode: salesOrder.billing_mode ?? undefined,
       transport_mode: salesOrder.transport_mode,
       estimated_weight_kg: salesOrder.estimated_weight_kg ?? undefined,
       estimated_volume_cbm: salesOrder.estimated_volume_cbm ?? undefined,
@@ -47,6 +47,7 @@ export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open:
       carrier_name: salesOrder.carrier_name ?? "",
       tracking_number: salesOrder.tracking_number ?? "",
       tax_rate: salesOrder.tax_rate ?? undefined,
+      need: salesOrder.need ?? "",
       notes: salesOrder.notes ?? "",
       internal_notes: salesOrder.internal_notes ?? "",
     });
@@ -66,7 +67,7 @@ export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open:
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[640px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[85vh] flex-col">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader title={translate("form.head.modifierLaCommande")} pending={mutation.isPending} />
           <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
             <FormSection title={translate("section.facturationTransport")} cols={2}>
@@ -136,6 +137,9 @@ export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open:
               </FormField>
             </FormSection>
 
+            <FormField label={translate("field.besoinDuClient")} htmlFor="need">
+              <Input id="need" {...register("need")} />
+            </FormField>
             <FormField label={translate("field.notesVisiblesSurLeProforma")} htmlFor="notes">
               <Textarea id="notes" {...register("notes")} rows={2} />
             </FormField>
@@ -145,7 +149,7 @@ export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open:
           </div>
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={mutation.isPending}>{translate("action.save")}</Button>
+            <Button type="submit" loading={mutation.isPending}>{translate("action.save")}</Button>
           </DialogFormFooter>
         </form>
       </DialogContent>

@@ -41,13 +41,13 @@ export function ListPageActions({
     <>
       {secondary}
       {onImport ? (
-        <Button variant="outline" size="icon" type="button" onClick={onImport} disabled={busy} title={translate("action.import")} aria-label={translate("action.import")} className="sm:h-[42px] sm:w-auto sm:px-4">
+        <Button variant="outline" size="icon" type="button" onClick={onImport} disabled={busy} title={translate("action.import")} aria-label={translate("action.import")} className="h-[42px] w-[42px] rounded-[10px] sm:w-auto sm:px-4">
           <Upload className="h-4 w-4" />
           <span className="hidden sm:inline">{translate("action.import")}</span>
         </Button>
       ) : null}
       {onExport ? (
-        <Button variant="outline" size="icon" type="button" onClick={onExport} disabled={busy} title={translate("action.export")} aria-label={translate("action.export")} className="sm:h-[42px] sm:w-auto sm:px-4">
+        <Button variant="outline" size="icon" type="button" onClick={onExport} disabled={busy} title={translate("action.export")} aria-label={translate("action.export")} className="h-[42px] w-[42px] rounded-[10px] sm:w-auto sm:px-4">
           <Download className="h-4 w-4" />
           <span className="hidden sm:inline">{translate("action.export")}</span>
         </Button>

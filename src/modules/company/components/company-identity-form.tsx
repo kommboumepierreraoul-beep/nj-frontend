@@ -95,7 +95,7 @@ export function CompanyIdentityForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      <FormSection title={translate("section.identiteDeLEntreprise")} cols={2}>
+      <FormSection cols={2}>
         <FormField label={translate("field.raisonSociale")} htmlFor="legal_name" required error={errors.legal_name?.message} span={2}>
           <Input id="legal_name" {...register("legal_name")} />
         </FormField>
@@ -147,7 +147,7 @@ export function CompanyIdentityForm() {
             {currentLogo ? "Changer le logo" : "Ajouter un logo"}
           </Button>
           {query.data.logo_url && !logoPreview ? (
-            <Button type="button" variant="ghost" disabled={removeLogoMutation.isPending} onClick={() => removeLogoMutation.mutate()}>
+            <Button type="button" variant="ghost" loading={removeLogoMutation.isPending} onClick={() => removeLogoMutation.mutate()}>
               <Trash2 className="h-4 w-4" />{translate("action.remove")}</Button>
           ) : null}
           <p className="text-xs text-muted-foreground">{translate("t.leLogoEstEnregistreAuMomentOuVousCliquezSurEnregistrer")}</p>
@@ -188,7 +188,7 @@ export function CompanyIdentityForm() {
       </FormSection>
 
       <div className="flex justify-end gap-2 border-t border-border pt-4">
-        <Button type="submit" disabled={updateMutation.isPending || (!isDirty && !logo)}>{translate("action.save")}</Button>
+        <Button type="submit" loading={updateMutation.isPending} disabled={!isDirty && !logo}>{translate("action.save")}</Button>
       </div>
     </form>
   );

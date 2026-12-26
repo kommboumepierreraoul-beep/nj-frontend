@@ -30,7 +30,7 @@ export function RecordInvoicePaymentDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  salesOrderId: number;
+  salesOrderId: string;
   invoice: Invoice | null;
 }) {
   const currencies = useCurrencies();
@@ -67,7 +67,7 @@ export function RecordInvoicePaymentDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[560px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[85vh] flex-col">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader title={`Paiement — ${invoice.invoice_number}`} pending={mutation.isPending} />
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
             <FormSection cols={2}>
@@ -96,7 +96,7 @@ export function RecordInvoicePaymentDialog({
                   control={control}
                   name="currency_id"
                   render={({ field }) => (
-                    <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(Number(value))}>
+                    <Select value={field.value ? String(field.value) : ""} onValueChange={field.onChange}>
                       <SelectTrigger id="currency_id">
                         <SelectValue placeholder={translate("ph.selectionner")} />
                       </SelectTrigger>
@@ -144,7 +144,7 @@ export function RecordInvoicePaymentDialog({
           </div>
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={mutation.isPending}>
+            <Button type="submit" loading={mutation.isPending}>
               {direction === "REMBOURSEMENT" ? "Enregistrer le remboursement" : "Enregistrer l'encaissement"}
             </Button>
           </DialogFormFooter>

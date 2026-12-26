@@ -9,7 +9,7 @@ export default function GoogleCallbackPage() {
     <Suspense
       fallback={
         <div className="flex min-h-dvh items-center justify-center bg-background">
-          <p className="text-sm text-muted-foreground">Chargement...</p>
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
         </div>
       }
     >

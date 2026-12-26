@@ -21,7 +21,7 @@ export function ForgotPasswordForm() {
   if (forgotPassword.isSuccess) {
     return (
       <p className="text-sm text-muted-foreground">
-        Si cet email correspond à un compte, un lien de réinitialisation vient d&apos;être envoyé.
+        {translate("t.forgotSent")}
       </p>
     );
   }
@@ -35,17 +35,17 @@ export function ForgotPasswordForm() {
       </div>
       {forgotPassword.isError && (
         <p role="alert" className="text-sm text-destructive">
-          Échec de l&apos;envoi. Réessayez.
+          {translate("t.forgotFailed")}
         </p>
       )}
       <Button type="submit" className="w-full" disabled={forgotPassword.isPending}>
         {forgotPassword.isPending ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            Envoi...
+            {translate("t.forgotSending")}
           </>
         ) : (
-          "Envoyer le lien"
+          translate("t.forgotSubmit")
         )}
       </Button>
     </form>

@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { AppSidebar } from "./app-sidebar";
 import { AppHeader } from "./app-header";
 import { GlobalSearchDialog } from "./global-search-dialog";
+import { LightCurrents } from "./light-currents";
 import { GuidePanel } from "./guide-panel";
 import { WhatsNewModal } from "@/components/onboarding/whats-new-modal";
 import { TourHost } from "@/components/onboarding/tour-host";
 import { resolvePageGuide } from "@/config/page-guides";
+import { useAuthStore } from "@/stores/auth.store";
 import { useUiStore } from "@/stores/ui.store";
 
 /**
@@ -31,6 +33,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [guideOpen, setGuideOpen] = useState(false);
   const [whatsNewSignal, setWhatsNewSignal] = useState(0);
   const pathname = usePathname();
+  const isPlatform = useAuthStore((state) => state.user?.is_platform_admin ?? false);
+
+  // Sur <html> et non sur la coquille : les modales et listes s'affichent hors d'elle.
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle("platform", isPlatform);
+    return () => document.documentElement.classList.remove("platform");
+  }, [isPlatform]);
 
   // Ferme le tiroir mobile automatiquement à chaque changement de page. Ajustement
   // fait pendant le rendu (plutôt que dans un useEffect) — pattern documenté React
@@ -43,6 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
+    if (isPlatform) return;
     function onKeyDown(event: KeyboardEvent) {
       const key = event.key.toLowerCase();
       if ((event.metaKey || event.ctrlKey) && key === "k") {
@@ -55,7 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [isPlatform]);
 
   return (
     <div className="min-h-dvh bg-background">
@@ -73,13 +83,21 @@ export function AppShell({ children }: { children: ReactNode }) {
           onOpenGuide={() => setGuideOpen(true)}
           onOpenWhatsNew={() => setWhatsNewSignal((n) => n + 1)}
         />
-        <main className="min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6">{children}</main>
+        <main className="watermark relative isolate min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6">
+          <LightCurrents />
+          {children}
+        </main>
       </div>
 
+      {/* Recherche, guide et visites portent sur les écrans d'une organisation. */}
+      {isPlatform ? null : (
+        <>
       <GlobalSearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
       <GuidePanel open={guideOpen} onOpenChange={setGuideOpen} sections={resolvePageGuide(pathname)} />
       <WhatsNewModal openSignal={whatsNewSignal} />
       <TourHost />
+        </>
+      )}
     </div>
   );
 }

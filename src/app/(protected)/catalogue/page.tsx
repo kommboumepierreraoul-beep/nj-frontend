@@ -72,7 +72,7 @@ function CataloguePageContent() {
               <Link
                 key={product.id}
                 href={routes.products.detail(product.id)}
-                className="group overflow-hidden rounded-lg border border-border bg-surface transition-shadow hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
+                className="group overflow-hidden rounded-[14px] border border-border bg-surface transition-shadow hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
               >
                 <div className="flex aspect-square items-center justify-center bg-background">
                   {getPrimaryImageUrl(product) ? (

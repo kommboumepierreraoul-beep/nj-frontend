@@ -14,14 +14,14 @@ import { translate } from "@/i18n/translate";
  * (avoir soldant la commande sans encaissement) et un paiement par document
  * alimente la même table que l'onglet Paiements générique.
  */
-function invalidateSalesOrderRelated(queryClient: ReturnType<typeof useQueryClient>, salesOrderId: number) {
+function invalidateSalesOrderRelated(queryClient: ReturnType<typeof useQueryClient>, salesOrderId: string) {
   queryClient.invalidateQueries({ queryKey: ["sales-orders", "invoices", salesOrderId] });
   queryClient.invalidateQueries({ queryKey: ["sales-orders", "detail", salesOrderId] });
   queryClient.invalidateQueries({ queryKey: ["sales-orders", "payments", salesOrderId] });
   queryClient.invalidateQueries({ queryKey: ["sales-orders", "list"] });
 }
 
-export function useEmitProforma(salesOrderId: number) {
+export function useEmitProforma(salesOrderId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload?: { proposal_details?: ProformaComparativeProposalPayload; language?: "FR" | "EN" }) => invoicesApi.emitProforma(salesOrderId, payload),
@@ -33,10 +33,10 @@ export function useEmitProforma(salesOrderId: number) {
   });
 }
 
-export function useEmitCreditNote(salesOrderId: number) {
+export function useEmitCreditNote(salesOrderId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ invoiceId, payload }: { invoiceId: number; payload: CreditNotePayload }) => invoicesApi.emitCreditNote(invoiceId, payload),
+    mutationFn: ({ invoiceId, payload }: { invoiceId: string; payload: CreditNotePayload }) => invoicesApi.emitCreditNote(invoiceId, payload),
     onSuccess: () => {
       invalidateSalesOrderRelated(queryClient, salesOrderId);
       toast.success(translate("toast.avoirEmis"));
@@ -45,10 +45,10 @@ export function useEmitCreditNote(salesOrderId: number) {
   });
 }
 
-export function useRecordInvoicePayment(salesOrderId: number) {
+export function useRecordInvoicePayment(salesOrderId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ invoiceId, payload }: { invoiceId: number; payload: InvoicePaymentPayload }) => invoicesApi.recordPayment(invoiceId, payload),
+    mutationFn: ({ invoiceId, payload }: { invoiceId: string; payload: InvoicePaymentPayload }) => invoicesApi.recordPayment(invoiceId, payload),
     onSuccess: (data) => {
       invalidateSalesOrderRelated(queryClient, salesOrderId);
       toast.success(data.data.direction === "REMBOURSEMENT" ? translate("t.remboursementEnregistre") : translate("t.paiementEnregistre"));
@@ -64,10 +64,10 @@ export function useRecordInvoicePayment(salesOrderId: number) {
  * statut/`payment_status` de la commande, les paiements, ne sont jamais
  * affectés par un envoi WhatsApp).
  */
-export function useSendInvoiceWhatsapp(salesOrderId: number) {
+export function useSendInvoiceWhatsapp(salesOrderId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (invoiceId: number) => invoicesApi.sendWhatsapp(invoiceId),
+    mutationFn: (invoiceId: string) => invoicesApi.sendWhatsapp(invoiceId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sales-orders", "invoices", salesOrderId] });
       toast.success(translate("toast.documentEnvoyeAuClientParWhatsapp"));
@@ -79,7 +79,7 @@ export function useSendInvoiceWhatsapp(salesOrderId: number) {
 /** Doc/communication_whatsapp_manuelle.md § 5 — réservée aux PROFORMA, ne modifie aucun champ de l'invoice (pas de nouvel état à invalider). */
 export function useRelanceInvoiceWhatsapp() {
   return useMutation({
-    mutationFn: (invoiceId: number) => invoicesApi.relanceWhatsapp(invoiceId),
+    mutationFn: (invoiceId: string) => invoicesApi.relanceWhatsapp(invoiceId),
     onSuccess: () => toast.success(translate("toast.relanceEnvoyeeAuClientParWhatsapp")),
     onError: (error) => toast.error(error instanceof ApiError ? error.message : translate("toast.relanceImpossible")),
   });

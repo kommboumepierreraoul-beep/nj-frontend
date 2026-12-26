@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Eye, EyeOff } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginSchema } from "../schemas/login.schema";
@@ -11,26 +12,29 @@ import { useGoogleRedirect } from "../hooks/use-google-auth";
 import { translate } from "@/i18n/translate";
 import { ApiError } from "@/lib/http/api-error";
 import { routes } from "@/config/routes";
+import { landingRoute } from "@/config/space";
+import { useAuthStore } from "@/stores/auth.store";
 import { cn } from "@/lib/utils";
 
 /**
  * Formulaire calqué sur NJ Global Trade Login.dc.html (lignes 138-187) :
  * labels majuscules, champs 48px avec anneau doré au focus, bouton principal
- * doré avec flèche, case "se souvenir de moi" et bouton Google avec le SVG
- * réel du logo. Deux écarts assumés par rapport au template :
- *
- * - la case « Se souvenir de moi » reste purement visuelle (le jeton est
- *   toujours en localStorage, voir Doc/frontend_architecture_structure.md —
- *   pas de bascule localStorage/sessionStorage pour ne pas ajouter de portée
- *   non demandée à cette passe de mise en conformité visuelle) ;
- * - les erreurs de validation/API s'affichent sous chaque champ plutôt que
- *   nulle part dans le template (qui ne modélise pas les erreurs).
+ * doré avec flèche, bouton Google. Pas de case « Se souvenir de moi » : la
+ * session est toujours conservée sur l'appareil.
  */
-export function LoginForm() {
+export function LoginForm({ withGoogle }: { withGoogle: boolean }) {
   const login = useLogin();
-  const googleRedirect = useGoogleRedirect();
+  const router = useRouter();
+  const returnTo = useSearchParams().get("returnTo");
+  const googleRedirect = useGoogleRedirect(returnTo);
+  const user = useAuthStore((state) => state.user);
+
+  // Vaut aussi pour un compte déjà connecté qui rouvre cette page.
+  useEffect(() => {
+    if (user) router.replace(landingRoute(user, returnTo));
+  }, [returnTo, router, user]);
+
   const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(true);
 
   const {
     register,
@@ -44,7 +48,7 @@ export function LoginForm() {
     <div className="flex w-full flex-col gap-[18px]">
       <form className="flex flex-col gap-[18px]" onSubmit={handleSubmit((values) => login.mutate(values))} noValidate>
         <div className="flex flex-col gap-2">
-          <label htmlFor="email" className="text-[11px] font-semibold tracking-[0.1em]" style={{ color: "#666666" }}>
+          <label htmlFor="email" className="text-[11px] font-semibold tracking-[0.1em] text-muted-foreground">
             {translate("login.email")}
           </label>
           <input
@@ -69,7 +73,7 @@ export function LoginForm() {
 
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">
-            <label htmlFor="password" className="text-[11px] font-semibold tracking-[0.1em]" style={{ color: "#666666" }}>
+            <label htmlFor="password" className="text-[11px] font-semibold tracking-[0.1em] text-muted-foreground">
               {translate("login.password")}
             </label>
             <Link href={routes.auth.forgotPassword} className="text-[12.5px] text-link hover:text-foreground">
@@ -112,22 +116,9 @@ export function LoginForm() {
           {!login.isPending && <ArrowRight className="h-[19px] w-[19px]" />}
         </button>
 
-        <div
-          onClick={() => setRemember((v) => !v)}
-          className="flex cursor-pointer items-center gap-2.5 select-none"
-        >
-          <span
-            className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border-[1.5px]"
-            style={{ borderColor: remember ? "#E5A817" : "#D6D6D6", background: remember ? "#E5A817" : "transparent" }}
-          >
-            <Check className="h-[14px] w-[14px] text-accent-foreground" style={{ opacity: remember ? 1 : 0 }} />
-          </span>
-          <span className="text-[13px] font-medium" style={{ color: "#444444" }}>
-            {translate("login.remember")}
-          </span>
-        </div>
       </form>
 
+      {withGoogle ? (
       <div className="flex flex-col gap-[18px] pt-1">
         <div className="flex items-center gap-3.5">
           <div className="h-px flex-1 bg-border" />
@@ -141,8 +132,7 @@ export function LoginForm() {
           type="button"
           onClick={() => googleRedirect.mutate()}
           disabled={googleRedirect.isPending}
-          className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-[10px] border-[1.5px] text-[14px] font-semibold text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground hover:shadow-[0_10px_24px_rgba(17,17,17,0.08)] disabled:opacity-60"
-          style={{ borderColor: "#E0E0E0" }}
+          className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-[10px] border-[1.5px] text-[14px] font-semibold border-border text-foreground transition-colors hover:border-foreground disabled:opacity-60"
         >
           <svg viewBox="0 0 48 48" className="h-[19px] w-[19px]" aria-hidden>
             <path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z" />
@@ -153,6 +143,7 @@ export function LoginForm() {
           {translate("login.google")}
         </button>
       </div>
+      ) : null}
     </div>
   );
 }

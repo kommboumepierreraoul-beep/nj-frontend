@@ -62,10 +62,10 @@ export function ExportDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[560px]">
-        <div className="flex max-h-[85vh] flex-col">
+        <div className="flex min-h-0 flex-col">
           <DialogFormHeader title={title} subtitle={subtitle} pending={isPending} />
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
-            {note ? <p className="rounded-md border border-border-2 bg-background/40 px-3 py-2 text-xs text-muted-foreground">{note}</p> : null}
+            {note ? <p className="rounded-[10px] border border-border-2 bg-background/40 px-3 py-2 text-xs text-muted-foreground">{note}</p> : null}
 
             <FormField label="Format" htmlFor="export-format" required>
               <Select value={format} onValueChange={(value) => setFormat(value as ExportFormat)}>
@@ -81,7 +81,7 @@ export function ExportDialog({
             </FormField>
 
             {options.map((option) => (
-              <div key={option.key} className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5">
+              <div key={option.key} className="flex items-center justify-between gap-3 rounded-[10px] border border-border px-3 py-2.5">
                 <div className="flex flex-col gap-0.5 pr-2">
                   <Label htmlFor={`export-${option.key}`}>{option.label}</Label>
                   {option.help ? <p className="text-xs text-muted-foreground">{option.help}</p> : null}
@@ -98,7 +98,7 @@ export function ExportDialog({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Annuler
             </Button>
-            <Button type="button" disabled={isPending} onClick={() => onSubmit(format, values)}>
+            <Button type="button" loading={isPending} onClick={() => onSubmit(format, values)}>
               {submitLabel}
             </Button>
           </DialogFormFooter>

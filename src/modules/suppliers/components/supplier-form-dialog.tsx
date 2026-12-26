@@ -34,7 +34,7 @@ export function SupplierFormDialog({
   const isEdit = Boolean(supplier);
   const countries = useCountries();
   const createMutation = useCreateSupplier();
-  const updateMutation = useUpdateSupplier(supplier?.id ?? 0);
+  const updateMutation = useUpdateSupplier(supplier?.id ?? "");
   const isPending = createMutation.isPending || updateMutation.isPending;
 
   const {
@@ -106,7 +106,7 @@ export function SupplierFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[760px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[88vh] flex-col">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader title={isEdit ? "Modifier le fournisseur" : "Nouveau fournisseur"} pending={isPending} />
 
           <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
@@ -155,7 +155,7 @@ export function SupplierFormDialog({
                   control={control}
                   name="country_id"
                   render={({ field }) => (
-                    <Select value={field.value ? String(field.value) : NONE} onValueChange={(value) => field.onChange(value === NONE ? undefined : Number(value))}>
+                    <Select value={field.value ? String(field.value) : NONE} onValueChange={(value) => field.onChange(value === NONE ? undefined : value)}>
                       <SelectTrigger id="country_id">
                         <SelectValue placeholder={translate("ph.selectionner")} />
                       </SelectTrigger>
@@ -203,7 +203,7 @@ export function SupplierFormDialog({
               <FormField label={translate("section.notes")} htmlFor="notes" span={2}>
                 <Textarea id="notes" {...register("notes")} rows={2} />
               </FormField>
-              <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5 sm:col-span-2">
+              <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5 sm:col-span-2">
                 <Label htmlFor="is_active">Fournisseur actif</Label>
                 <Switch id="is_active" checked={isActive} onCheckedChange={(value) => setValue("is_active", value)} />
               </div>
@@ -212,7 +212,7 @@ export function SupplierFormDialog({
 
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" loading={isPending}>
               {isEdit ? "Enregistrer" : translate("t.creerLeFournisseur")}
             </Button>
           </DialogFormFooter>

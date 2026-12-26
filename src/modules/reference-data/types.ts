@@ -6,37 +6,23 @@
  * Produits (`spec_pages_produits.md` § 6) mais le référentiel est partagé.
  */
 export interface Country {
-  id: number;
+  id: string;
   name: string;
   iso_code: string;
 }
 
 export interface Currency {
-  id: number;
+  id: string;
   code: string;
   name: string;
   is_default: boolean;
+  /** Dernier taux connu vers le XAF ; null si aucun relevé. */
+  latest_rate_to_xaf?: string | null;
 }
 
 /** Sélecteur "unité de mesure" (Doc/design_system_maquette_complete.md § 5.10, domaine Catalogue) — pas de page de gestion dédiée dans le plan du site, lecture seule ici. */
 export interface Unit {
-  id: number;
+  id: string;
   name: string;
   code: string;
 }
-
-export interface Tag {
-  id: number;
-  name: string;
-  slug: string;
-  color: string;
-  products_count?: number;
-}
-
-export interface CreateTagPayload {
-  name: string;
-  slug?: string;
-  color?: string;
-}
-
-export type UpdateTagPayload = Partial<CreateTagPayload>;

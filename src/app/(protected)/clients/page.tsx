@@ -32,7 +32,6 @@ import { routes } from "@/config/routes";
 import { formatCountryLabel } from "@/lib/countries";
 import { exportRows, exportStamp, type ExportFormat } from "@/lib/export";
 import { ApiError } from "@/lib/http/api-error";
-import { storageUrl } from "@/lib/media";
 import { getChannelIcon } from "@/config/channel-icons";
 import { translate } from "@/i18n/translate";
 
@@ -95,7 +94,7 @@ function ClientsPageContent() {
       width: "minmax(240px,2.4fr)",
       render: (row) => {
         const cat = row.category;
-        const logoUrl = storageUrl(cat?.badge_image_path);
+        const logoUrl = cat?.badge_image_url ?? undefined;
         const hasLogo = Boolean(logoUrl);
         const color = cat?.badge_color ?? "#666666";
         return (

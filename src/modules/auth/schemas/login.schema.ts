@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { translate } from "@/i18n/translate";
 
 export const loginSchema = z.object({
-  email: z.string().min(1, "L'email est requis.").email("Email invalide."),
-  password: z.string().min(1, "Le mot de passe est requis."),
+  email: z.string().min(1, translate("t.emailRequired")).email(translate("t.emailInvalid")),
+  password: z.string().min(1, translate("t.passwordRequired")),
 });
 
 export type LoginSchema = z.infer<typeof loginSchema>;

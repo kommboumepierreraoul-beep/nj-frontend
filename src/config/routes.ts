@@ -9,6 +9,7 @@
  */
 export const routes = {
   home: "/",
+  privacy: "/politique-confidentialite",
 
   auth: {
     login: "/login",
@@ -27,30 +28,25 @@ export const routes = {
     categories: "/clients/categories",
     contactChannels: "/clients/canaux-contact",
     list: "/clients",
-    detail: (id: number | string) => `/clients/${id}`,
+    detail: (id: string) => `/clients/${id}`,
   },
 
   salesOrders: {
     list: "/sales-orders",
-    detail: (id: number | string) => `/sales-orders/${id}`,
+    detail: (id: string) => `/sales-orders/${id}`,
+    proforma: (id: string) => `/sales-orders/${id}/proforma`,
   },
 
   suppliers: {
     list: "/fournisseurs",
-    detail: (id: number | string) => `/fournisseurs/${id}`,
-    rfqList: "/rfq",
-    rfqDetail: (id: number | string) => `/rfq/${id}`,
-    purchaseOrderList: "/commandes-fournisseurs",
-    purchaseOrderDetail: (id: number | string) => `/commandes-fournisseurs/${id}`,
+    detail: (id: string) => `/fournisseurs/${id}`,
   },
 
   products: {
     categories: "/produits/categories",
     list: "/produits",
-    detail: (id: number | string) => `/produits/${id}`,
-    variantDetail: (id: number | string, variantId: number | string) => `/produits/${id}/variantes/${variantId}`,
-    attributes: "/produits/attributs",
-    tags: "/produits/tags",
+    detail: (id: string) => `/produits/${id}`,
+    variantDetail: (id: string, variantId: string) => `/produits/${id}/variantes/${variantId}`,
     /** Écran bonus § 6.1 — mêmes données que products.list, vue galerie. */
     gallery: "/catalogue",
   },
@@ -59,8 +55,15 @@ export const routes = {
     log: "/admin/audit-log",
   },
 
-  flowAnalytics: {
-    home: "/flow-analytics",
+  platform: {
+    home: "/plateforme",
+    organizations: "/plateforme/organisations",
+    organizationDetail: (id: string) => `/plateforme/organisations/${id}`,
+    accounts: "/plateforme/comptes",
+    settings: "/plateforme/parametres",
+    currencies: "/plateforme/parametres/devises",
+    services: "/plateforme/parametres/services",
+    log: "/plateforme/journal",
   },
 
   notifications: {
@@ -75,11 +78,7 @@ export const routes = {
 
   users: {
     list: "/admin/users",
-    detail: (id: number | string) => `/admin/users/${id}`,
     invite: "/admin/users/new",
-    edit: (id: number | string) => `/admin/users/${id}/edit`,
-    permissionsCatalog: "/admin/permissions",
-    roles: "/admin/roles",
   },
 
   settings: {
@@ -87,7 +86,6 @@ export const routes = {
     company: "/parametres/entreprise",
     commissions: "/parametres/commissions",
     shippingRates: "/parametres/tarifs-transport",
-    flowAnalyticsThresholds: "/parametres/analyse-flux",
   },
 
   /** Registre transverse des documents (Doc/design_system_maquette_complete.md § 3, page « Factures » autonome). */

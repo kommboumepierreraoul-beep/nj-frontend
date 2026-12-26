@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { optionalNumber } from "@/lib/zod";
 import { salesOrderItemSchema } from "./sales-order-item.schema";
 
 /**
@@ -10,19 +11,20 @@ import { salesOrderItemSchema } from "./sales-order-item.schema";
  * types, au moins une ligne étant toujours requise.
  */
 export const salesOrderSchema = z.object({
-  client_id: z.coerce.number().int({ message: "Le client est requis." }),
+  client_id: z.string({ message: "Le client est requis." }).uuid({ message: "Le client est requis." }),
   type: z.enum(["PRODUIT_UNIQUE_MULTI_CHOIX", "MULTI_PRODUITS", "PRESTATION_SERVICE"]),
-  currency_id: z.coerce.number().int({ message: "La devise est requise." }),
+  currency_id: z.string({ message: "La devise est requise." }).uuid({ message: "La devise est requise." }),
   billing_mode: z.enum(["COMMISSION_VISIBLE", "PRIX_GLOBAL"]).optional(),
-  discount_amount: z.coerce.number().min(0).optional(),
+  discount_amount: optionalNumber(),
   // TVA (Doc/tva_addendum.md) — taux unique. Le champ du formulaire est pré-rempli avec
   // la valeur par défaut société ; 0 => aucune TVA.
-  tax_rate: z.coerce.number().min(0).max(100).optional(),
+  tax_rate: optionalNumber(z.coerce.number().min(0).max(100)),
   transport_mode: z.enum(["AERIEN_STANDARD", "AERIEN_SENSIBLE", "MARITIME", "NON_APPLICABLE"]).optional(),
   carrier_name: z.string().max(255).optional().or(z.literal("")),
   tracking_number: z.string().max(255).optional().or(z.literal("")),
   order_date: z.string().min(1, "La date de commande est requise."),
-  validity_days: z.coerce.number().int().min(1).optional(),
+  validity_days: optionalNumber(z.coerce.number().int().min(1)),
+  need: z.string().max(255).optional(),
   notes: z.string().optional().or(z.literal("")),
   internal_notes: z.string().optional().or(z.literal("")),
   items: z.array(salesOrderItemSchema).min(1, "Au moins une ligne est requise."),

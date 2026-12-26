@@ -93,7 +93,7 @@ export function PaymentMethodFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[560px] p-0">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[88vh] flex-col">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader title={isEdit ? "Modifier le moyen de paiement" : "Nouveau moyen de paiement"} pending={isPending} />
           <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
             <FormSection title={translate("section.identification")} cols={2}>
@@ -144,11 +144,11 @@ export function PaymentMethodFormDialog({
             </FormSection>
 
             <FormSection title={translate("section.affichage")} cols={2}>
-              <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5">
+              <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
                 <Label htmlFor="pm-active">{translate("t.actif")}</Label>
                 <Switch id="pm-active" checked={isActive} onCheckedChange={(v) => setValue("is_active", v)} />
               </div>
-              <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5">
+              <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
                 <Label htmlFor="pm-show">{translate("t.afficherSurLesDocuments")}</Label>
                 <Switch id="pm-show" checked={showOnDocuments} onCheckedChange={(v) => setValue("show_on_documents", v)} />
               </div>
@@ -156,7 +156,7 @@ export function PaymentMethodFormDialog({
           </div>
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" loading={isPending}>
               {isEdit ? "Enregistrer" : translate("t.creer")}
             </Button>
           </DialogFormFooter>

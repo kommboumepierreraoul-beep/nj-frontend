@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BrandLogoLink } from "@/components/brand-logo";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CircleCheck, CircleX, Loader2 } from "lucide-react";
-import { useGoogleCallback } from "../hooks/use-google-auth";
+import { RETURN_TO_STORAGE_KEY, useGoogleCallback } from "../hooks/use-google-auth";
 import { routes } from "@/config/routes";
+import { landingRoute } from "@/config/space";
 import { ApiError } from "@/lib/http/api-error";
 import { translate } from "@/i18n/translate";
 
@@ -33,7 +35,7 @@ export function GoogleCallbackClient() {
   const code = searchParams.get("code");
   const state = searchParams.get("state");
   const [status, setStatus] = useState<Status>(code && state ? "validating" : "error");
-  const [errorMessage, setErrorMessage] = useState<string>(code && state ? "Connexion Google impossible." : missingParamsMessage());
+  const [errorMessage, setErrorMessage] = useState<string>(code && state ? translate("t.googleFailed") : missingParamsMessage());
 
   useEffect(() => {
     if (hasStarted.current) return;
@@ -45,12 +47,12 @@ export function GoogleCallbackClient() {
       {
         onSuccess: (data) => {
           setStatus("success");
-          const redirectTo = data.user.must_change_password ? routes.auth.changePassword : routes.dashboard.home;
+          const redirectTo = landingRoute(data.user, window.sessionStorage.getItem(RETURN_TO_STORAGE_KEY));
           // Laisse l'écran "Connexion Réussie" visible un court instant avant de naviguer.
           window.setTimeout(() => router.replace(redirectTo), 900);
         },
         onError: (error) => {
-          setErrorMessage(error instanceof ApiError ? error.message : "Connexion Google impossible.");
+          setErrorMessage(error instanceof ApiError ? error.message : translate("t.googleFailed"));
           setStatus("error");
         },
       },
@@ -59,17 +61,17 @@ export function GoogleCallbackClient() {
   }, []);
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-10 px-4" style={{ background: "#FCFCFA" }}>
-      <img src="/logo.png" alt="NJ Global Trade Co. Ltd" className="h-16 w-auto" />
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-10 bg-background px-4">
+      <BrandLogoLink className="h-16" />
 
       <div className="flex w-full max-w-[420px] flex-col items-center gap-5 rounded-[20px] bg-surface px-10 py-14 text-center shadow-[0_8px_32px_rgba(17,17,17,0.08)]">
         {status === "validating" && (
           <>
             <Loader2 className="h-16 w-16 animate-spin text-accent" strokeWidth={1.5} />
             <div className="flex flex-col gap-1.5">
-              <div className="text-[22px] font-bold text-foreground">Connexion en cours</div>
+              <div className="text-[22px] font-bold text-foreground">{translate("t.googleChecking")}</div>
               <p className="text-[13px] text-muted-foreground">
-                Vérification de votre compte Google, un instant…
+                {translate("t.googleCheckingText")}
               </p>
             </div>
           </>
@@ -86,14 +88,14 @@ export function GoogleCallbackClient() {
           <>
             <CircleX className="h-16 w-16 text-destructive" strokeWidth={1.5} />
             <div className="flex flex-col gap-1.5">
-              <div className="text-[22px] font-bold text-destructive">Connexion impossible</div>
+              <div className="text-[22px] font-bold text-destructive">{translate("t.googleErrorTitle")}</div>
               <p className="text-[13px] text-muted-foreground text-pretty">{errorMessage}</p>
             </div>
             <Link
               href={routes.auth.login}
               className="mt-2 flex h-11 items-center justify-center rounded-[10px] bg-accent px-6 text-[13.5px] font-bold text-accent-foreground hover:bg-accent-hover"
             >
-              Retour à la connexion
+              {translate("t.authBackToLogin")}
             </Link>
           </>
         )}

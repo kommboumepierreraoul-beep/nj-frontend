@@ -32,7 +32,7 @@ export function useCreateContactChannel() {
 export function useUpdateContactChannel() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, payload }: { id: number; payload: UpdateContactChannelPayload }) => contactChannelsApi.update(id, payload),
+    mutationFn: ({ id, payload }: { id: string; payload: UpdateContactChannelPayload }) => contactChannelsApi.update(id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: KEY });
       toast.success(translate("toast.canalMisAJour"));
@@ -44,7 +44,7 @@ export function useUpdateContactChannel() {
 export function useDeleteContactChannel() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => contactChannelsApi.remove(id),
+    mutationFn: (id: string) => contactChannelsApi.remove(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: KEY });
       toast.success(translate("toast.canalSupprime"));

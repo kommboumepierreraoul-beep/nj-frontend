@@ -31,7 +31,7 @@ export function AccountChangePasswordCard() {
   });
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-5">
+    <div className="rounded-[14px] border border-border bg-surface p-5">
       <h2 className="text-sm font-semibold text-foreground">Changer mon mot de passe</h2>
       <p className="mt-1 text-xs text-muted-foreground">{translate("t.vosAutresSessionsSerontDeconnecteesApresLaModification")}</p>
       <form className="mt-4 space-y-4" onSubmit={handleSubmit((values) => mutation.mutate(values))} noValidate>
@@ -50,7 +50,7 @@ export function AccountChangePasswordCard() {
           <Input id="password_confirmation" type="password" autoComplete="new-password" {...register("password_confirmation")} />
           {errors.password_confirmation && <p className="text-sm text-destructive">{errors.password_confirmation.message}</p>}
         </div>
-        <Button type="submit" disabled={mutation.isPending}>
+        <Button type="submit" loading={mutation.isPending}>
           {mutation.isPending ? "Enregistrement..." : translate("t.mettreAJour")}
         </Button>
       </form>

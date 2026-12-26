@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
  */
 export function InfoBanner({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("flex items-start gap-2.5 rounded-lg border border-accent-bg bg-accent-bg px-4 py-3 text-sm text-accent-hover", className)}>
-      <Info className="mt-0.5 h-4 w-4 shrink-0" />
+    <div className={cn("flex items-start gap-2.5 rounded-[10px] border border-border bg-surface px-4 py-3 text-[13px] leading-[1.55] text-muted-foreground", className)}>
+      <Info className="mt-0.5 h-4 w-4 shrink-0 text-link" />
       <p>{children}</p>
     </div>
   );

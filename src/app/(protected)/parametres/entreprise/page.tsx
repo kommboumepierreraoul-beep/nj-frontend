@@ -11,13 +11,11 @@ import { DataTable, type DataTableColumn } from "@/components/data-display/data-
 import { ConfirmDialog } from "@/components/forms/confirm-dialog";
 import { CompanyIdentityForm } from "@/modules/company/components/company-identity-form";
 import { PaymentMethodFormDialog } from "@/modules/company/components/payment-method-form-dialog";
-import { CurrencyFormDialog } from "@/modules/company/components/currency-form-dialog";
 import { ExchangeRateDialog } from "@/modules/company/components/exchange-rate-dialog";
 import {
   useAdminCurrencies,
   useCompanyPaymentMethodMutations,
   useCompanyPaymentMethods,
-  useCurrencyMutations,
 } from "@/modules/company/hooks/use-company";
 import type { AdminCurrency, CompanyPaymentMethod } from "@/modules/company/types";
 import { formatDate, formatNumber, toNumber } from "@/lib/format";
@@ -50,7 +48,6 @@ function CompanySettingsPageContent() {
           { label: "Entreprise" },
         ]}
         title={translate("page.company.title")}
-        badges={<Badge tone="neutral">{translate("t.entreprise")}</Badge>}
         description={translate("page.company.desc")}
       />
 
@@ -153,12 +150,9 @@ function PaymentMethodsSection() {
 }
 
 function CurrenciesSection() {
+  // La liste est gérée par la plateforme ; chaque organisation saisit ses taux.
   const query = useAdminCurrencies();
-  const { remove } = useCurrencyMutations();
-  const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState<AdminCurrency | null>(null);
   const [rateTarget, setRateTarget] = useState<AdminCurrency | null>(null);
-  const [toDelete, setToDelete] = useState<AdminCurrency | null>(null);
 
   const columns: DataTableColumn<AdminCurrency>[] = [
     {
@@ -190,21 +184,13 @@ function CurrenciesSection() {
     {
       key: "actions",
       header: "",
-      width: "130px",
+      width: "64px",
       align: "right",
       render: (row) => (
         <div className="flex justify-end gap-1">
           {row.code !== "XAF" ? (
             <Button variant="ghost" size="icon" title={translate("tooltip.addRate")} onClick={() => setRateTarget(row)}>
               <TrendingUp className="h-4 w-4" />
-            </Button>
-          ) : null}
-          <Button variant="ghost" size="icon" title={translate("tooltip.edit")} onClick={() => { setEditing(row); setFormOpen(true); }}>
-            <Pencil className="h-4 w-4" />
-          </Button>
-          {!row.is_default ? (
-            <Button variant="ghost" size="icon" title={translate("tooltip.delete")} onClick={() => setToDelete(row)}>
-              <Trash2 className="h-4 w-4" />
             </Button>
           ) : null}
         </div>
@@ -217,12 +203,6 @@ function CurrenciesSection() {
       <TableSection
         title={translate("section.currencies")}
         hint={translate("t.proposeesDansLesFormulairesDeCommandeDePaiementEtD")}
-        action={
-          <Button size="sm" onClick={() => { setEditing(null); setFormOpen(true); }}>
-            <Plus className="h-4 w-4" />
-            Nouvelle devise
-          </Button>
-        }
       >
         <DataTable
           className="rounded-t-none border-0"
@@ -237,17 +217,7 @@ function CurrenciesSection() {
         />
       </TableSection>
 
-      <CurrencyFormDialog open={formOpen} onOpenChange={setFormOpen} currency={editing} />
       <ExchangeRateDialog open={Boolean(rateTarget)} onOpenChange={(open) => !open && setRateTarget(null)} currency={rateTarget} />
-      <ConfirmDialog
-        open={Boolean(toDelete)}
-        onOpenChange={(open) => !open && setToDelete(null)}
-        title={translate("page.company.currencyDeleteTitle")}
-        description={toDelete ? `« ${toDelete.code} » sera retirée des sélecteurs. Refusé si elle est encore utilisée (commandes, factures, prix fournisseurs…) — désactivez-la dans ce cas.` : undefined}
-        confirmLabel="Supprimer"
-        isPending={remove.isPending}
-        onConfirm={() => { if (toDelete) remove.mutate(toDelete.id, { onSuccess: () => setToDelete(null) }); }}
-      />
     </section>
   );
 }

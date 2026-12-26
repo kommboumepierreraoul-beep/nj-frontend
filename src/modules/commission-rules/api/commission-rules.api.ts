@@ -7,6 +7,6 @@ import type { CommissionRule, CommissionRulePayload } from "../types";
 export const commissionRulesApi = {
   list: () => apiClient.get<{ data: CommissionRule[] }>(endpoints.commissionRules.base),
   create: (payload: CommissionRulePayload) => apiClient.post<{ data: CommissionRule }>(endpoints.commissionRules.base, payload),
-  update: (id: number, payload: Partial<CommissionRulePayload>) => apiClient.put<{ data: CommissionRule }>(endpoints.commissionRules.detail(id), payload),
-  remove: (id: number) => apiClient.delete<ApiMessage>(endpoints.commissionRules.detail(id)),
+  update: (id: string, payload: Partial<CommissionRulePayload>) => apiClient.put<{ data: CommissionRule }>(endpoints.commissionRules.detail(id), payload),
+  remove: (id: string) => apiClient.delete<ApiMessage>(endpoints.commissionRules.detail(id)),
 };

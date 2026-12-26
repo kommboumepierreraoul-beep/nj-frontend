@@ -40,16 +40,16 @@ export type AuditEntityType =
 export type AuditModule = "users" | "sales_orders" | "invoices" | "products" | "suppliers" | "clients" | "attachments";
 
 export interface AuditLogActor {
-  id: number;
+  id: string;
   full_name: string;
   email: string;
 }
 
 export interface AuditLog {
-  id: number;
+  id: string;
   actor: AuditLogActor | null;
   entity_type: AuditEntityType;
-  entity_id: number;
+  entity_id: string;
   action: string;
   old_value: Record<string, unknown> | null;
   new_value: Record<string, unknown> | null;
@@ -62,8 +62,8 @@ export interface AuditLogListFilters {
   page?: number;
   per_page?: number;
   entity_type?: AuditEntityType;
-  entity_id?: number;
-  actor_user_id?: number;
+  entity_id?: string;
+  actor_user_id?: string;
   action?: string;
   from?: string;
   to?: string;

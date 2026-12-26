@@ -19,14 +19,14 @@ export function ClientPickerField({
   excludeId,
   id,
 }: {
-  value?: number;
-  onChange: (id: number | undefined) => void;
-  excludeId?: number;
+  value?: string;
+  onChange: (id: string | undefined) => void;
+  excludeId?: string;
   id?: string;
 }) {
   const [search, setSearch] = useState("");
   const list = useClientsList({ search: search || undefined, per_page: 20 });
-  const selectedClient = useClient(value ?? 0);
+  const selectedClient = useClient(value ?? "");
 
   const options = useMemo<ComboboxOption[]>(() => {
     const rows = (list.data?.data ?? []).filter((client) => client.id !== excludeId);
@@ -46,7 +46,7 @@ export function ClientPickerField({
     <Combobox
       id={id}
       value={value ? String(value) : undefined}
-      onValueChange={(next) => onChange(next ? Number(next) : undefined)}
+      onValueChange={(next) => onChange(next)}
       options={options}
       onSearchChange={setSearch}
       loading={list.isFetching}

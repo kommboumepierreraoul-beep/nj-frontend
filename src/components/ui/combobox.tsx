@@ -115,7 +115,7 @@ export function Combobox({
 
       <PopoverContent
         align="start"
-        className={cn("w-[--radix-popover-trigger-width] p-0", contentClassName)}
+        className={cn("w-(--radix-popover-trigger-width) p-0", contentClassName)}
         onOpenAutoFocus={(event) => event.preventDefault()}
       >
         <div className="flex items-center gap-2 border-b border-border px-3">

@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { DEFAULT_LOCALE, readStoredLocale, setActiveLocale, type Locale } from "./locale";
+import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
+import { DEFAULT_LOCALE, readStoredLocale, setActiveLocale, storeLocale, type Locale } from "./locale";
 import { translate } from "./translate";
 
 export { translate } from "./translate";
@@ -15,23 +15,23 @@ interface LocaleContextValue {
 const LocaleContext = createContext<LocaleContextValue>({ locale: DEFAULT_LOCALE, setLocale: () => {} });
 
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
-  // Synchronise le singleton de module (lu par lib/format.ts) avec la valeur
-  // stockée, une seule fois côté client, avant le premier rendu des enfants.
-  const [locale] = useState<Locale>(() => {
-    if (typeof window === "undefined") return DEFAULT_LOCALE;
-    const stored = readStoredLocale();
-    setActiveLocale(stored);
-    return stored;
-  });
+  // Premier rendu dans la langue du serveur, puis dans la langue choisie : sinon React
+  // signale un écart d'hydratation. `key` remonte tout l'arbre dans la bonne langue.
+  const locale = useSyncExternalStore(() => () => {}, readStoredLocale, () => DEFAULT_LOCALE);
+  setActiveLocale(locale);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {
-    setActiveLocale(next);
-    if (typeof window !== "undefined") window.location.reload();
+    storeLocale(next);
+    window.location.reload();
   }, []);
 
   const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale]);
 
-  return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
+  return <LocaleContext.Provider value={value}><Fragment key={locale}>{children}</Fragment></LocaleContext.Provider>;
 }
 
 export function useLocale(): LocaleContextValue {

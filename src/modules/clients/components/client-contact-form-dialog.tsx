@@ -25,7 +25,7 @@ export function ClientContactFormDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  clientId: number;
+  clientId: string;
   contact?: ClientContact | null;
 }) {
   const isEdit = Boolean(contact);
@@ -71,7 +71,7 @@ export function ClientContactFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[440px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[85vh] flex-col">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader title={isEdit ? "Modifier le contact" : "Nouveau contact"} pending={isPending} />
           <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
             <FormField label={translate("field.canal")} htmlFor="channel_type_id" required error={errors.channel_type_id?.message}>
@@ -79,7 +79,7 @@ export function ClientContactFormDialog({
                 control={control}
                 name="channel_type_id"
                 render={({ field }) => (
-                  <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(Number(value))}>
+                  <Select value={field.value ? String(field.value) : ""} onValueChange={field.onChange}>
                     <SelectTrigger id="channel_type_id">
                       <SelectValue placeholder={translate("ph.selectionnerUnCanal")} />
                     </SelectTrigger>
@@ -102,14 +102,14 @@ export function ClientContactFormDialog({
             <FormField label={translate("field.precision")} htmlFor="label">
               <Input id="label" {...register("label")} placeholder={translate("ph.bureauPersonnel")} />
             </FormField>
-            <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5">
+            <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
               <Label htmlFor="is_preferred">{translate("t.contactPrefere")}</Label>
               <Switch id="is_preferred" checked={isPreferred} onCheckedChange={(value) => setValue("is_preferred", value)} />
             </div>
           </div>
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" loading={isPending}>
               {isEdit ? "Enregistrer" : "Ajouter"}
             </Button>
           </DialogFormFooter>

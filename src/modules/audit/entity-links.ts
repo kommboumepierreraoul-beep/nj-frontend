@@ -11,20 +11,16 @@ import type { AuditEntityType } from "./types";
  * qui a besoin de l'identifiant du fournisseur parent, absent du journal)
  * restent en texte simple, comme la spec le prévoyait par défaut.
  */
-export function resolveEntityHref(entityType: AuditEntityType, entityId: number): string | null {
+export function resolveEntityHref(entityType: AuditEntityType, entityId: string): string | null {
   switch (entityType) {
     case "User":
-      return routes.users.detail(entityId);
+      return routes.users.list;
     case "SalesOrder":
       return routes.salesOrders.detail(entityId);
     case "Product":
       return routes.products.detail(entityId);
     case "Supplier":
       return routes.suppliers.detail(entityId);
-    case "Rfq":
-      return routes.suppliers.rfqDetail(entityId);
-    case "PurchaseOrder":
-      return routes.suppliers.purchaseOrderDetail(entityId);
     case "Client":
       return routes.clients.detail(entityId);
     default:

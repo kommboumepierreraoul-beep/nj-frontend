@@ -47,8 +47,8 @@ function PendingInvoicesPageContent() {
     },
     {
       key: "amount",
-      header: translate("col.amount"),
-      render: (row) => formatCurrency(row.total_amount, row.currency),
+      header: translate("dashboard.balance"),
+      render: (row) => (row.balance_due === null ? translate("dashboard.awaitingChoice") : formatCurrency(row.balance_due, row.currency.code)),
     },
     {
       key: "payment_status",

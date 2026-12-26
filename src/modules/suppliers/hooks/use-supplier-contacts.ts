@@ -7,11 +7,11 @@ import { ApiError } from "@/lib/http/api-error";
 import type { SupplierContactPayload } from "../types";
 import { translate } from "@/i18n/translate";
 
-function key(supplierId: number) {
+function key(supplierId: string) {
   return ["suppliers", "contacts", supplierId] as const;
 }
 
-export function useSupplierContacts(supplierId: number) {
+export function useSupplierContacts(supplierId: string) {
   return useQuery({
     queryKey: key(supplierId),
     queryFn: () => suppliersApi.contacts(supplierId),
@@ -19,7 +19,7 @@ export function useSupplierContacts(supplierId: number) {
   });
 }
 
-export function useCreateSupplierContact(supplierId: number) {
+export function useCreateSupplierContact(supplierId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: SupplierContactPayload) => suppliersApi.createContact(supplierId, payload),
@@ -31,10 +31,10 @@ export function useCreateSupplierContact(supplierId: number) {
   });
 }
 
-export function useUpdateSupplierContact(supplierId: number) {
+export function useUpdateSupplierContact(supplierId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ contactId, payload }: { contactId: number; payload: Partial<SupplierContactPayload> }) =>
+    mutationFn: ({ contactId, payload }: { contactId: string; payload: Partial<SupplierContactPayload> }) =>
       suppliersApi.updateContact(supplierId, contactId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: key(supplierId) });
@@ -44,10 +44,10 @@ export function useUpdateSupplierContact(supplierId: number) {
   });
 }
 
-export function useDeleteSupplierContact(supplierId: number) {
+export function useDeleteSupplierContact(supplierId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (contactId: number) => suppliersApi.removeContact(supplierId, contactId),
+    mutationFn: (contactId: string) => suppliersApi.removeContact(supplierId, contactId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: key(supplierId) });
       toast.success(translate("toast.contactSupprime"));

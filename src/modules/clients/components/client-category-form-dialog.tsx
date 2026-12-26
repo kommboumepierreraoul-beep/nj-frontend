@@ -15,7 +15,6 @@ import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-fo
 import { ImageUploadField } from "@/components/forms/image-upload-field";
 import { clientCategorySchema, type ClientCategorySchema } from "../schemas/client-category.schema";
 import { useCreateClientCategory, useUpdateClientCategory } from "../hooks/use-client-categories";
-import { storageUrl } from "@/lib/media";
 import type { ClientCategory } from "../types";
 import { translate } from "@/i18n/translate";
 
@@ -96,7 +95,7 @@ export function ClientCategoryFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[560px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[85vh] flex-col">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader
             title={isEdit ? translate("t.modifierLaCategorie") : translate("t.nouvelleCategorie")}
             actions={<HelpButton entries={helpEntries()} />}
@@ -116,7 +115,7 @@ export function ClientCategoryFormDialog({
                     id="badge_color"
                     type="color"
                     {...register("badge_color")}
-                    className="h-10 w-14 shrink-0 cursor-pointer rounded-md border border-border bg-surface p-1"
+                    className="h-10 w-14 shrink-0 cursor-pointer rounded-[10px] border border-border bg-surface p-1"
                   />
                   <span className="text-[13px] font-medium tabular-nums text-muted-foreground uppercase">
                     {badgeColor || DEFAULT_BADGE_COLOR}
@@ -131,21 +130,21 @@ export function ClientCategoryFormDialog({
                   setBadgeImage(file);
                   if (file) setRemoveBadgeImage(false);
                 }}
-                existingUrl={!removeBadgeImage ? storageUrl(category?.badge_image_path) : undefined}
+                existingUrl={!removeBadgeImage ? category?.badge_image_url ?? undefined : undefined}
                 onRemoveExisting={() => setRemoveBadgeImage(true)}
               />
             </FormField>
             <FormField label={translate("field.description")} htmlFor="description">
               <Textarea id="description" {...register("description")} rows={3} />
             </FormField>
-            <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5">
+            <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
               <Label htmlFor="is_active">{translate("t.categorieActive")}</Label>
               <Switch id="is_active" checked={isActive} onCheckedChange={(value) => setValue("is_active", value)} />
             </div>
           </div>
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" loading={isPending}>
               {isEdit ? "Enregistrer" : translate("t.creer")}
             </Button>
           </DialogFormFooter>

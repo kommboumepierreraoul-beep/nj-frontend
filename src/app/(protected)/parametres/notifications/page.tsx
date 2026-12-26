@@ -19,13 +19,12 @@ import { routes } from "@/config/routes";
 import type { NotificationCategory, NotificationPreference } from "@/modules/notifications/types";
 import { translate } from "@/i18n/translate";
 
-const CATEGORY_ORDER: NotificationCategory[] = ["COMMANDE", "ACHAT", "PAIEMENT", "RELANCE", "FLUX", "SECURITE"];
+// Achats et analyse des flux sont désactivés : aucune notification n'en part.
+const CATEGORY_ORDER: NotificationCategory[] = ["COMMANDE", "PAIEMENT", "RELANCE", "SECURITE"];
 
 /**
  * Doc/spec_pages_notifications.md § 3 « Préférences de notification » —
- * ressource personnelle, un tableau à 6 lignes × case à cocher Email
- * uniquement (in-app toujours actif, pas de colonne). Un bouton
- * « Enregistrer » unique envoie les 6 lignes en une requête.
+ * ressource personnelle, une ligne par catégorie active.
  */
 export default function NotificationPreferencesPage() {
   const router = useRouter();
@@ -65,11 +64,11 @@ export default function NotificationPreferencesPage() {
   }
 
   return (
-    <div className="w-full max-w-3xl space-y-6">
+    <div className="mx-auto w-full max-w-4xl space-y-6">
       <PageHeader
         breadcrumbs={[{ label: "Tableau de bord", href: routes.dashboard.home }, { label: "Mon espace" }, { label: translate("guide.p.preferencesDeNotification") }]}
         title={translate("page.notifPrefs.title")}
-        badges={<Badge tone={enabledCount > 0 ? "warning" : "neutral"}>{enabledCount} / 6 par email</Badge>}
+        badges={<Badge tone={enabledCount > 0 ? "warning" : "neutral"}>{enabledCount} / {CATEGORY_ORDER.length} par email</Badge>}
         description={translate("page.notifPrefs.desc")}
         actions={
           <>
@@ -77,23 +76,19 @@ export default function NotificationPreferencesPage() {
               <Bell className="h-4 w-4" />
               Mes notifications
             </Button>
-            <Button onClick={handleSave} disabled={query.isLoading || updateMutation.isPending || !isDirty}>
-              <Save className="h-4 w-4" />
-              Enregistrer
-            </Button>
           </>
         }
       />
 
       <InfoBanner>
-        Vous recevrez toujours ces notifications dans l&apos;application (centre de notifications, toujours actif) — la case ci-dessous ajoute l&apos;envoi par email, elle ne le remplace pas.
+        Vous recevrez toujours ces notifications dans l&apos;application. Activez ici l&apos;envoi par email en plus.
       </InfoBanner>
 
       {query.isError ? (
         <ErrorState error={query.error} onRetry={() => query.refetch()} />
       ) : query.isLoading ? (
         <div className="space-y-2">
-          {Array.from({ length: 6 }).map((_, index) => (
+          {Array.from({ length: CATEGORY_ORDER.length }).map((_, index) => (
             <Skeleton key={index} className="h-14 w-full" />
           ))}
         </div>
@@ -110,18 +105,13 @@ export default function NotificationPreferencesPage() {
             ) : undefined
           }
         >
-          <div className="hidden grid-cols-1 gap-3.5 border-b border-border bg-surface-subtle px-[18px] py-2.5 sm:grid sm:grid-cols-[minmax(220px,1fr)_180px]">
-            <span className="text-[9px] font-bold tracking-[0.12em] text-text-quaternary uppercase">{translate("t.categorie")}</span>
-            <span className="text-[9px] font-bold tracking-[0.12em] text-text-quaternary uppercase">{translate("t.email")}</span>
-          </div>
-
-          <div className="divide-y divide-[#F4F4F4]">
+          <div className="divide-y divide-border">
             {CATEGORY_ORDER.map((category) => {
               const Icon = CATEGORY_ICONS[category];
               const enabled = emailEnabled[category];
               const changed = enabled !== serverValues[category];
               return (
-                <div key={category} className={cn("flex flex-col gap-3.5 px-[18px] py-3.5 sm:grid sm:grid-cols-[minmax(220px,1fr)_180px] sm:items-center", changed && "bg-accent-bg/40")}>
+                <div key={category} className={cn("flex flex-col gap-3.5 px-[18px] py-3.5 sm:grid sm:grid-cols-[minmax(220px,1fr)_auto] sm:items-center", changed && "bg-accent-bg/40")}>
                   <div className="flex min-w-0 items-start gap-3">
                     <span className={cn("flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px]", CATEGORY_ICON_BOX_CLASSES[category])}>
                       <Icon className="h-[18px] w-[18px]" />
@@ -134,17 +124,14 @@ export default function NotificationPreferencesPage() {
                       <p className="text-xs leading-relaxed text-muted-foreground text-pretty">{CATEGORY_HELP_TEXT[category]}</p>
                     </div>
                   </div>
-                  <div
-                    onClick={() => setOverrides((prev) => ({ ...prev, [category]: !enabled }))}
-                    title={enabled ? translate("t.nePlusRecevoirCetteCategorieParEmail") : translate("t.recevoirAussiCetteCategorieParEmail")}
-                    className={cn(
-                      "flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-[10px] border-[1.5px] px-3.5 sm:max-w-[170px]",
-                      enabled ? "border-accent/40 bg-accent-bg/40" : "border-border bg-surface",
-                    )}
-                  >
-                    <Switch checked={enabled} onCheckedChange={(value) => setOverrides((prev) => ({ ...prev, [category]: value }))} onClick={(event) => event.stopPropagation()} />
-                    <span className={cn("text-xs font-semibold whitespace-nowrap", enabled ? "text-accent-hover" : "text-muted-foreground")}>{enabled ? translate("t.emailActive") : translate("t.emailDesactive")}</span>
-                  </div>
+                  <label className="flex w-fit cursor-pointer items-center gap-2.5">
+                    <span className={cn("text-xs font-medium whitespace-nowrap sm:w-[96px] sm:text-right", enabled ? "text-foreground" : "text-text-tertiary")}>{enabled ? translate("t.emailActive") : translate("t.emailDesactive")}</span>
+                    <Switch
+                      checked={enabled}
+                      onCheckedChange={(value) => setOverrides((prev) => ({ ...prev, [category]: value }))}
+                      aria-label={`${CATEGORY_PREFERENCE_LABELS[category]} : ${enabled ? translate("t.nePlusRecevoirCetteCategorieParEmail") : translate("t.recevoirAussiCetteCategorieParEmail")}`}
+                    />
+                  </label>
                 </div>
               );
             })}
@@ -162,20 +149,14 @@ export default function NotificationPreferencesPage() {
                 <RotateCcw className="h-4 w-4" />
                 Annuler les modifications
               </Button>
-              <Button onClick={handleSave} disabled={updateMutation.isPending || !isDirty}>
+              <Button onClick={handleSave} loading={updateMutation.isPending} disabled={!isDirty}>
                 <Save className="h-4 w-4" />
-                Enregistrer les 6 lignes
+                Enregistrer
               </Button>
             </div>
           </div>
         </TableSection>
       )}
-
-      <div className="flex items-start gap-2.5 px-0.5">
-        <p className="text-xs leading-relaxed text-text-tertiary text-pretty">
-          L&apos;enregistrement envoie toujours les six lignes ensemble ; il n&apos;existe pas de sauvegarde ligne par ligne. Les notifications déjà émises ne sont pas rejouées par email.
-        </p>
-      </div>
     </div>
   );
 }

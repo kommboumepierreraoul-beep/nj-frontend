@@ -7,6 +7,19 @@ export interface SummaryField {
   className?: string;
 }
 
+/** Libellé et valeur en lecture seule ; un tiret remplace une valeur absente. */
+export function InfoItem({ label, value, className, tone = "default" }: SummaryField & { tone?: "default" | "warning" }) {
+  const isEmpty = value === null || value === undefined || value === "" || value === "—";
+  return (
+    <div className={cn("flex min-w-0 flex-col gap-1", className)}>
+      <span className="text-[10px] font-semibold tracking-[0.12em] text-text-tertiary uppercase">{label}</span>
+      <div className={cn("text-[13.5px] leading-snug font-medium text-pretty break-words", isEmpty ? "text-text-quaternary" : tone === "warning" ? "text-warning" : "text-foreground")}>
+        {isEmpty ? "—" : value}
+      </div>
+    </div>
+  );
+}
+
 /**
  * Carte « résumé » en tête de fiche détail (§ 2.4 « Corps de page »), calquée
  * sur NJ Global Trade Fournisseurs.dc.html lignes 372-406 : titre en petites
@@ -36,10 +49,7 @@ export function SummaryCard({
       </div>
       <div className="grid grid-cols-1 gap-x-6 gap-y-4 border-t border-border pt-[18px] sm:grid-cols-2 lg:grid-cols-4">
         {fields.map((field, index) => (
-          <div key={index} className={cn("flex min-w-0 flex-col gap-1", field.className)}>
-            <span className="text-[9.5px] font-semibold tracking-[0.13em] text-text-tertiary uppercase">{field.label}</span>
-            <span className="text-pretty break-words text-[13.5px] leading-snug font-medium text-foreground">{field.value}</span>
-          </div>
+          <InfoItem key={index} {...field} />
         ))}
       </div>
       {alert}

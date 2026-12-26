@@ -14,19 +14,19 @@ export type InvoiceDocumentType = "PROFORMA" | "FACTURE" | "AVOIR" | "RECU";
 export type InvoiceStatus = "EMISE" | "ENVOYEE" | "ANNULEE" | "REMPLACEE";
 
 export interface InvoiceItem {
-  id: number;
+  id: string;
   label: string;
   quantity: number;
   unit_price: number;
 }
 
 export interface Invoice {
-  id: number;
-  sales_order_id: number;
+  id: string;
+  sales_order_id: string;
   /** Nom du client figé à l'émission (colonne `invoices.client_name`). */
   client_name?: string | null;
   /** Fiche client rattachée, chargée sur le registre transverse (`GET /invoices`). */
-  client?: { id: number; full_name: string } | null;
+  client?: { id: string; full_name: string } | null;
   document_type: InvoiceDocumentType;
   /** Uniquement pertinent pour PROFORMA — `null` pour FACTURE/AVOIR (pas de mécanisme de réémission). */
   version: number | null;
@@ -35,14 +35,14 @@ export interface Invoice {
   currency: Currency;
   total_amount: number;
   issued_at: string;
-  issued_by: { id: number; name: string } | null;
+  issued_by: { id: string; name: string } | null;
   /** Doc/communication_whatsapp_manuelle.md § 1 — posé uniquement par un envoi WhatsApp réussi (`InvoiceController::sendWhatsapp()`), jamais recalculé sinon. */
   sent_at: string | null;
-  pdf_url: string;
-  supersedes_invoice_id: number | null;
+  pdf_url: string | null;
+  supersedes_invoice_id: string | null;
   /** Document crédité, uniquement renseigné pour un AVOIR. */
-  credits_invoice_id: number | null;
-  credits?: { id: number; invoice_number: string } | null;
+  credits_invoice_id: string | null;
+  credits?: { id: string; invoice_number: string } | null;
   items?: InvoiceItem[];
 }
 
@@ -52,8 +52,8 @@ export interface InvoiceListFilters {
   per_page?: number;
   document_type?: InvoiceDocumentType;
   status?: InvoiceStatus;
-  client_id?: number;
-  sales_order_id?: number;
+  client_id?: string;
+  sales_order_id?: string;
   from?: string;
   to?: string;
   search?: string;
@@ -92,7 +92,7 @@ export interface ProformaComparativeProposalPayload {
 }
 
 export interface CreditNoteItemPayload {
-  invoice_item_id: number;
+  invoice_item_id: string;
   quantity?: number;
 }
 
@@ -114,7 +114,7 @@ export interface CreditNotePayload {
 export interface InvoicePaymentPayload {
   direction?: PaymentDirection;
   amount: number;
-  currency_id: number;
+  currency_id: string;
   payment_method: SalesOrderPaymentMethod;
   external_reference?: string;
   paid_at: string;

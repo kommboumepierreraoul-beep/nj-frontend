@@ -40,7 +40,7 @@ export function ConfirmDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[460px] p-[26px]">
+      <DialogContent className="max-w-[460px] p-6">
         <DialogTitle className="sr-only">{title}</DialogTitle>
         <div className="flex items-start gap-3.5">
           <span
@@ -78,6 +78,7 @@ export function ConfirmDialog({
           <Button
             type="button"
             variant={destructive ? "destructive" : "default"}
+            loading={isPending}
             disabled={disabled}
             onClick={() => onConfirm(requireReason ? reason.trim() : undefined)}
           >

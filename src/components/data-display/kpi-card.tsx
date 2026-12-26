@@ -59,7 +59,7 @@ export function KpiCard({ label, value, icon: Icon, subtext, tone = "default", o
           </span>
         ) : null}
       </div>
-      <div className={cn("text-[30px] leading-none font-extrabold tracking-[-0.03em] tabular-nums", TONE_VALUE_CLASSES[tone])}>{value}</div>
+      <div className={cn("text-[30px] leading-none font-extrabold tabular-nums", TONE_VALUE_CLASSES[tone])}>{value}</div>
       {subtext ? <div className="text-[12.5px] text-muted-foreground">{subtext}</div> : null}
       {children}
     </Comp>

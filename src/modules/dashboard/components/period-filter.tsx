@@ -12,7 +12,7 @@ const OPTIONS: { value: DashboardPeriod; label: string }[] = [
 ];
 
 function todayIso() {
-  return new Date().toISOString().slice(0, 10);
+  return new Date().toLocaleDateString("en-CA") // jour local, au format AAAA-MM-JJ;
 }
 
 /**

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Ban, Eye, Pencil, Star } from "lucide-react";
+import { Ban, Eye, Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/data-display/page-header";
 import { ListPageActions } from "@/components/data-display/list-page-actions";
@@ -18,7 +18,7 @@ import { useQueryParams } from "@/hooks/use-query-params";
 import { useSuppliersList } from "@/modules/suppliers/hooks/use-suppliers-list";
 import { SupplierFilters } from "@/modules/suppliers/components/supplier-filters";
 import { SupplierFormDialog } from "@/modules/suppliers/components/supplier-form-dialog";
-import { SupplierEvaluationFormDialog } from "@/modules/suppliers/components/supplier-evaluation-form-dialog";
+
 import { suppliersApi } from "@/modules/suppliers/api/suppliers.api";
 import { buildSuppliersListRows } from "@/modules/suppliers/export";
 import { SUPPLIER_IMPORT_COLUMNS, importSupplierRow } from "@/modules/suppliers/import";
@@ -52,7 +52,6 @@ function SuppliersPageContent() {
   const query = useSuppliersList(filters);
   const [formOpen, setFormOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<Supplier | null>(null);
-  const [evalTargetId, setEvalTargetId] = useState<number | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -136,12 +135,6 @@ function SuppliersPageContent() {
             title={translate("tooltip.editSupplier")}
             onClick={() => setEditTarget(row)}
           />
-          <RowActionButton
-            icon={Star}
-            title={translate("tooltip.newEvaluation")}
-            tone="accent"
-            onClick={() => setEvalTargetId(row.id)}
-          />
         </RowActions>
       ),
     },
@@ -186,14 +179,6 @@ function SuppliersPageContent() {
         onOpenChange={(open) => !open && setEditTarget(null)}
         supplier={editTarget}
       />
-      {evalTargetId !== null ? (
-        <SupplierEvaluationFormDialog
-          open
-          onOpenChange={(open) => !open && setEvalTargetId(null)}
-          supplierId={evalTargetId}
-        />
-      ) : null}
-
       <ExportDialog
         open={exportOpen}
         onOpenChange={setExportOpen}

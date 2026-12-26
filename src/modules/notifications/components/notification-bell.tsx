@@ -11,6 +11,7 @@ import { useNotificationsList } from "../hooks/use-notifications-list";
 import { useMarkAllNotificationsRead, useMarkNotificationRead } from "../hooks/use-notification-mutations";
 import { NotificationRow } from "./notification-row";
 import { routes } from "@/config/routes";
+import { notificationLink } from "../link";
 import type { Notification } from "../types";
 import { translate } from "@/i18n/translate";
 import { cn } from "@/lib/utils";
@@ -38,8 +39,8 @@ export function NotificationBell({ tone = "onDark", className }: { tone?: "onDar
   function handleRowClick(notification: Notification) {
     if (!notification.is_read) markRead.mutate(notification.id);
     setOpen(false);
-    const link = notification.data?.link;
-    if (typeof link === "string" && link) router.push(link);
+    const link = notificationLink(notification);
+    if (link) router.push(link);
   }
 
   return (
@@ -55,7 +56,7 @@ export function NotificationBell({ tone = "onDark", className }: { tone?: "onDar
           }
           className={cn(
             "relative flex h-9 w-9 items-center justify-center rounded-full transition-colors sm:h-8 sm:w-8",
-            tone === "onDark" ? "text-white hover:bg-[#262626]" : "text-muted-foreground hover:bg-background hover:text-foreground",
+            tone === "onDark" ? "text-sidebar-label hover:bg-sidebar-hover" : "text-muted-foreground hover:bg-background hover:text-foreground",
             className,
           )}
         >
@@ -66,7 +67,7 @@ export function NotificationBell({ tone = "onDark", className }: { tone?: "onDar
               <span
                 className={cn(
                   "relative inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-none text-white ring-2",
-                  tone === "onDark" ? "ring-[#111111] dark:ring-[#26282d]" : "ring-surface",
+                  tone === "onDark" ? "ring-sidebar" : "ring-surface",
                 )}
               >
                 {count > 99 ? "99+" : count}
@@ -80,7 +81,7 @@ export function NotificationBell({ tone = "onDark", className }: { tone?: "onDar
           align="end"
           sideOffset={10}
           data-mobile-center="notification-popover"
-          className="z-[75] flex w-[min(400px,92vw)] flex-col overflow-hidden rounded-lg border border-border bg-surface text-foreground shadow-[0_18px_48px_rgba(0,0,0,0.18)]"
+          className="z-[75] flex w-[min(400px,92vw)] flex-col overflow-hidden rounded-[14px] border border-border bg-surface text-foreground shadow-[0_18px_48px_rgba(0,0,0,0.18)]"
         >
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <p className="text-sm font-semibold text-foreground">{translate("t.notifications")}</p>

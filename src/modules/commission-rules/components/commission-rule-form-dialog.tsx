@@ -23,7 +23,7 @@ export function CommissionRuleFormDialog({ open, onOpenChange, rule }: { open: b
   const isEdit = Boolean(rule);
   const currencies = useCurrencies();
   const createMutation = useCreateCommissionRule();
-  const updateMutation = useUpdateCommissionRule(rule?.id ?? 0);
+  const updateMutation = useUpdateCommissionRule(rule?.id ?? "");
   const isPending = createMutation.isPending || updateMutation.isPending;
 
   const {
@@ -70,7 +70,7 @@ export function CommissionRuleFormDialog({ open, onOpenChange, rule }: { open: b
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[560px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[85vh] flex-col">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader title={isEdit ? "Modifier le palier" : "Nouveau palier"} pending={isPending} />
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
             <FormField label={translate("field.libelle")} htmlFor="label" required error={errors.label?.message}>
@@ -111,7 +111,7 @@ export function CommissionRuleFormDialog({ open, onOpenChange, rule }: { open: b
                   control={control}
                   name="currency_id"
                   render={({ field }) => (
-                    <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(value ? Number(value) : undefined)}>
+                    <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(value || undefined)}>
                       <SelectTrigger id="currency_id">
                         <SelectValue placeholder={translate("ph.nonRenseignee")} />
                       </SelectTrigger>
@@ -130,14 +130,14 @@ export function CommissionRuleFormDialog({ open, onOpenChange, rule }: { open: b
                 <Input id="sort_order" type="number" {...register("sort_order")} />
               </FormField>
             </FormSection>
-            <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5">
+            <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
               <Label htmlFor="is_active">Palier actif</Label>
               <Switch id="is_active" checked={isActive ?? true} onCheckedChange={(value) => setValue("is_active", value)} />
             </div>
           </div>
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" loading={isPending}>
               {isEdit ? "Enregistrer" : translate("t.creerLePalier")}
             </Button>
           </DialogFormFooter>

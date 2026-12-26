@@ -49,7 +49,8 @@ export class ApiError extends Error {
 
   static fromResponse(status: number, body: unknown, retryAfterHeader: string | null): ApiError {
     const parsed = (body ?? {}) as Partial<ApiErrorBody>;
-    const message = parsed.message ?? "Une erreur inattendue est survenue.";
+    // Une panne du serveur (500) peut décrire du code ou une requête SQL : jamais à l'écran.
+    const message = (status === 500 ? undefined : parsed.message) || translate("state.error.unexpected");
 
     const kind: ApiErrorKind =
       status === 401

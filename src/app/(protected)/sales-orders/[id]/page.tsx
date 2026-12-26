@@ -7,6 +7,7 @@ import { Ban, CircleDollarSign, Download, FolderOpen, History, ListChecks, Penci
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { InfoItem } from "@/components/data-display/summary-card";
 import { PageHeader } from "@/components/data-display/page-header";
 import { ErrorState } from "@/components/data-display/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -32,12 +33,15 @@ import {
   TRANSPORT_MODE_LABELS,
 } from "@/modules/sales-orders/badges";
 import { BILLING_MODE_LABELS } from "@/modules/clients/badges";
+import { nextStatuses } from "@/modules/sales-orders/utils";
+import { usePermission } from "@/hooks/use-permission";
 import { routes } from "@/config/routes";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import { exportRows, exportStamp, type ExportFormat } from "@/lib/export";
 import { ApiError } from "@/lib/http/api-error";
 import { cn } from "@/lib/utils";
 import { translate } from "@/i18n/translate";
+import { isUuid } from "@/lib/uuid";
 
 function daysUntil(dateStr: string | null): number | null {
   if (!dateStr) return null;
@@ -45,12 +49,15 @@ function daysUntil(dateStr: string | null): number | null {
 }
 
 /** Doc/spec_pages_commandes.md § 2 « Fiche commande » — vue à 360°, onglets Lignes/Paiements/Historique de statut/Documents. */
-export default function SalesOrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default function SalesOrderDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { id } = use(params);
-  const salesOrderId = Number(id);
-  if (!Number.isInteger(salesOrderId)) notFound();
+  const { tab } = use(searchParams);
+  const salesOrderId = id;
+  if (!isUuid(salesOrderId)) notFound();
 
   const query = useSalesOrder(salesOrderId);
+  const canManage = usePermission("sales_orders.manage");
+  const canManagePayments = usePermission("sales_orders.manage_payments");
   const [editOpen, setEditOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
@@ -152,25 +159,31 @@ export default function SalesOrderDetailPage({ params }: { params: Promise<{ id:
             {isValidityExpired ? <Badge tone="destructive">{translate("t.proformaExpireeARelancer")}</Badge> : null}
           </>
         }
-        description={`${salesOrder.client.full_name} · ${translate("t.commandeDuX", { x: formatDate(salesOrder.order_date) })} · ${BILLING_MODE_LABELS[salesOrder.billing_mode]}`}
+        description={`${salesOrder.client.full_name} · ${translate("t.commandeDuX", { x: formatDate(salesOrder.order_date) })}${salesOrder.billing_mode ? ` · ${BILLING_MODE_LABELS[salesOrder.billing_mode]}` : ""}`}
         actions={
           <>
             <Button variant="outline" onClick={() => setExportOpen(true)}>
               <Download className="h-4 w-4" />
               {translate("action.export")}
             </Button>
-            <Button variant="outline" onClick={() => setEditOpen(true)}>
-              <Pencil className="h-4 w-4" />
-              {translate("action.edit")}
-            </Button>
-            <Button variant="outline" onClick={() => setStatusOpen(true)}>
-              <RefreshCw className="h-4 w-4" />
-              {translate("t.changerLeStatut")}
-            </Button>
-            <Button onClick={() => setPaymentOpen(true)}>
-              <CircleDollarSign className="h-4 w-4" />
-              {translate("t.enregistrerUnEncaissementBtn")}
-            </Button>
+            {canManage ? (
+              <Button variant="outline" onClick={() => setEditOpen(true)}>
+                <Pencil className="h-4 w-4" />
+                {translate("action.edit")}
+              </Button>
+            ) : null}
+            {canManage && nextStatuses(salesOrder).length > 0 ? (
+              <Button variant="outline" onClick={() => setStatusOpen(true)}>
+                <RefreshCw className="h-4 w-4" />
+                {translate("t.changerLeStatut")}
+              </Button>
+            ) : null}
+            {canManagePayments ? (
+              <Button onClick={() => setPaymentOpen(true)}>
+                <CircleDollarSign className="h-4 w-4" />
+                {translate("t.enregistrerUnEncaissementBtn")}
+              </Button>
+            ) : null}
           </>
         }
       />
@@ -180,10 +193,11 @@ export default function SalesOrderDetailPage({ params }: { params: Promise<{ id:
         <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">{translate("t.informationsGenerales")}</p>
 
         <div className="grid grid-cols-2 gap-x-[26px] gap-y-[18px] border-t border-border pt-[18px] sm:grid-cols-4">
+          {salesOrder.need ? <InfoItem label={translate("field.besoinDuClient")} value={salesOrder.need} className="col-span-2 sm:col-span-4" /> : null}
           <InfoItem label={translate("field.client")} value={salesOrder.client.full_name} />
           <InfoItem label={translate("field.type")} value={SALES_ORDER_TYPE_LABELS[salesOrder.type]} />
           <InfoItem label={translate("field.devise")} value={salesOrder.currency.code} />
-          <InfoItem label={translate("field.modeDeFacturation")} value={BILLING_MODE_LABELS[salesOrder.billing_mode]} />
+          <InfoItem label={translate("field.modeDeFacturation")} value={salesOrder.billing_mode ? BILLING_MODE_LABELS[salesOrder.billing_mode] : null} />
 
           <InfoItem label={translate("t.sousTotalLabel")} value={formatCurrency(salesOrder.subtotal_amount, salesOrder.currency.code)} />
           <InfoItem label={translate("t.remiseGlobaleLabel")} value={formatCurrency(salesOrder.discount_amount, salesOrder.currency.code)} />
@@ -208,6 +222,11 @@ export default function SalesOrderDetailPage({ params }: { params: Promise<{ id:
             value={formatCurrency(salesOrder.total_amount, salesOrder.currency.code)}
           />
 
+          <InfoItem
+            label={translate("t.margeBruteHorsTransport")}
+            value={salesOrder.gross_margin === null || salesOrder.gross_margin === undefined ? null : formatCurrency(salesOrder.gross_margin, salesOrder.currency.code)}
+          />
+
           <InfoItem label={translate("field.dateDeCommande")} value={formatDate(salesOrder.order_date)} />
           <InfoItem
             label={translate("t.validite")}
@@ -228,7 +247,6 @@ export default function SalesOrderDetailPage({ params }: { params: Promise<{ id:
 
           <InfoItem label={translate("t.expedieeLe")} value={salesOrder.shipped_at ? formatDateTime(salesOrder.shipped_at) : null} />
           <InfoItem label={translate("t.livreeLe")} value={salesOrder.delivered_at ? formatDateTime(salesOrder.delivered_at) : null} />
-          <InfoItem label={translate("t.clotureeLe")} value={salesOrder.closed_at ? formatDateTime(salesOrder.closed_at) : null} />
           <InfoItem label={translate("t.annuleeLe")} value={salesOrder.cancelled_at ? formatDateTime(salesOrder.cancelled_at) : null} />
 
           <InfoItem label={translate("t.notesProforma")} value={salesOrder.notes} className="col-span-2" />
@@ -251,7 +269,7 @@ export default function SalesOrderDetailPage({ params }: { params: Promise<{ id:
         ) : null}
       </div>
 
-      <Tabs defaultValue="items">
+      <Tabs defaultValue={tab ?? "items"}>
         <TabsList>
           <TabsTrigger value="items">
             <ListChecks className="h-[18px] w-[18px]" />
@@ -275,7 +293,7 @@ export default function SalesOrderDetailPage({ params }: { params: Promise<{ id:
           </TabsTrigger>
         </TabsList>
         <TabsContent value="items">
-          <SalesOrderItemsTab salesOrderId={salesOrder.id} orderType={salesOrder.type} currencyCode={salesOrder.currency.code} />
+          <SalesOrderItemsTab salesOrder={salesOrder} />
         </TabsContent>
         <TabsContent value="payments">
           <SalesOrderPaymentsTab salesOrder={salesOrder} />
@@ -320,29 +338,3 @@ export default function SalesOrderDetailPage({ params }: { params: Promise<{ id:
 }
 
 /** Champ de la carte « Informations générales » — libellé 9.5px/600/tracking large gris tertiaire, valeur 13.5px/500 (NJ Global Trade Commandes.dc.html lignes 390-395), tiret gris quaternaire quand la valeur est absente. */
-function InfoItem({
-  label,
-  value,
-  className,
-  tone = "default",
-}: {
-  label: string;
-  value: React.ReactNode;
-  className?: string;
-  tone?: "default" | "warning";
-}) {
-  const isEmpty = value === null || value === undefined || value === "";
-  return (
-    <div className={cn("flex min-w-0 flex-col gap-[5px]", className)}>
-      <p className="text-[9.5px] font-semibold tracking-[0.13em] text-text-tertiary uppercase">{label}</p>
-      <p
-        className={cn(
-          "text-[13.5px] leading-[1.45] font-medium text-pretty break-words",
-          isEmpty ? "text-text-quaternary" : tone === "warning" ? "text-warning" : "text-foreground",
-        )}
-      >
-        {isEmpty ? "—" : value}
-      </p>
-    </div>
-  );
-}

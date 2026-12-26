@@ -12,7 +12,7 @@ import { translate } from "@/i18n/translate";
 export function useRevokeSession() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (tokenId: number) => authApi.revokeSession(tokenId),
+    mutationFn: (tokenId: string) => authApi.revokeSession(tokenId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["auth", "sessions"] });
       toast.success(translate("toast.sessionRevoquee"));
@@ -37,7 +37,7 @@ export function useLogoutAllOtherDevices() {
     mutationFn: () => authApi.logoutAll(),
     onSuccess: () => {
       toast.success(translate("toast.tousLesAutresAppareilsOntEteDeconnectesMerciDeVousRe"));
-      clearSession();
+      clearSession(true);
       router.replace(routes.auth.login);
     },
     onError: (error) => toast.error(error instanceof ApiError ? error.message : translate("toast.actionImpossible")),

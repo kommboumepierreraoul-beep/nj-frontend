@@ -28,10 +28,8 @@ export const SALES_ORDER_STATUS_LABELS: Record<SalesOrderStatus, string> = {
   get BROUILLON() { return translate("badge.salesorders.salesOrderStatus.BROUILLON"); },
   get PROFORMA_ENVOYEE() { return translate("badge.salesorders.salesOrderStatus.PROFORMA_ENVOYEE"); },
   get CONFIRMEE() { return translate("badge.salesorders.salesOrderStatus.CONFIRMEE"); },
-  get EN_PREPARATION() { return translate("badge.salesorders.salesOrderStatus.EN_PREPARATION"); },
   get EXPEDIEE() { return translate("badge.salesorders.salesOrderStatus.EXPEDIEE"); },
   get LIVREE() { return translate("badge.salesorders.salesOrderStatus.LIVREE"); },
-  get CLOTUREE() { return translate("badge.salesorders.salesOrderStatus.CLOTUREE"); },
   get ANNULEE() { return translate("badge.salesorders.salesOrderStatus.ANNULEE"); },
 };
 
@@ -46,10 +44,8 @@ export const SALES_ORDER_STATUS_TONES: Record<SalesOrderStatus, NonNullable<Badg
   BROUILLON: "neutral",
   PROFORMA_ENVOYEE: "neutral",
   CONFIRMEE: "warning",
-  EN_PREPARATION: "warning",
   EXPEDIEE: "warning",
   LIVREE: "success",
-  CLOTUREE: "success",
   ANNULEE: "destructive",
 };
 

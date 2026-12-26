@@ -24,8 +24,8 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between", className)}>
-      <div className="min-w-0 space-y-1">
+    <div className={cn("flex min-w-0 flex-wrap items-start justify-between gap-x-6 gap-y-4", className)}>
+      <div className="min-w-0 flex-[1_1_340px] space-y-1">
         {breadcrumbs && breadcrumbs.length > 0 ? (
           <nav className="flex min-w-0 items-center gap-1 overflow-x-auto text-xs text-muted-foreground">
             {breadcrumbs.map((crumb, index) => {
@@ -58,7 +58,7 @@ export function PageHeader({
           <p className="max-w-[780px] text-[13.5px] leading-[1.55] text-muted-foreground text-pretty">{description}</p>
         ) : null}
       </div>
-      {actions ? <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-shrink-0">{actions}</div> : null}
+      {actions ? <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { z } from "zod";
  * côté serveur à la quantité d'origine (non redéfini côté client).
  */
 export const creditNoteItemSchema = z.object({
-  invoice_item_id: z.coerce.number().int(),
+  invoice_item_id: z.string().uuid(),
   quantity: z.coerce.number().min(0.01).optional(),
 });
 

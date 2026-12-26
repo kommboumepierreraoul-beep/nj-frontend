@@ -13,7 +13,7 @@ export function FilterBar({ children, className }: { children: React.ReactNode; 
   return (
     <div
       className={cn(
-        "flex items-center gap-3 overflow-x-auto rounded-lg border border-border bg-surface p-3",
+        "flex items-center gap-3 overflow-x-auto rounded-[14px] border border-border bg-surface p-3",
         "md:flex-wrap md:overflow-visible md:p-4",
         "[&>*]:shrink-0",
         className,

@@ -85,7 +85,7 @@ export function DataTable<T>({
       <div className="overflow-x-auto">
         <div style={{ minWidth: columns.length > 4 ? `${columns.length * 160}px` : undefined }}>
         <div
-          className="grid items-center gap-3 border-b border-border bg-surface-subtle px-[18px]"
+          className="grid items-center gap-4 border-b border-border bg-surface-subtle px-[18px]"
           style={{ gridTemplateColumns, minHeight: "40px" }}
         >
           {columns.map((column) => (
@@ -106,7 +106,7 @@ export function DataTable<T>({
           Array.from({ length: skeletonRows }).map((_, rowIndex) => (
             <div
               key={`skeleton-${rowIndex}`}
-              className="grid items-center gap-3 border-b border-border px-[18px] py-2 last:border-b-0"
+              className="grid items-center gap-4 border-b border-border px-[18px] py-2 last:border-b-0"
               style={{ gridTemplateColumns, minHeight: "42px" }}
             >
               {columns.map((column) => (
@@ -124,7 +124,7 @@ export function DataTable<T>({
               <div
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 className={cn(
-                  "grid items-center gap-3 border-b border-border px-[18px] py-2 text-[11.5px] leading-snug last:border-b-0 hover:bg-surface-subtle",
+                  "grid items-center gap-4 border-b border-border px-[18px] py-2 text-[11.5px] leading-snug last:border-b-0 hover:bg-surface-subtle",
                   onRowClick && "cursor-pointer",
                   rowClassName?.(row),
                 )}

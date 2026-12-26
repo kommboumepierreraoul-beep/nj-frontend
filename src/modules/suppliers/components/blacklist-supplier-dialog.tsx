@@ -24,7 +24,7 @@ export function BlacklistSupplierDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  supplierId: number;
+  supplierId: string;
   currentlyBlacklisted: boolean;
   currentReason: string | null;
 }) {
@@ -54,7 +54,7 @@ export function BlacklistSupplierDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[440px] p-[26px]">
+      <DialogContent className="max-w-[440px] p-6">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <DialogTitle className="sr-only">Liste noire</DialogTitle>
           <div className="flex items-start gap-3.5">
@@ -68,7 +68,7 @@ export function BlacklistSupplierDialog({
               </DialogDescription>
             </div>
           </div>
-          <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5">
+          <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
             <Label htmlFor="is_blacklisted">Fournisseur en liste noire</Label>
             <Switch id="is_blacklisted" checked={isBlacklisted} onCheckedChange={(value) => setValue("is_blacklisted", value)} />
           </div>
@@ -79,7 +79,7 @@ export function BlacklistSupplierDialog({
           ) : null}
           <div className="mt-6 flex justify-end gap-2.5">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={mutation.isPending}>{translate("action.confirm")}</Button>
+            <Button type="submit" loading={mutation.isPending}>{translate("action.confirm")}</Button>
           </div>
         </form>
       </DialogContent>

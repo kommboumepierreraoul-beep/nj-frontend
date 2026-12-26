@@ -15,7 +15,7 @@
  * ici — Doc/theme_sombre_addendum.md).
  */
 @theme inline {
-  --font-sans: var(--font-inter), Helvetica, sans-serif;
+  --font-sans: var(--font-inter-ext), var(--font-inter), Helvetica, sans-serif;
 
   --color-background: var(--nj-background);
   --color-surface: var(--nj-surface);
@@ -56,6 +56,10 @@
   --color-neutral: var(--nj-neutral);
   --color-neutral-bg: var(--nj-neutral-bg);
 
+  --color-chart-1: var(--nj-chart-1);
+  --color-chart-2: var(--nj-chart-2);
+  --color-chart-3: var(--nj-chart-3);
+
   --color-module-clients: var(--nj-module-clients);
   --color-module-clients-bg: var(--nj-module-clients-bg);
   --color-module-products: var(--nj-module-products);
@@ -78,9 +82,10 @@
   --nj-input: #e6e6e6;
   --nj-foreground: #111111;
   --nj-muted-foreground: #666666;
-  --nj-text-tertiary: #999999;
-  --nj-text-quaternary: #b0b0b0;
-  --nj-link: #b8850f;
+  /* Contraste d'au moins 4,5:1 sur --nj-surface pour tout texte. */
+  --nj-text-tertiary: #707070;
+  --nj-text-quaternary: #767676;
+  --nj-link: #8a6209;
   --nj-hover: #f4f4f4;
 
   /* La barre latérale est déjà sombre dans les deux thèmes (valeurs exactes de
@@ -111,6 +116,10 @@
   --nj-neutral: #666666;
   --nj-neutral-bg: #f4f4f4;
 
+  --nj-chart-1: #2a6fc0;
+  --nj-chart-2: #b8800a;
+  --nj-chart-3: #1a9a6c;
+
   --nj-module-clients: #6b4fbf;
   --nj-module-clients-bg: #f0eafb;
   --nj-module-products: #1f5fa9;
@@ -131,8 +140,8 @@
   --nj-input: #2b2d33;
   --nj-foreground: #ededed;
   --nj-muted-foreground: #9b9da3;
-  --nj-text-tertiary: #7c7e84;
-  --nj-text-quaternary: #5f6167;
+  --nj-text-tertiary: #8f9197;
+  --nj-text-quaternary: #85878d;
   --nj-link: #e2ab48;
   --nj-hover: #1e2024;
 
@@ -162,12 +171,64 @@
   --nj-neutral: #9b9da3;
   --nj-neutral-bg: #1e2024;
 
+  --nj-chart-1: #4a8fdc;
+  --nj-chart-2: #c98f1a;
+  --nj-chart-3: #2fa577;
+
   --nj-module-clients: #a892e0;
   --nj-module-clients-bg: #241b3a;
   --nj-module-products: #6aa8e0;
   --nj-module-products-bg: #13243a;
   --nj-module-suppliers: #4fb5c4;
   --nj-module-suppliers-bg: #112e33;
+}
+
+/*
+ * Espace super admin (classe `platform` posée sur <html> par AppShell) : même
+ * système en noir, jaune et blanc, plus doux. Le menu noir vient de la palette
+ * de base. Le jaune ne sert jamais de texte sur fond blanc (illisible).
+ */
+:root.platform {
+  --nj-background: #fafaf8;
+  --nj-surface: #ffffff;
+  --nj-surface-subtle: #f7f7f4;
+  --nj-border: #ecece7;
+  --nj-border-2: #e2e2dc;
+  --nj-input: #dcdcd5;
+  --nj-foreground: #141414;
+  --nj-link: #6b5200;
+  --nj-hover: #f5f5f1;
+  --nj-accent: #ffd21f;
+  --nj-accent-hover: #6b5200;
+  --nj-accent-foreground: #141414;
+  --nj-accent-bg: #fff6cc;
+  --nj-chart-1: #141414;
+}
+:root.platform.dark {
+  --nj-background: #0b0b0b;
+  --nj-surface: #151515;
+  --nj-surface-subtle: #1b1b1b;
+  --nj-border: #292929;
+  --nj-border-2: #343434;
+  --nj-input: #343434;
+  --nj-foreground: #f5f5f5;
+  --nj-link: #ffd84a;
+  --nj-hover: #1f1f1f;
+  --nj-accent-hover: #ffe27a;
+  --nj-accent-bg: #332b08;
+  --nj-chart-1: #ffd21f;
+}
+/* Cartes : arrondi plus large et ombre légère. */
+:root.platform .rounded-\[14px\] {
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.03), 0 10px 30px rgb(0 0 0 / 0.04);
+}
+
+/* Le remplissage automatique du navigateur impose sinon son propre fond, illisible en sombre. */
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-foreground);
+  caret-color: var(--color-foreground);
+  box-shadow: inset 0 0 0 1000px var(--color-surface);
 }
 
 body {
@@ -385,6 +446,130 @@ body {
   .nj-tour-ring,
   .nj-tour-pointer,
   .nj-tour-pointer-ring {
+    animation: none !important;
+  }
+}
+
+/* Barres de défilement discrètes, lisibles dans les deux thèmes. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-text-quaternary) transparent;
+}
+
+/* Filigrane : le logo, très pâle, derrière le contenu (l'élément doit être `isolate`). */
+.watermark::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  right: 24px;
+  bottom: 24px;
+  width: min(520px, 70vw);
+  aspect-ratio: 1079 / 512;
+  background: url("/logo.png") center / contain no-repeat;
+  filter: grayscale(1);
+  opacity: 0.05;
+  pointer-events: none;
+}
+.dark .watermark::before {
+  background-image: url("/logo-dark.png");
+}
+/* Trame de points derrière les écrans de l'application, comme à la connexion. */
+main.watermark {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-foreground) 9%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+/* Courants lumineux (light-currents.tsx) : un passage bref, puis une longue pause. */
+.nj-current {
+  position: absolute;
+  left: 0;
+  width: 240px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-accent) 85%, color-mix(in srgb, var(--color-accent) 40%, white));
+  filter: drop-shadow(0 0 5px var(--color-accent));
+  opacity: 0;
+  animation: nj-current 15s cubic-bezier(0.45, 0, 0.4, 1) infinite;
+}
+.nj-current-down {
+  top: 0;
+  width: 2px;
+  height: 200px;
+  background: linear-gradient(transparent, var(--color-accent) 85%, color-mix(in srgb, var(--color-accent) 40%, white));
+  animation-name: nj-current-down;
+}
+@keyframes nj-current {
+  0% { transform: translateX(-240px); opacity: 0; }
+  4%, 14% { opacity: 0.75; }
+  20%, 100% { transform: translateX(100vw); opacity: 0; }
+}
+@keyframes nj-current-down {
+  0% { transform: translateY(-200px); opacity: 0; }
+  4%, 14% { opacity: 0.75; }
+  20%, 100% { transform: translateY(100vh); opacity: 0; }
+}
+section.watermark::before {
+  position: absolute;
+  width: 250px;
+  bottom: 72px;
+}
+
+/* Sur mobile, il passerait sous le texte de la connexion. */
+@media (max-width: 1023px) {
+  section.watermark::before {
+    display: none;
+  }
+}
+
+/* Connexion : titre mot à mot et courbes de Bézier (bezier-flow.tsx). */
+@keyframes njWord {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) rotate(3deg);
+    filter: blur(6px);
+  }
+}
+.nj-bezier-line {
+  stroke-dasharray: 1;
+  animation: njBezierDraw 1.8s cubic-bezier(0.65, 0, 0.2, 1) both;
+}
+.nj-bezier-light {
+  stroke-dasharray: 0.14 0.86;
+  opacity: 0.8;
+  animation: njBezierLight 7s cubic-bezier(0.45, 0.05, 0.35, 1) infinite;
+}
+.nj-bezier-wave {
+  animation: njBezierWave 6s ease-in-out infinite alternate;
+}
+@keyframes njBezierDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes njBezierLight {
+  0% {
+    stroke-dashoffset: 0.14;
+    opacity: 0;
+  }
+  20%,
+  75% {
+    opacity: 0.8;
+  }
+  100% {
+    stroke-dashoffset: -0.86;
+    opacity: 0;
+  }
+}
+@keyframes njBezierWave {
+  from {
+    transform: translateY(-9px);
+  }
+  to {
+    transform: translateY(9px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nj-motion *,
+  .nj-current {
     animation: none !important;
   }
 }

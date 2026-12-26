@@ -23,7 +23,7 @@ export function useCreateProduct() {
   });
 }
 
-export function useUpdateProduct(id: number) {
+export function useUpdateProduct(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: Partial<ProductFormValues>) => productsApi.update(id, payload),
@@ -40,24 +40,12 @@ export function useDeleteProduct() {
   const queryClient = useQueryClient();
   const router = useRouter();
   return useMutation({
-    mutationFn: (id: number) => productsApi.remove(id),
+    mutationFn: (id: string) => productsApi.remove(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products", "list"] });
       toast.success(translate("toast.produitSupprime"));
       router.push(routes.products.list);
     },
     onError: (error) => toast.error(error instanceof ApiError ? error.message : translate("toast.suppressionImpossible")),
-  });
-}
-
-export function useSyncProductTags(id: number) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (tagIds: number[]) => productsApi.syncTags(id, tagIds),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["products", "detail", id] });
-      toast.success(translate("toast.etiquettesMisesAJour"));
-    },
-    onError: (error) => toast.error(error instanceof ApiError ? error.message : translate("toast.miseAJourImpossible")),
   });
 }

@@ -44,13 +44,13 @@ export function VariantFormDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  productId: number;
+  productId: string;
   variant?: ProductVariant | null;
 }) {
   const isEdit = Boolean(variant);
   const currencies = useCurrencies();
   const createMutation = useCreateVariant(productId);
-  const updateMutation = useUpdateVariant(productId, variant?.id ?? 0);
+  const updateMutation = useUpdateVariant(productId, variant?.id ?? "");
   const isPending = createMutation.isPending || updateMutation.isPending;
 
   const {
@@ -142,7 +142,7 @@ export function VariantFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[760px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="flex max-h-[88vh] flex-col">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader
             title={isEdit ? "Modifier la variante" : "Nouvelle variante"}
             actions={<HelpButton entries={helpEntries()} />}
@@ -194,7 +194,7 @@ export function VariantFormDialog({
                   control={control}
                   name="purchase_currency_id"
                   render={({ field }) => (
-                    <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(Number(value))}>
+                    <Select value={field.value ? String(field.value) : ""} onValueChange={field.onChange}>
                       <SelectTrigger id="purchase_currency_id">
                         <SelectValue placeholder={translate("ph.selectionner")} />
                       </SelectTrigger>
@@ -217,7 +217,7 @@ export function VariantFormDialog({
                   control={control}
                   name="sale_currency_id"
                   render={({ field }) => (
-                    <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(value ? Number(value) : undefined)}>
+                    <Select value={field.value ? String(field.value) : ""} onValueChange={(value) => field.onChange(value || undefined)}>
                       <SelectTrigger id="sale_currency_id">
                         <SelectValue placeholder={translate("ph.selectionner")} />
                       </SelectTrigger>
@@ -276,15 +276,15 @@ export function VariantFormDialog({
             </FormSection>
 
             <FormSection title={translate("section.options")} cols={2}>
-              <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5">
+              <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
                 <Label htmlFor="is_recommended">{translate("t.varianteRecommandee")}</Label>
                 <Switch id="is_recommended" checked={isRecommended} onCheckedChange={(value) => setValue("is_recommended", value)} />
               </div>
-              <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5">
+              <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
                 <Label htmlFor="is_default">{translate("t.varianteParDefaut")}</Label>
                 <Switch id="is_default" checked={isDefault} onCheckedChange={(value) => setValue("is_default", value)} />
               </div>
-              <div className="flex items-center justify-between rounded-md border border-border px-3 py-2.5">
+              <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
                 <Label htmlFor="is_active">Variante active</Label>
                 <Switch id="is_active" checked={isActive} onCheckedChange={(value) => setValue("is_active", value)} />
               </div>
@@ -293,7 +293,7 @@ export function VariantFormDialog({
 
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
-            <Button type="submit" disabled={isPending}>
+            <Button type="submit" loading={isPending}>
               {isEdit ? "Enregistrer" : translate("t.creerLaVariante")}
             </Button>
           </DialogFormFooter>

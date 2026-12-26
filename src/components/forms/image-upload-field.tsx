@@ -23,7 +23,7 @@ export function ImageUploadField({
   /** Nouveau fichier choisi par l'utilisateur, pas encore envoyé. */
   value?: File | null;
   onChange: (file: File | null) => void;
-  /** URL déjà résolue (via `storageUrl()`) de l'image existante côté serveur, affichée tant qu'aucun nouveau fichier n'est choisi. */
+  /** URL de l'image existante côté serveur, affichée tant qu'aucun nouveau fichier n'est choisi. */
   existingUrl?: string;
   /** Appelé quand l'utilisateur retire l'image existante sans en reteleverser une nouvelle. */
   onRemoveExisting?: () => void;

@@ -31,7 +31,7 @@ export function ClientFilters({
 
       <Select
         value={filters.category_id ? String(filters.category_id) : ALL}
-        onValueChange={(value) => onChange({ category_id: value === ALL ? undefined : Number(value) })}
+        onValueChange={(value) => onChange({ category_id: value === ALL ? undefined : value })}
       >
         <SelectTrigger className="w-[46vw] sm:w-48">
           <SelectValue placeholder={translate("ph.provenance")} />
