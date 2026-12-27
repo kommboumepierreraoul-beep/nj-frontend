@@ -14,6 +14,7 @@ import { recordPaymentSchema, type RecordPaymentSchema } from "../schemas/record
 import { useRecordSalesOrderPayment } from "../hooks/use-sales-order-payments";
 import { useSalesOrderInvoices } from "@/modules/invoices/hooks/use-sales-order-invoices";
 import { PAYMENT_METHOD_LABELS } from "../badges";
+import { proposedPayment } from "../utils";
 import type { SalesOrder } from "../types";
 import { applyApiErrors } from "@/lib/http/form-errors";
 import { localDateTime } from "@/lib/form-values";
@@ -28,6 +29,7 @@ import { translate } from "@/i18n/translate";
  */
 export function RecordPaymentDialog({ open, onOpenChange, salesOrder }: { open: boolean; onOpenChange: (open: boolean) => void; salesOrder: SalesOrder }) {
   const isCancelled = salesOrder.status === "ANNULEE";
+  const defaultDirection = proposedPayment(salesOrder) ?? "ENCAISSEMENT";
   const invoicesQuery = useSalesOrderInvoices(salesOrder.id);
   const mutation = useRecordSalesOrderPayment(salesOrder.id);
 
@@ -46,9 +48,9 @@ export function RecordPaymentDialog({ open, onOpenChange, salesOrder }: { open: 
 
   useEffect(() => {
     if (open) {
-      reset({ direction: isCancelled ? "REMBOURSEMENT" : "ENCAISSEMENT", currency_id: salesOrder.currency.id, paid_at: localDateTime() });
+      reset({ direction: defaultDirection, currency_id: salesOrder.currency.id, paid_at: localDateTime() });
     }
-  }, [open, salesOrder, isCancelled, reset]);
+  }, [open, salesOrder, defaultDirection, reset]);
 
   const direction = watch("direction");
 
@@ -75,7 +77,7 @@ export function RecordPaymentDialog({ open, onOpenChange, salesOrder }: { open: 
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {isCancelled ? null : <SelectItem value="ENCAISSEMENT">{translate("t.encaissement")}</SelectItem>}
+                        {defaultDirection === "REMBOURSEMENT" ? null : <SelectItem value="ENCAISSEMENT">{translate("t.encaissement")}</SelectItem>}
                         <SelectItem value="REMBOURSEMENT">{translate("t.remboursement")}</SelectItem>
                       </SelectContent>
                     </Select>

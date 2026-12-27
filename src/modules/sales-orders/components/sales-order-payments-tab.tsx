@@ -12,7 +12,7 @@ import { RecordPaymentDialog } from "./record-payment-dialog";
 import { useSalesOrderPayments, useVoidSalesOrderPayment } from "../hooks/use-sales-order-payments";
 import { PAYMENT_DIRECTION_LABELS, PAYMENT_DIRECTION_TONES, PAYMENT_METHOD_LABELS } from "../badges";
 import { formatCurrency, formatDateTime } from "@/lib/format";
-import { isChoicePending } from "../utils";
+import { isChoicePending, proposedPayment } from "../utils";
 import type { SalesOrder, SalesOrderPayment } from "../types";
 import { usePermission } from "@/hooks/use-permission";
 import { remainingDue } from "@/lib/money";
@@ -67,6 +67,7 @@ export function SalesOrderPaymentsTab({ salesOrder }: { salesOrder: SalesOrder }
   ];
 
   const net = grossCollected - refunded;
+  const paymentDirection = proposedPayment(salesOrder);
   const remaining = remainingDue(Number(salesOrder.total_amount), net, Number(salesOrder.credited_amount), salesOrder.currency.code);
   /** Doc/spec_pages_commandes.md § « Onglet Paiements » — même formule de rappel que la maquette (NJ Global Trade Commandes.dc.html lignes 1871-1876). */
   const money = (value: number) => formatCurrency(value, salesOrder.currency.code);
@@ -83,10 +84,10 @@ export function SalesOrderPaymentsTab({ salesOrder }: { salesOrder: SalesOrder }
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-[12.5px] text-muted-foreground">{hint}</p>
-        {canManage ? (
+        {canManage && paymentDirection ? (
           <Button size="sm" onClick={() => setFormOpen(true)}>
             <Plus className="h-4 w-4" />
-            {translate(salesOrder.status === "ANNULEE" ? "payment.recordRefund" : "payment.record")}
+            {translate(paymentDirection === "REMBOURSEMENT" ? "payment.recordRefund" : "payment.record")}
           </Button>
         ) : null}
       </div>

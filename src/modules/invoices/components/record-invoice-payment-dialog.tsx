@@ -13,6 +13,8 @@ import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-fo
 import { invoicePaymentSchema, type InvoicePaymentSchema } from "../schemas/invoice-payment.schema";
 import { useRecordInvoicePayment } from "../hooks/use-invoice-mutations";
 import { PAYMENT_METHOD_LABELS } from "@/modules/sales-orders/badges";
+import { proposedPayment } from "@/modules/sales-orders/utils";
+import type { SalesOrder } from "@/modules/sales-orders/types";
 import type { Invoice } from "../types";
 import { applyApiErrors } from "@/lib/http/form-errors";
 import { localDateTime } from "@/lib/form-values";
@@ -27,18 +29,17 @@ import { translate } from "@/i18n/translate";
 export function RecordInvoicePaymentDialog({
   open,
   onOpenChange,
-  salesOrderId,
+  salesOrder,
   invoice,
-  isCancelled,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  salesOrderId: string;
+  salesOrder: SalesOrder;
   invoice: Invoice | null;
-  /** Commande annulée : seul un remboursement reste possible. */
-  isCancelled: boolean;
 }) {
-  const mutation = useRecordInvoicePayment(salesOrderId);
+  const isCancelled = salesOrder.status === "ANNULEE";
+  const defaultDirection = proposedPayment(salesOrder) ?? "ENCAISSEMENT";
+  const mutation = useRecordInvoicePayment(salesOrder.id);
 
   const {
     register,
@@ -55,9 +56,9 @@ export function RecordInvoicePaymentDialog({
 
   useEffect(() => {
     if (open && invoice) {
-      reset({ direction: isCancelled ? "REMBOURSEMENT" : "ENCAISSEMENT", currency_id: invoice.currency.id, paid_at: localDateTime() });
+      reset({ direction: defaultDirection, currency_id: invoice.currency.id, paid_at: localDateTime() });
     }
-  }, [open, invoice, isCancelled, reset]);
+  }, [open, invoice, defaultDirection, reset]);
 
   const direction = watch("direction");
 
@@ -87,7 +88,7 @@ export function RecordInvoicePaymentDialog({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {isCancelled ? null : <SelectItem value="ENCAISSEMENT">{translate("t.encaissement")}</SelectItem>}
+                        {defaultDirection === "REMBOURSEMENT" ? null : <SelectItem value="ENCAISSEMENT">{translate("t.encaissement")}</SelectItem>}
                         <SelectItem value="REMBOURSEMENT">{translate("t.remboursement")}</SelectItem>
                       </SelectContent>
                     </Select>

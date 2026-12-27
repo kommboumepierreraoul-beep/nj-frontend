@@ -19,6 +19,7 @@ import { useRelanceInvoiceWhatsapp, useSendInvoiceWhatsapp } from "../hooks/use-
 import { INVOICE_DOCUMENT_TYPE_LABELS, INVOICE_DOCUMENT_TYPE_TONES, INVOICE_STATUS_LABELS, INVOICE_STATUS_TONES } from "../badges";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 import type { Invoice } from "../types";
+import { proposedPayment } from "@/modules/sales-orders/utils";
 import type { SalesOrder } from "@/modules/sales-orders/types";
 import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
@@ -130,7 +131,7 @@ export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
           ) : null}
           {row.status === "EMISE" && row.document_type !== "AVOIR" && row.document_type !== "RECU" ? (
             <>
-              {canManagePayments ? (
+              {canManagePayments && proposedPayment(salesOrder) ? (
                 <Button variant="ghost" size="icon" title={translate("t.enregistrerUnPaiementSurCeDocument")} onClick={() => setPaymentTarget(row)}>
                   <ReceiptText className="h-4 w-4" />
                 </Button>
@@ -184,7 +185,7 @@ export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
         invoiceId={creditNoteTarget?.id ?? null}
         currencyCode={salesOrder.currency.code}
       />
-      <RecordInvoicePaymentDialog open={Boolean(paymentTarget)} onOpenChange={(open) => !open && setPaymentTarget(null)} salesOrderId={salesOrder.id} invoice={paymentTarget} isCancelled={salesOrder.status === "ANNULEE"} />
+      <RecordInvoicePaymentDialog open={Boolean(paymentTarget)} onOpenChange={(open) => !open && setPaymentTarget(null)} salesOrder={salesOrder} invoice={paymentTarget} />
     </div>
   );
 }

@@ -36,6 +36,12 @@ export function isChoicePending(order: Pick<SalesOrder, "type" | "items" | "tota
   return order.items ? !order.items.some((item) => item.is_selected) : Number(order.total_amount) === 0;
 }
 
+/** Mouvement à proposer : encaisser tant qu'un montant est dû, sinon rembourser ce qui a été encaissé (règles de l'API). */
+export function proposedPayment(order: Pick<SalesOrder, "status" | "payment_status" | "type" | "items" | "total_amount" | "payments">): "ENCAISSEMENT" | "REMBOURSEMENT" | null {
+  if (order.status !== "ANNULEE" && order.payment_status !== "PAYEE" && !isChoicePending(order)) return "ENCAISSEMENT";
+  return netCollected(order.payments) > 0 ? "REMBOURSEMENT" : null;
+}
+
 interface LineAmounts {
   quantity?: number | string | null;
   unit_price?: number | string | null;

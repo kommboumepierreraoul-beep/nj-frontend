@@ -33,7 +33,7 @@ import {
   TRANSPORT_MODE_LABELS,
 } from "@/modules/sales-orders/badges";
 import { BILLING_MODE_LABELS } from "@/modules/clients/badges";
-import { isChoicePending, isPastValidity, netCollected, nextStatuses } from "@/modules/sales-orders/utils";
+import { isChoicePending, isPastValidity, netCollected, nextStatuses, proposedPayment } from "@/modules/sales-orders/utils";
 import { usePermission } from "@/hooks/use-permission";
 import { routes } from "@/config/routes";
 import { formatCurrency, formatDate, formatDateTime, formatPercent } from "@/lib/format";
@@ -90,6 +90,8 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
   // L'encaissé ne couvre pas à lui seul le total : un avoir a soldé la commande.
   const isSoldedByCreditNote = salesOrder.payment_status === "PAYEE" && Number(salesOrder.credited_amount) > 0 && remainingDue(Number(salesOrder.total_amount), netCollected(salesOrder.payments), 0, salesOrder.currency.code) > 0;
   const daysLeft = daysUntil(salesOrder.valid_until);
+  const paymentDirection = proposedPayment(salesOrder);
+  const estimatedAndActual = (estimated: number | null, actual: number | null, unit: string) => (estimated === null && actual === null ? null : `${estimated ?? "—"} / ${actual ?? "—"} ${unit}`);
 
   /** Doc/spec_pages_commandes.md § « Fiche commande » — un seul bandeau à la fois, priorité annulation > soldée par avoir > proforma expirée (NJ Global Trade Commandes.dc.html lignes 1793-1798). */
   const alert = isCancelled
@@ -186,10 +188,10 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
                 {translate("t.changerLeStatut")}
               </Button>
             ) : null}
-            {canManagePayments ? (
+            {canManagePayments && paymentDirection ? (
               <Button onClick={() => setPaymentOpen(true)}>
                 <CircleDollarSign className="h-4 w-4" />
-                {translate(isCancelled ? "payment.recordRefund" : "t.enregistrerUnEncaissementBtn")}
+                {translate(paymentDirection === "REMBOURSEMENT" ? "payment.recordRefund" : "t.enregistrerUnEncaissementBtn")}
               </Button>
             ) : null}
           </>
@@ -242,7 +244,7 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
             label={translate("t.validite")}
             value={
               salesOrder.valid_until
-                ? `${formatDate(salesOrder.valid_until)}${daysLeft === null ? "" : daysLeft < 0 ? ` (${translate("t.expireeDepuisXJ", { x: Math.abs(daysLeft) })})` : ` (${translate("t.xJRestants", { x: daysLeft })})`}`
+                ? `${formatDate(salesOrder.valid_until)}${daysLeft === null || (daysLeft < 0 && !isValidityExpired) ? "" : daysLeft < 0 ? ` (${translate("t.expireeDepuisXJ", { x: Math.abs(daysLeft) })})` : ` (${translate("t.xJRestants", { x: daysLeft })})`}`
                 : null
             }
             tone={isValidityExpired ? "warning" : "default"}
@@ -251,8 +253,8 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
           <InfoItem label={translate("field.transporteur")} value={salesOrder.carrier_name} />
 
           <InfoItem label={translate("t.noDeSuivi")} value={salesOrder.tracking_number} />
-          <InfoItem label={translate("t.poidsEstReel")} value={`${salesOrder.estimated_weight_kg ?? 0} / ${salesOrder.actual_weight_kg ?? 0} kg`} />
-          <InfoItem label={translate("t.volumeEstReel")} value={`${salesOrder.estimated_volume_cbm ?? 0} / ${salesOrder.actual_volume_cbm ?? 0} cbm`} />
+          <InfoItem label={translate("t.poidsEstReel")} value={estimatedAndActual(salesOrder.estimated_weight_kg, salesOrder.actual_weight_kg, "kg")} />
+          <InfoItem label={translate("t.volumeEstReel")} value={estimatedAndActual(salesOrder.estimated_volume_cbm, salesOrder.actual_volume_cbm, "cbm")} />
           <InfoItem label={translate("t.confirmeeLe")} value={salesOrder.confirmed_at ? formatDateTime(salesOrder.confirmed_at) : null} />
 
           <InfoItem label={translate("t.expedieeLe")} value={salesOrder.shipped_at ? formatDateTime(salesOrder.shipped_at) : null} />

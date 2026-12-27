@@ -1,7 +1,7 @@
 // Lancer : npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { areAmountsLocked, isChoicePending, isPastValidity, lineMargin, netCollected, nextStatuses } from "./utils.ts";
+import { areAmountsLocked, isChoicePending, isPastValidity, lineMargin, netCollected, nextStatuses, proposedPayment } from "./utils.ts";
 
 test("marge d'une ligne", () => {
   // 100 x 5000 - 10000 de remise - 100 x 20 x 85
@@ -38,4 +38,14 @@ test("choix en attente : comparatif sans offre retenue", () => {
   assert.equal(isChoicePending({ type: "PRODUIT_UNIQUE_MULTI_CHOIX", total_amount: 0 }), true);
   assert.equal(isChoicePending({ type: "PRODUIT_UNIQUE_MULTI_CHOIX", total_amount: 900 }), false);
   assert.equal(isChoicePending({ type: "MULTI_PRODUITS", total_amount: 0 }), false);
+});
+
+test("mouvement proposé selon ce qui est dû et encaissé", () => {
+  const order = { status: "CONFIRMEE" as const, payment_status: "NON_PAYEE" as const, type: "MULTI_PRODUITS" as const, total_amount: 1000, payments: [] };
+  const paid = [{ direction: "ENCAISSEMENT" as const, amount: 1000, is_voided: false }];
+  assert.equal(proposedPayment(order), "ENCAISSEMENT");
+  assert.equal(proposedPayment({ ...order, type: "PRODUIT_UNIQUE_MULTI_CHOIX", total_amount: 0 }), null);
+  assert.equal(proposedPayment({ ...order, payment_status: "PAYEE", payments: paid }), "REMBOURSEMENT");
+  assert.equal(proposedPayment({ ...order, status: "ANNULEE" }), null);
+  assert.equal(proposedPayment({ ...order, status: "ANNULEE", payments: paid }), "REMBOURSEMENT");
 });
