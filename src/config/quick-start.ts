@@ -34,7 +34,7 @@ export const QUICK_START_ACTIONS: QuickStartAction[] = [
     icon: Building2,
     titleKey: "quickStart.company.title",
     descKey: "quickStart.company.desc",
-    anyPermission: ["company_settings.view", "company_settings.manage"],
+    anyPermission: ["company_settings.manage"],
     tourId: "company",
   },
   {
@@ -43,7 +43,7 @@ export const QUICK_START_ACTIONS: QuickStartAction[] = [
     icon: UserPlus,
     titleKey: "quickStart.client.title",
     descKey: "quickStart.client.desc",
-    anyPermission: ["clients.view", "clients.manage"],
+    anyPermission: ["clients.manage"],
     tourId: "client",
   },
   {
@@ -52,7 +52,7 @@ export const QUICK_START_ACTIONS: QuickStartAction[] = [
     icon: PackagePlus,
     titleKey: "quickStart.product.title",
     descKey: "quickStart.product.desc",
-    anyPermission: ["products.view", "products.manage"],
+    anyPermission: ["products.manage"],
     tourId: "product",
   },
   {
@@ -61,7 +61,7 @@ export const QUICK_START_ACTIONS: QuickStartAction[] = [
     icon: ShoppingCart,
     titleKey: "quickStart.order.title",
     descKey: "quickStart.order.desc",
-    anyPermission: ["sales_orders.view", "sales_orders.manage"],
+    anyPermission: ["sales_orders.manage"],
     tourId: "order",
   },
   {

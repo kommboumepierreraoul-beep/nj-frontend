@@ -113,11 +113,11 @@ export function AuditLogFilters({ filters, onChange }: { filters: AuditLogListFi
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="from">Du</Label>
+          <Label htmlFor="from">{translate("audit.from")}</Label>
           <Input id="from" type="date" value={filters.from ?? ""} onChange={(event) => onChange({ from: event.target.value || undefined })} className="w-40" />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="to">Au</Label>
+          <Label htmlFor="to">{translate("audit.to")}</Label>
           <Input id="to" type="date" value={filters.to ?? ""} onChange={(event) => onChange({ to: event.target.value || undefined })} className="w-40" />
         </div>
 
