@@ -10,7 +10,7 @@ import { translate } from "@/i18n/translate";
 export default function AccountSecurityPage() {
   return (
     <div className="max-w-2xl space-y-6">
-      <PageHeader breadcrumbs={[{ label: "Mon profil", href: routes.account.profile }, { label: "Sécurité" }]} title={translate("page.security.title")} description={translate("page.security.desc")} />
+      <PageHeader breadcrumbs={[{ label: translate("header.profile"), href: routes.account.profile }, { label: translate("t.securite") }]} title={translate("page.security.title")} description={translate("page.security.desc")} />
       <AccountChangePasswordCard />
       <SessionsCard />
     </div>

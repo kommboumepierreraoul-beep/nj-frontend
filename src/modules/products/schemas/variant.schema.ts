@@ -3,13 +3,13 @@ import { optionalId, optionalNumber } from "@/lib/zod";
 
 /** Doc/spec_pages_produits.md § 3 — formulaire « Variante ». */
 export const variantSchema = z.object({
-  sku: z.string().min(1, "Le SKU est requis.").max(255),
+  sku: z.string().min(1, "t.leSkuEstRequis").max(255),
   barcode: z.string().max(255).optional().or(z.literal("")),
-  name: z.string().min(1, "Le nom est requis.").max(255),
+  name: z.string().min(1, "t.leNomEstRequis").max(255),
   level: z.enum(["PREMIER_CHOIX", "DEUXIEME_CHOIX", "TROISIEME_CHOIX", "STANDARD"]),
   description: z.string().optional().or(z.literal("")),
-  purchase_price: z.coerce.number().min(0, "Doit être positif."),
-  purchase_currency_id: z.string({ message: "La devise d'achat est requise." }).uuid({ message: "La devise d'achat est requise." }),
+  purchase_price: z.coerce.number().min(0, "t.doitEtrePositif"),
+  purchase_currency_id: z.string({ message: "t.laDeviseDAchatEstRequise" }).uuid({ message: "t.laDeviseDAchatEstRequise" }),
   sale_price: optionalNumber(),
   sale_currency_id: optionalId(),
   margin_amount: optionalNumber(z.coerce.number()),

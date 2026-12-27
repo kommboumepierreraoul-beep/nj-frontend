@@ -192,9 +192,9 @@ export function AppHeader({ onOpenMobileMenu, onOpenSearch, onOpenGuide, onOpenW
             lignes 126-180 : panneau 660px, en-tête avatar/nom/rôle, corps en grille
             2 colonnes, carte de bascule de thème, pied avec « Se déconnecter » à gauche. */}
         <DialogContent className="max-w-[calc(100vw-2rem)] rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.3)] sm:max-w-[660px]">
-          <DialogTitle className="sr-only">Mon profil</DialogTitle>
+          <DialogTitle className="sr-only">{translate("header.profile")}</DialogTitle>
           <DialogDescription className="sr-only">
-            Coordonnées de votre compte, thème de l&apos;interface et déconnexion.
+            {translate("t.coordonneesDeVotreCompteThemeDeLInterfaceEtDeconnexi")}
           </DialogDescription>
 
           <div className="flex flex-wrap items-center gap-[15px] border-b border-border px-5 py-[22px] sm:px-[26px]">
@@ -229,9 +229,9 @@ export function AppHeader({ onOpenMobileMenu, onOpenSearch, onOpenGuide, onOpenW
             >
               {theme === "dark" ? <Sun className="h-5 w-5 shrink-0 text-muted-foreground" /> : <Moon className="h-5 w-5 shrink-0 text-muted-foreground" />}
               <span className="min-w-0 flex-1 text-[12.5px] font-medium text-foreground">
-                Thème de l&apos;interface — {theme === "dark" ? "Sombre" : "Clair"}
+                {translate("t.themeDeLInterface")} {theme === "dark" ? translate("t.sombre") : translate("t.clair")}
               </span>
-              <span className="shrink-0 text-[12px] font-semibold text-link">Basculer</span>
+              <span className="shrink-0 text-[12px] font-semibold text-link">{translate("t.basculer")}</span>
             </button>
           </div>
 
@@ -253,7 +253,7 @@ export function AppHeader({ onOpenMobileMenu, onOpenSearch, onOpenGuide, onOpenW
                 className="flex h-[42px] items-center gap-1.5 rounded-[10px] border-[1.5px] border-border bg-surface px-4 text-[13px] font-semibold text-muted-foreground hover:border-foreground hover:text-foreground"
               >
                 <ShieldCheck className="h-[15px] w-[15px]" />
-                Sécurité & sessions
+                {translate("nav.account.security")}
               </button>
             </div>
           </div>

@@ -15,6 +15,7 @@ import { formatCurrency, formatDateTime } from "@/lib/format";
 import { isChoicePending } from "../utils";
 import type { SalesOrder, SalesOrderPayment } from "../types";
 import { usePermission } from "@/hooks/use-permission";
+import { remainingDue } from "@/lib/money";
 import { translate } from "@/i18n/translate";
 
 /**
@@ -37,16 +38,16 @@ export function SalesOrderPaymentsTab({ salesOrder }: { salesOrder: SalesOrder }
   const hasRefunds = refunded > 0;
 
   const columns: DataTableColumn<SalesOrderPayment>[] = [
-    { key: "direction", header: "Sens", render: (row) => <Badge tone={PAYMENT_DIRECTION_TONES[row.direction]}>{PAYMENT_DIRECTION_LABELS[row.direction]}</Badge> },
-    { key: "amount", header: "Montant", render: (row) => formatCurrency(row.amount, row.currency.code) },
+    { key: "direction", header: translate("col.direction"), render: (row) => <Badge tone={PAYMENT_DIRECTION_TONES[row.direction]}>{PAYMENT_DIRECTION_LABELS[row.direction]}</Badge> },
+    { key: "amount", header: translate("t.montant"), render: (row) => formatCurrency(row.amount, row.currency.code) },
     { key: "method", header: translate("col.method"), render: (row) => PAYMENT_METHOD_LABELS[row.payment_method] },
     { key: "reference", header: translate("col.externalRef"), render: (row) => row.external_reference ?? "—" },
     { key: "receipt", header: translate("col.receiptNumber"), render: (row) => row.receipt_number },
-    { key: "paid_at", header: "Date", render: (row) => formatDateTime(row.paid_at) },
+    { key: "paid_at", header: translate("col.date"), render: (row) => formatDateTime(row.paid_at) },
     {
       key: "status",
-      header: "Statut",
-      render: (row) => (row.is_voided ? <Badge tone="destructive">Annulé{row.voided_reason ? ` — ${row.voided_reason}` : ""}</Badge> : <Badge tone="success">{translate("t.actif")}</Badge>),
+      header: translate("col.status"),
+      render: (row) => (row.is_voided ? <Badge tone="destructive">{translate("t.annule")}{row.voided_reason ? ` — ${row.voided_reason}` : ""}</Badge> : <Badge tone="success">{translate("t.actif")}</Badge>),
     },
     {
       key: "actions",
@@ -56,7 +57,7 @@ export function SalesOrderPaymentsTab({ salesOrder }: { salesOrder: SalesOrder }
         <div className="flex justify-end gap-1">
           {row.receipt_id ? <PdfActions source={{ title: row.receipt_number, fileName: `${row.receipt_number}.pdf`, path: endpoints.invoices.pdf(row.receipt_id) }} /> : null}
           {row.is_voided || !canManage ? null : (
-            <Button variant="ghost" size="icon" title="Annuler ce mouvement" onClick={() => setToVoid(row)}>
+            <Button variant="ghost" size="icon" title={translate("tooltip.voidMovement")} onClick={() => setToVoid(row)}>
               <Ban className="h-4 w-4" />
             </Button>
           )}
@@ -66,7 +67,7 @@ export function SalesOrderPaymentsTab({ salesOrder }: { salesOrder: SalesOrder }
   ];
 
   const net = grossCollected - refunded;
-  const remaining = Math.max(0, Number(salesOrder.total_amount) - net - Number(salesOrder.credited_amount));
+  const remaining = remainingDue(Number(salesOrder.total_amount), net, Number(salesOrder.credited_amount), salesOrder.currency.code);
   /** Doc/spec_pages_commandes.md § « Onglet Paiements » — même formule de rappel que la maquette (NJ Global Trade Commandes.dc.html lignes 1871-1876). */
   const money = (value: number) => formatCurrency(value, salesOrder.currency.code);
   const choicePending = isChoicePending(salesOrder);
@@ -98,16 +99,16 @@ export function SalesOrderPaymentsTab({ salesOrder }: { salesOrder: SalesOrder }
         error={query.error}
         onRetry={() => query.refetch()}
         rowKey={(row) => row.id}
-        emptyTitle="Aucun mouvement"
+        emptyTitle={translate("t.aucunMouvement")}
       />
 
       <RecordPaymentDialog open={formOpen} onOpenChange={setFormOpen} salesOrder={salesOrder} />
       <ConfirmDialog
         open={Boolean(toVoid)}
         onOpenChange={(open) => !open && setToVoid(null)}
-        title="Annuler ce mouvement ?"
+        title={translate("t.annulerCeMouvement")}
         description={translate("t.leStatutDePaiementSeraRecalculeIrreversible")}
-        confirmLabel="Annuler le mouvement"
+        confirmLabel={translate("t.annulerLeMouvement")}
         requireReason
         isPending={voidMutation.isPending}
         onConfirm={(reason) => {

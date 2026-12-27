@@ -10,7 +10,7 @@ import { translate } from "@/i18n/translate";
 export const clientSchema = z
   .object({
     client_type: z.enum(["PARTICULIER", "ENTREPRISE"]),
-    full_name: z.string().min(1, "Le nom complet est requis.").max(255),
+    full_name: z.string().min(1, "t.leNomCompletEstRequis").max(255),
     legal_name: z.string().max(255).optional().or(z.literal("")),
     category_id: optionalId(),
     country_id: optionalId(),
@@ -33,7 +33,7 @@ export const clientSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["custom_commission_rate"],
-        message: "Requis lorsque la commission dérogatoire est activée.",
+        message: "t.requisLorsqueLaCommissionDerogatoireEstActivee",
       });
     } else if (values.custom_commission_rate < 0 || values.custom_commission_rate > 100) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["custom_commission_rate"], message: translate("form.error.percent") });

@@ -66,15 +66,15 @@ function ProductsPageContent() {
     setIsExporting(true);
     try {
       const response = await fetchAllPages((page) => productsApi.list({ ...filters, ...page }));
-      const ok = exportRows(format, `catalogue-${exportStamp()}`, "Catalogue produits", buildProductsListRows(response.data));
+      const ok = exportRows(format, `catalogue-${exportStamp()}`, translate("t.catalogueProduits"), buildProductsListRows(response.data));
       if (!ok) {
         toast.error(translate("t.leNavigateurABloqueLaFenetreAutorisezLesPopUps"));
         return;
       }
-      toast.success(`Export ${format} généré — ${response.data.length} référence(s).`);
+      toast.success(translate("t.exportXGenereXReferenceS", { a: format, b: response.data.length }));
       setExportOpen(false);
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Export impossible.");
+      toast.error(error instanceof ApiError ? error.message : translate("toast.exportImpossible"));
     } finally {
       setIsExporting(false);
     }
@@ -119,7 +119,7 @@ function ProductsPageContent() {
         row.is_sensitive ? (
           <Badge tone="destructive">
             <ShieldAlert className="mr-1 h-3 w-3" />
-            Sensible
+            {translate("col.sensitive")}
           </Badge>
         ) : (
           <span className="text-text-quaternary">—</span>
@@ -166,7 +166,7 @@ function ProductsPageContent() {
     <div className="space-y-6">
       <PageHeader
         title={translate("page.products.title")}
-        badges={typeof total === "number" ? <Badge tone="neutral">{total} référence{total > 1 ? "s" : ""}</Badge> : undefined}
+        badges={typeof total === "number" ? <Badge tone="neutral">{translate("t.xReferenceS", { a: total })}</Badge> : undefined}
         description={translate("page.products.desc")}
         actions={
           <ListPageActions
@@ -174,7 +174,7 @@ function ProductsPageContent() {
               <Button variant="outline" asChild>
                 <Link href={routes.products.categories}>
                   <FolderTree className="h-4 w-4" />
-                  Catégories
+                  {translate("nav.products.categories")}
                 </Link>
               </Button>
             }
@@ -194,7 +194,7 @@ function ProductsPageContent() {
 
       <div className="space-y-3">
         <div>
-          <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">Catalogue produits</p>
+          <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">{translate("t.catalogueProduits")}</p>
           <p className="text-xs text-text-tertiary">{translate("t.cliquezSurUnProduitPourOuvrirSaFicheComplete")}</p>
         </div>
         <DataTable
@@ -219,7 +219,7 @@ function ProductsPageContent() {
         onOpenChange={setExportOpen}
         title={translate("page.products.exportTitle")}
         subtitle={translate("export.subtitle")}
-        note={typeof query.data?.meta?.total === "number" ? `${query.data.meta.total} référence(s) seront exportées.` : undefined}
+        note={typeof query.data?.meta?.total === "number" ? translate("t.xReferenceSSerontExportees", { a: query.data.meta.total }) : undefined}
         defaultFormat="XLSX"
         isPending={isExporting}
         onSubmit={(format) => handleExport(format)}
@@ -229,7 +229,7 @@ function ProductsPageContent() {
         open={importOpen}
         onOpenChange={setImportOpen}
         title={translate("page.products.importTitle")}
-        entityLabel="produit(s)"
+        entityLabel={translate("t.produitS")}
         columns={PRODUCT_IMPORT_COLUMNS}
         templateName="modele-import-produits"
         createOne={makeImportProductRow(categoriesQuery.data ?? [])}
@@ -240,8 +240,8 @@ function ProductsPageContent() {
         open={Boolean(toDelete)}
         onOpenChange={(open) => !open && setToDelete(null)}
         title={translate("page.products.deleteTitle")}
-        description={toDelete ? `« ${toDelete.name} » sera archivé (soft delete) avec ses variantes.` : undefined}
-        confirmLabel="Supprimer"
+        description={toDelete ? translate("t.xSeraArchiveSoftDeleteAvecSesVariantes", { a: toDelete.name }) : undefined}
+        confirmLabel={translate("action.delete")}
         isPending={deleteMutation.isPending}
         onConfirm={() => {
           if (toDelete) deleteMutation.mutate(toDelete.id, { onSuccess: () => setToDelete(null) });

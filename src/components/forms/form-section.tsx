@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { translate } from "@/i18n/translate";
 
 /**
  * Section titrée d'un formulaire en modal/panneau (§ 2.3), calquée sur NJ
@@ -43,6 +44,7 @@ export function FormField({
 }: {
   label: string;
   htmlFor?: string;
+  /** Clé de traduction (schémas) ou texte déjà traduit (API). */
   error?: string;
   required?: boolean;
   span?: 1 | 2 | 3;
@@ -55,7 +57,7 @@ export function FormField({
         {required ? <span className="text-destructive"> *</span> : null}
       </label>
       {children}
-      {error ? <p role="alert" className="text-xs text-destructive">{error}</p> : null}
+      {error ? <p role="alert" className="text-xs text-destructive">{translate(error)}</p> : null}
     </div>
   );
 }

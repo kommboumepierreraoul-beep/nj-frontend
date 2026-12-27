@@ -30,9 +30,9 @@ import { translate } from "@/i18n/translate";
 const NONE = "__none__";
 
 const helpEntries = () => [
-  { field: translate("col.reference"), help: "Code interne unique du produit, ex. NJ-2024-001." },
+  { field: translate("col.reference"), help: translate("t.codeInterneUniqueDuProduitExNj2024001") },
   { field: "Slug", help: translate("t.genereDepuisLeNomModifiableDoitResterUnique") },
-  { field: "Produit sensible", help: translate("t.signaleUnProduitSoumisARestrictionDouaneReglementa") },
+  { field: translate("t.produitSensible"), help: translate("t.signaleUnProduitSoumisARestrictionDouaneReglementa") },
   { field: translate("field.uniteDeMesure"), help: translate("t.uniteParDefautUtiliseePourLesQuantitesDeCeProduitP") },
   { field: translate("t.quantiteMinimaleDeCommande"), help: translate("t.moqParDefautDuProduitPeutEtreSurchargeAuNiveauDeCh") },
 ];
@@ -123,7 +123,7 @@ export function ProductFormDialog({
       <DialogContent className="max-w-[760px]">
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader
-            title={isEdit ? "Modifier le produit" : "Nouveau produit"}
+            title={isEdit ? translate("t.modifierLeProduit") : translate("t.nouveauProduit")}
             actions={<HelpButton entries={helpEntries()} />}
             pending={isPending}
           />
@@ -187,7 +187,7 @@ export function ProductFormDialog({
 
             <FormSection title={translate("section.sensibilite")}>
               <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
-                <Label htmlFor="is_sensitive">Produit sensible</Label>
+                <Label htmlFor="is_sensitive">{translate("t.produitSensible")}</Label>
                 <Switch id="is_sensitive" checked={isSensitive} onCheckedChange={(value) => setValue("is_sensitive", value)} />
               </div>
               {isSensitive ? (
@@ -230,7 +230,7 @@ export function ProductFormDialog({
                       onChange={(value) => field.onChange(value || undefined)}
                       placeholder={translate("ph.selectionner")}
                       searchPlaceholder={translate("ph.rechercherUnPays")}
-                      clearLabel="Aucun"
+                      clearLabel={translate("t.aucun")}
                       options={(countries.data ?? []).map((country) => ({
                         value: String(country.id),
                         label: country.name,
@@ -259,7 +259,7 @@ export function ProductFormDialog({
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={isPending}>
-              {isEdit ? "Enregistrer" : translate("t.creerLeProduit")}
+              {isEdit ? translate("action.save") : translate("t.creerLeProduit")}
             </Button>
           </DialogFormFooter>
         </form>

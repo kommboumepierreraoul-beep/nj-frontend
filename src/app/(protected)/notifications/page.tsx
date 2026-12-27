@@ -66,7 +66,7 @@ function NotificationsPageContent() {
       width: "24px",
       render: (row) => (
         <span
-          title={row.is_read ? "Lue" : "Non lue"}
+          title={row.is_read ? translate("t.lue") : translate("t.nonLue")}
           className={cn("h-[9px] w-[9px] rounded-full border-[1.5px]", row.is_read ? "border-border-2 bg-transparent" : "border-accent bg-accent")}
         />
       ),
@@ -133,7 +133,7 @@ function NotificationsPageContent() {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumbs={[{ label: "Tableau de bord", href: routes.dashboard.home }, { label: "Mon espace" }, { label: "Toutes mes notifications" }]}
+        breadcrumbs={[{ label: translate("t.tableauDeBord"), href: routes.dashboard.home }, { label: translate("nav.group.monEspace") }, { label: translate("t.toutesMesNotifications") }]}
         title={translate("page.notifications.title")}
         badges={
           unreadCount > 0 ? (
@@ -144,7 +144,7 @@ function NotificationsPageContent() {
           ) : (
             <Badge tone="success">
               <CheckCircle2 className="mr-1 h-3 w-3" />
-              Tout est lu
+              {translate("t.toutEstLu")}
             </Badge>
           )
         }
@@ -153,11 +153,11 @@ function NotificationsPageContent() {
           <>
             <Button variant="outline" onClick={() => router.push(routes.notifications.preferences)}>
               <SlidersHorizontal className="h-4 w-4" />
-              Préférences
+              {translate("section.preferences")}
             </Button>
             <Button onClick={() => markAllRead.mutate()} disabled={!hasUnread || markAllRead.isPending}>
               <CheckCheck className="h-4 w-4" />
-              Tout marquer comme lu
+              {translate("t.toutMarquerCommeLu")}
             </Button>
           </>
         }
@@ -165,15 +165,14 @@ function NotificationsPageContent() {
 
       <InfoBanner>
         <span className="font-bold text-foreground">{translate("t.cesNotificationsRestentInternesALEquipe")} </span>
-        Aucune n&apos;est envoyée au client, y compris les alertes de relance : elles signalent qu&apos;une relance manuelle est à faire, depuis « Factures en attente » du tableau de bord, avec
-        votre propre message. Vous ne voyez et ne modifiez que vos propres notifications — aucun rôle n&apos;en change l&apos;affichage.
+        {translate("t.aucuneNEstEnvoyeeAuClientYComprisLesAlertesDeRelance")}
       </InfoBanner>
 
       <NotificationFilters filters={filters} onChange={(patch) => setFilters({ ...patch, page: 1 })} />
 
       <TableSection
         title={translate("page.notifications.section")}
-        hint={meta ? `${meta.total} notification${meta.total > 1 ? "s" : ""} correspondant aux filtres actifs — les plus récentes d'abord, ordre fixé par l'API.` : undefined}
+        hint={meta ? translate("t.xNotificationSCorrespondantAuxFiltresActifsLesPlusRe", { a: meta.total }) : undefined}
         action={
           <div className="flex items-center gap-2">
             <label className="text-[11.5px] font-medium text-muted-foreground">{translate("t.parPage")}</label>
@@ -212,7 +211,7 @@ function NotificationsPageContent() {
       <div className="flex items-start gap-2.5 px-0.5">
         <Clock className="mt-0.5 h-[17px] w-[17px] shrink-0 text-text-tertiary" />
         <p className="text-xs leading-relaxed text-text-tertiary text-pretty">
-          Compteur rafraîchi toutes les 45 secondes par sondage. Pas de notification poussée en temps réel dans ce lot — un délai de moins d&apos;une minute est normal.
+          {translate("t.compteurRafraichiToutesLes45SecondesParSondagePasDeN")}
         </p>
       </div>
     </div>

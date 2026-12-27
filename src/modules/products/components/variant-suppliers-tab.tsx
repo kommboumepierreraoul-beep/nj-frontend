@@ -22,9 +22,9 @@ export function VariantSuppliersTab({ productId, variantId }: { productId: strin
   const [toDelete, setToDelete] = useState<VariantSupplierLink | null>(null);
 
   const columns: DataTableColumn<VariantSupplierLink>[] = [
-    { key: "supplier", header: "Fournisseur", render: (row) => row.supplier.company_name },
-    { key: "sku", header: "SKU fournisseur", render: (row) => row.supplier_sku ?? "—" },
-    { key: "price", header: "Prix unitaire", render: (row) => formatCurrency(row.unit_price, row.currency.code) },
+    { key: "supplier", header: translate("col.supplier"), render: (row) => row.supplier.company_name },
+    { key: "sku", header: translate("field.skuFournisseur"), render: (row) => row.supplier_sku ?? "—" },
+    { key: "price", header: translate("field.prixUnitaire"), render: (row) => formatCurrency(row.unit_price, row.currency.code) },
     { key: "moq", header: "MOQ", render: (row) => row.moq ?? "—" },
     { key: "lead_time", header: translate("t.delaiJ"), render: (row) => row.lead_time_days ?? "—" },
     {
@@ -77,7 +77,7 @@ export function VariantSuppliersTab({ productId, variantId }: { productId: strin
             }}
           >
             <Plus className="h-4 w-4" />
-            Lier un fournisseur
+            {translate("t.lierUnFournisseur")}
           </Button>
         ) : null}
       </div>
@@ -88,7 +88,7 @@ export function VariantSuppliersTab({ productId, variantId }: { productId: strin
         onOpenChange={(open) => !open && setToDelete(null)}
         title={translate("t.supprimerCetteLiaison")}
         description={translate("t.cetteActionEstIrreversible")}
-        confirmLabel="Supprimer"
+        confirmLabel={translate("action.delete")}
         isPending={deleteMutation.isPending}
         onConfirm={() => {
           if (toDelete) deleteMutation.mutate(toDelete.id, { onSuccess: () => setToDelete(null) });

@@ -63,7 +63,7 @@ export default function ClientCategoriesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumbs={[{ label: "Clients", href: routes.clients.list }, { label: "Provenances" }]}
+        breadcrumbs={[{ label: "Clients", href: routes.clients.list }, { label: translate("nav.clients.provenances") }]}
         title={translate("page.clientCategories.title")}
         description={translate("page.clientCategories.desc")}
         actions={
@@ -75,7 +75,7 @@ export default function ClientCategoriesPage() {
               }}
             >
               <Plus className="h-4 w-4" />
-              Nouvelle catégorie
+              {translate("t.nouvelleCategorie")}
             </Button>
           ) : undefined
         }
@@ -101,10 +101,10 @@ export default function ClientCategoriesPage() {
         title={translate("page.productCategories.deleteTitle")}
         description={
           toDelete?.clients_count
-            ? `${toDelete.clients_count} client(s) y sont rattachés — la suppression sera refusée ; désactivez-la plutôt.`
+            ? translate("t.xClientSYSontRattachesLaSuppressionSeraRefuseeDesact", { a: toDelete.clients_count })
             : translate("t.cetteActionEstIrreversible")
         }
-        confirmLabel="Supprimer"
+        confirmLabel={translate("action.delete")}
         isPending={deleteMutation.isPending}
         onConfirm={() => {
           if (toDelete) deleteMutation.mutate(toDelete.id, { onSuccess: () => setToDelete(null) });

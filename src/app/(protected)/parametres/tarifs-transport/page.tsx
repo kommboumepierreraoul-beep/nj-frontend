@@ -62,12 +62,12 @@ export default function ShippingRatesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumbs={[{ label: "Tableau de bord", href: routes.dashboard.home }, { label: translate("nav.settings"), href: routes.settings.hub }, { label: "Tarifs de transport" }]}
+        breadcrumbs={[{ label: translate("t.tableauDeBord"), href: routes.dashboard.home }, { label: translate("nav.settings"), href: routes.settings.hub }, { label: translate("nav.settings.shippingRates") }]}
         title={translate("page.shippingRates.title")}
         badges={
           <>
             <Badge tone="neutral">{translate("t.commercial")}</Badge>
-            <Badge tone="success">{rates.filter((rate) => rate.is_active).length} actif(s)</Badge>
+            <Badge tone="success">{translate("t.xActifS", { a: rates.filter((rate) => rate.is_active).length })}</Badge>
           </>
         }
         description={translate("page.shippingRates.desc")}
@@ -75,7 +75,7 @@ export default function ShippingRatesPage() {
           canManage ? (
             <Button onClick={() => { setEditing(null); setFormOpen(true); }}>
               <Plus className="h-4 w-4" />
-              Nouveau palier
+              {translate("t.nouveauPalier")}
             </Button>
           ) : undefined
         }
@@ -91,7 +91,7 @@ export default function ShippingRatesPage() {
         onOpenChange={(open) => !open && setToDelete(null)}
         title={translate("page.commissions.deleteTitle")}
         description={translate("page.tags.deleteDesc")}
-        confirmLabel="Supprimer"
+        confirmLabel={translate("action.delete")}
         isPending={deleteMutation.isPending}
         onConfirm={() => { if (toDelete) deleteMutation.mutate(toDelete.id, { onSuccess: () => setToDelete(null) }); }}
       />

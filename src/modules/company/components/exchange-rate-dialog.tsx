@@ -69,7 +69,7 @@ export function ExchangeRateDialog({
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={addRate.isPending}>
-              Enregistrer le taux
+              {translate("t.enregistrerLeTaux")}
             </Button>
           </DialogFormFooter>
         </form>

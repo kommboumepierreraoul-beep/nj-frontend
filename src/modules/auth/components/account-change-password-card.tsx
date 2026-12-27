@@ -33,16 +33,16 @@ export function AccountChangePasswordCard() {
 
   return (
     <div className="rounded-[14px] border border-border bg-surface p-5">
-      <h2 className="text-sm font-semibold text-foreground">Changer mon mot de passe</h2>
+      <h2 className="text-sm font-semibold text-foreground">{translate("t.changerMonMotDePasse")}</h2>
       <p className="mt-1 text-xs text-muted-foreground">{translate("t.vosAutresSessionsSerontDeconnecteesApresLaModification")}</p>
       <form className="mt-4 space-y-4" onSubmit={handleSubmit((values) => mutation.mutate(values))} noValidate>
         <div className="space-y-1.5">
-          <Label htmlFor="current_password">Mot de passe actuel</Label>
+          <Label htmlFor="current_password">{translate("t.currentPassword")}</Label>
           <Input id="current_password" type="password" autoComplete="current-password" {...register("current_password")} />
           {errors.current_password && <p className="text-sm text-destructive">{errors.current_password.message}</p>}
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="password">Nouveau mot de passe</Label>
+          <Label htmlFor="password">{translate("t.newPassword")}</Label>
           <Input id="password" type="password" autoComplete="new-password" {...register("password")} />
           {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
         </div>
@@ -52,7 +52,7 @@ export function AccountChangePasswordCard() {
           {errors.password_confirmation && <p className="text-sm text-destructive">{errors.password_confirmation.message}</p>}
         </div>
         <Button type="submit" loading={mutation.isPending}>
-          {mutation.isPending ? "Enregistrement..." : translate("t.mettreAJour")}
+          {mutation.isPending ? translate("t.enregistrementEnCours") : translate("t.mettreAJour")}
         </Button>
       </form>
     </div>

@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { ImageOff, Upload, X } from "lucide-react";
 import { isFileTooLarge } from "@/lib/file-size";
 import { Button } from "@/components/ui/button";
+import { translate } from "@/i18n/translate";
 
 /**
  * Champ « logo/visuel » à téléversement réel de fichier — jamais une saisie
@@ -18,7 +19,7 @@ export function ImageUploadField({
   onChange,
   existingUrl,
   onRemoveExisting,
-  helpText = "PNG, JPG — 5 Mo maximum.",
+  helpText = translate("t.pngJpg5MoMaximum"),
   disabled,
 }: {
   /** Nouveau fichier choisi par l'utilisateur, pas encore envoyé. */
@@ -58,7 +59,7 @@ export function ImageUploadField({
         <div className="flex items-center gap-2">
           <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()} disabled={disabled}>
             <Upload className="mr-1.5 h-3.5 w-3.5" />
-            {hasImage ? "Remplacer" : "Choisir un fichier"}
+            {hasImage ? translate("t.remplacer") : translate("t.choisirUnFichier")}
           </Button>
           {hasImage ? (
             <Button
@@ -72,7 +73,7 @@ export function ImageUploadField({
               disabled={disabled}
             >
               <X className="mr-1 h-3.5 w-3.5" />
-              Retirer
+              {translate("t.retirer")}
             </Button>
           ) : null}
         </div>

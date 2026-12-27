@@ -24,16 +24,16 @@ import type { ProformaComparativeLevelDetails, ProformaComparativeProposalPayloa
 import { DocumentLanguageSelect, type DocumentLanguageChoice } from "./document-language-select";
 
 const LEVEL_LABELS: Record<string, string> = {
-  PREMIER_CHOIX: "Premier choix",
-  DEUXIEME_CHOIX: "Deuxième choix",
-  TROISIEME_CHOIX: "Troisième choix",
-  STANDARD: "Standard",
+  get PREMIER_CHOIX() { return translate("dashboard.variantLevel.PREMIER_CHOIX"); },
+  get DEUXIEME_CHOIX() { return translate("dashboard.variantLevel.DEUXIEME_CHOIX"); },
+  get TROISIEME_CHOIX() { return translate("dashboard.variantLevel.TROISIEME_CHOIX"); },
+  get STANDARD() { return translate("dashboard.variantLevel.STANDARD"); },
 };
 
 const LEVELS = [
-  { formKey: "premier_choix", apiKey: "PREMIER_CHOIX", title: "Premier choix — Premium" },
-  { formKey: "deuxieme_choix", apiKey: "DEUXIEME_CHOIX", title: "Deuxième choix — Meilleur compromis" },
-  { formKey: "troisieme_choix", apiKey: "TROISIEME_CHOIX", title: "Troisième choix — Volume négocié" },
+  { formKey: "premier_choix", apiKey: "PREMIER_CHOIX", get title() { return translate("t.premierChoixPremium"); } },
+  { formKey: "deuxieme_choix", apiKey: "DEUXIEME_CHOIX", get title() { return translate("t.deuxiemeChoixMeilleurCompromis"); } },
+  { formKey: "troisieme_choix", apiKey: "TROISIEME_CHOIX", get title() { return translate("t.troisiemeChoixVolumeNegocie"); } },
 ] as const;
 
 function linesToArray(text?: string): string[] | undefined {
@@ -259,7 +259,7 @@ function ComparativeProforma({ salesOrder }: { salesOrder: SalesOrder }) {
               ))}
             </div>
             <p className="mt-2 text-[11px] text-text-quaternary">
-              Renseignez ci-dessous les arguments par niveau — ils apparaissent en regard de chaque option sur le PDF comparatif.
+              {translate("t.renseignezCiDessousLesArgumentsParNiveauIlsApparaiss")}
             </p>
           </div>
         ) : null}
@@ -267,7 +267,7 @@ function ComparativeProforma({ salesOrder }: { salesOrder: SalesOrder }) {
         {LEVELS.map((level) => (
           <FormSection key={level.formKey} title={level.title} cols={1}>
             <FormField label={translate("field.pointsForts")} htmlFor={`${level.formKey}_points_forts`}>
-              <Textarea id={`${level.formKey}_points_forts`} {...register(`${level.formKey}_points_forts` as keyof ProformaComparativeSchema)} rows={2} placeholder={"Un point par ligne, ex.\nMeilleur rapport qualité/prix\nLivraison plus rapide"} />
+              <Textarea id={`${level.formKey}_points_forts`} {...register(`${level.formKey}_points_forts` as keyof ProformaComparativeSchema)} rows={2} placeholder={translate("ph.pointsFortsExemple")} />
             </FormField>
             <FormField label={translate("field.pointsDAttention")} htmlFor={`${level.formKey}_points_attention`}>
               <Textarea id={`${level.formKey}_points_attention`} {...register(`${level.formKey}_points_attention` as keyof ProformaComparativeSchema)} rows={2} placeholder={translate("ph.unPointParLigne")} />

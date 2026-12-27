@@ -1,7 +1,7 @@
 // Lancer : npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { areAmountsLocked, isChoicePending, isPastValidity, isSettledByCreditNote, lineMargin, netCollected, nextStatuses } from "./utils.ts";
+import { areAmountsLocked, isChoicePending, isPastValidity, lineMargin, netCollected, nextStatuses } from "./utils.ts";
 
 test("marge d'une ligne", () => {
   // 100 x 5000 - 10000 de remise - 100 x 20 x 85
@@ -19,15 +19,13 @@ test("statuts suivants et verrou des montants", () => {
   assert.equal(areAmountsLocked({ payments: [{ is_voided: true }, { is_voided: false }] }), true);
 });
 
-test("soldée par avoir : seulement si l'encaissé net ne couvre pas le total", () => {
+test("encaissé net : remboursements déduits, mouvements annulés exclus", () => {
   const payments = [
     { direction: "ENCAISSEMENT" as const, amount: 1000, is_voided: false },
     { direction: "REMBOURSEMENT" as const, amount: 200, is_voided: false },
     { direction: "ENCAISSEMENT" as const, amount: 500, is_voided: true },
   ];
   assert.equal(netCollected(payments), 800);
-  assert.equal(isSettledByCreditNote({ payment_status: "PAYEE", credited_amount: 200, total_amount: 1000, payments }), true);
-  assert.equal(isSettledByCreditNote({ payment_status: "PAYEE", credited_amount: 200, total_amount: 800, payments }), false);
 });
 
 test("validité : le dernier jour compte encore", () => {

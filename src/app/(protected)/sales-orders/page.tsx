@@ -72,15 +72,15 @@ function SalesOrdersPageContent() {
     try {
       const response = await fetchAllPages((page) => salesOrdersApi.list({ ...filters, ...page }));
       const rows = buildSalesOrdersListRows(response.data, values.with_totals ?? false);
-      const ok = exportRows(format, `commandes-${exportStamp()}`, "Liste des commandes", rows);
+      const ok = exportRows(format, `commandes-${exportStamp()}`, translate("t.listeDesCommandes"), rows);
       if (!ok) {
         toast.error(translate("t.leNavigateurABloqueLaFenetreAutorisezLesPopUps"));
         return;
       }
-      toast.success(`Export ${format} généré — ${response.data.length} commande(s).`);
+      toast.success(translate("t.exportXGenereXCommandeS", { a: format, b: response.data.length }));
       setExportOpen(false);
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Export impossible.");
+      toast.error(error instanceof ApiError ? error.message : translate("toast.exportImpossible"));
     } finally {
       setIsExporting(false);
     }
@@ -131,7 +131,7 @@ function SalesOrdersPageContent() {
     <div className="space-y-6">
       <PageHeader
         title={translate("page.salesOrders.title")}
-        badges={typeof query.data?.meta?.total === "number" ? <Badge tone="neutral">{query.data.meta.total} commande{query.data.meta.total > 1 ? "s" : ""}</Badge> : undefined}
+        badges={typeof query.data?.meta?.total === "number" ? <Badge tone="neutral">{translate("t.xCommandeS", { a: query.data.meta.total })}</Badge> : undefined}
         description={translate("page.salesOrders.desc")}
         actions={
           <ListPageActions
@@ -139,7 +139,7 @@ function SalesOrdersPageContent() {
               <Button variant="outline" asChild>
                 <Link href={routes.settings.commissions}>
                   <Percent className="h-4 w-4" />
-                  Barème de commission
+                  {translate("t.baremeDeCommission")}
                 </Link>
               </Button>
             }
@@ -176,8 +176,8 @@ function SalesOrdersPageContent() {
         onOpenChange={setExportOpen}
         title={translate("page.salesOrders.exportTitle")}
         subtitle={translate("export.subtitle")}
-        note={typeof query.data?.meta?.total === "number" ? `${query.data.meta.total} commande(s) seront exportées.` : undefined}
-        options={[{ key: "with_totals", label: "Ligne de totaux par devise", help: translate("t.eviteDAdditionnerDesDevisesDifferentes"), defaultChecked: true }]}
+        note={typeof query.data?.meta?.total === "number" ? translate("t.xCommandeSSerontExportees", { a: query.data.meta.total }) : undefined}
+        options={[{ key: "with_totals", label: translate("t.ligneDeTotauxParDevise"), help: translate("t.eviteDAdditionnerDesDevisesDifferentes"), defaultChecked: true }]}
         defaultFormat="XLSX"
         isPending={isExporting}
         onSubmit={handleExport}
@@ -187,8 +187,8 @@ function SalesOrdersPageContent() {
         open={Boolean(toDelete)}
         onOpenChange={(open) => !open && setToDelete(null)}
         title={translate("page.salesOrders.deleteTitle")}
-        description={toDelete ? `La commande « ${toDelete.reference} » sera définitivement supprimée.` : undefined}
-        confirmLabel="Supprimer"
+        description={toDelete ? translate("t.laCommandeXSeraDefinitivementSupprimee", { a: toDelete.reference }) : undefined}
+        confirmLabel={translate("action.delete")}
         isPending={deleteMutation.isPending}
         onConfirm={() => {
           if (toDelete) deleteMutation.mutate(toDelete.id, { onSuccess: () => setToDelete(null) });

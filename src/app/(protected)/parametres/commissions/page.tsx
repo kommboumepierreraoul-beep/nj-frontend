@@ -65,12 +65,12 @@ export default function CommissionRulesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumbs={[{ label: "Tableau de bord", href: routes.dashboard.home }, { label: translate("nav.settings"), href: routes.settings.hub }, { label: "Commissions" }]}
+        breadcrumbs={[{ label: translate("t.tableauDeBord"), href: routes.dashboard.home }, { label: translate("nav.settings"), href: routes.settings.hub }, { label: "Commissions" }]}
         title={translate("page.commissions.title")}
         badges={
           <>
             <Badge tone="neutral">{translate("t.commercial")}</Badge>
-            <Badge tone="success">{rules.filter((rule) => rule.is_active).length} actif(s)</Badge>
+            <Badge tone="success">{translate("t.xActifS", { a: rules.filter((rule) => rule.is_active).length })}</Badge>
           </>
         }
         description={translate("page.commissions.desc")}
@@ -78,7 +78,7 @@ export default function CommissionRulesPage() {
           canManage ? (
             <Button onClick={() => { setEditing(null); setFormOpen(true); }}>
               <Plus className="h-4 w-4" />
-              Nouveau palier
+              {translate("t.nouveauPalier")}
             </Button>
           ) : undefined
         }
@@ -92,7 +92,7 @@ export default function CommissionRulesPage() {
         onOpenChange={(open) => !open && setToDelete(null)}
         title={translate("page.commissions.deleteTitle")}
         description={translate("page.commissions.deleteDesc")}
-        confirmLabel="Supprimer"
+        confirmLabel={translate("action.delete")}
         isPending={deleteMutation.isPending}
         onConfirm={() => { if (toDelete) deleteMutation.mutate(toDelete.id, { onSuccess: () => setToDelete(null) }); }}
       />

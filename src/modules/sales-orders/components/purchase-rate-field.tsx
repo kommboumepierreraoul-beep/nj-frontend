@@ -26,8 +26,8 @@ export function PurchaseRateField({ index, purchaseCurrency, orderCurrency, clie
   const path = `items.${index}.purchase_exchange_rate` as const;
   const quote = usePurchaseQuote(purchaseCurrency?.id, orderCurrency?.id, clientId);
   const applied = toNumber(quote.data?.applied_rate);
-  // Huit décimales : ce que la ligne conserve.
-  const proposed = applied === null ? null : Number(applied.toFixed(8));
+  // Dix décimales : ce que la ligne conserve.
+  const proposed = applied === null ? null : Number(applied.toFixed(10));
   const settled = quote.isSuccess || quote.isError;
   const lastProposal = useRef<number | null>(null);
   const current = toNumber(useWatch({ control, name: path }));

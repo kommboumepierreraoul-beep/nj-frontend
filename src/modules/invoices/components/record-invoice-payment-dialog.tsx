@@ -16,6 +16,7 @@ import { PAYMENT_METHOD_LABELS } from "@/modules/sales-orders/badges";
 import type { Invoice } from "../types";
 import { applyApiErrors } from "@/lib/http/form-errors";
 import { localDateTime } from "@/lib/form-values";
+import { amountStep } from "@/lib/money";
 import { translate } from "@/i18n/translate";
 
 /**
@@ -72,7 +73,7 @@ export function RecordInvoicePaymentDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[560px]">
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
-          <DialogFormHeader title={`Paiement — ${invoice.invoice_number}`} pending={mutation.isPending} />
+          <DialogFormHeader title={translate("t.paiementX", { a: invoice.invoice_number })} pending={mutation.isPending} />
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
             {isCancelled ? <p className="text-xs text-muted-foreground">{translate("payment.cancelledOrder")}</p> : null}
             <FormSection cols={2}>
@@ -94,7 +95,7 @@ export function RecordInvoicePaymentDialog({
                 />
               </FormField>
               <FormField label={`${translate("field.montant")} (${invoice.currency.code})`} htmlFor="amount" required error={errors.amount?.message}>
-                <Input id="amount" type="number" step="0.01" min={0.01} {...register("amount")} />
+                <Input id="amount" type="number" step={amountStep(invoice.currency.code)} min={amountStep(invoice.currency.code)} {...register("amount")} />
               </FormField>
               <FormField label={translate("field.methodeDePaiement")} htmlFor="payment_method" required error={errors.payment_method?.message}>
                 <Controller

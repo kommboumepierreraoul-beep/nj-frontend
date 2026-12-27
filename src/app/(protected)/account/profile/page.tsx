@@ -42,27 +42,27 @@ export default function AccountProfilePage() {
           </div>
           <div>
             <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{translate("t.methodeDeConnexion")}</dt>
-            <dd className="mt-0.5 text-sm text-foreground">{user.google_id ? "Google + mot de passe" : "Mot de passe"}</dd>
+            <dd className="mt-0.5 text-sm text-foreground">{user.google_id ? translate("t.googleMotDePasse") : translate("field.motDePasseSimple")}</dd>
           </div>
           <div>
             <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{translate("t.derniereConnexion")}</dt>
             <dd className="mt-0.5 text-sm text-foreground">{user.last_login_at ? formatDateTime(user.last_login_at) : "—"}</dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Membre depuis</dt>
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{translate("t.membreDepuis")}</dt>
             <dd className="mt-0.5 text-sm text-foreground">{formatDateTime(user.created_at)}</dd>
           </div>
         </dl>
 
         <p className="mt-4 text-xs text-muted-foreground">
-          L&apos;email n&apos;est modifiable que par un administrateur depuis la fiche utilisateur — contactez-en un si vous devez le changer.
+          {translate("t.lEmailNEstModifiableQueParUnAdministrateurDepuisLaFi")}
         </p>
 
         <div className="mt-5 border-t border-border pt-5">
           <Button asChild variant="outline">
             <Link href={routes.account.security}>
               <ShieldCheck className="h-4 w-4" />
-              Gérer la sécurité
+              {translate("t.gererLaSecurite")}
             </Link>
           </Button>
         </div>

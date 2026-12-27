@@ -84,7 +84,7 @@ export default function ContactChannelsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumbs={[{ label: "Clients", href: routes.clients.list }, { label: "Canaux de contact" }]}
+        breadcrumbs={[{ label: "Clients", href: routes.clients.list }, { label: translate("t.canauxDeContact") }]}
         title={translate("page.contactChannels.title")}
         description={translate("page.contactChannels.desc")}
         actions={
@@ -96,7 +96,7 @@ export default function ContactChannelsPage() {
               }}
             >
               <Plus className="h-4 w-4" />
-              Nouveau canal
+              {translate("t.nouveauCanal")}
             </Button>
           ) : undefined
         }
@@ -121,10 +121,10 @@ export default function ContactChannelsPage() {
         title={translate("page.contactChannels.deleteTitle")}
         description={
           toDelete?.contacts_count
-            ? `${toDelete.contacts_count} contact(s) l'utilisent encore — la suppression sera refusée ; désactivez-le plutôt.`
+            ? translate("t.xContactSLUtilisentEncoreLaSuppressionSeraRefuseeDes", { a: toDelete.contacts_count })
             : translate("t.cetteActionEstIrreversible")
         }
-        confirmLabel="Supprimer"
+        confirmLabel={translate("action.delete")}
         isPending={deleteMutation.isPending}
         onConfirm={() => {
           if (toDelete) deleteMutation.mutate(toDelete.id, { onSuccess: () => setToDelete(null) });

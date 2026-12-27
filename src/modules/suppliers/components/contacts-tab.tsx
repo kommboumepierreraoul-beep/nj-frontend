@@ -22,8 +22,8 @@ export function ContactsTab({ supplierId }: { supplierId: string }) {
   const [toDelete, setToDelete] = useState<SupplierContact | null>(null);
 
   const columns: DataTableColumn<SupplierContact>[] = [
-    { key: "name", header: "Nom complet", render: (row) => row.full_name },
-    { key: "role", header: "Fonction", render: (row) => row.role_title ?? "—" },
+    { key: "name", header: translate("field.nomComplet"), render: (row) => row.full_name },
+    { key: "role", header: translate("field.fonction"), render: (row) => row.role_title ?? "—" },
     { key: "phone", header: translate("badge.suppliers.communicationChannel.PHONE"), render: (row) => row.phone ?? "—" },
     { key: "wechat", header: "WeChat", render: (row) => row.wechat_id ?? "—" },
     { key: "email", header: "E-mail", render: (row) => row.email ?? "—" },
@@ -58,7 +58,7 @@ export function ContactsTab({ supplierId }: { supplierId: string }) {
           canManage ? (
             <Button size="sm" onClick={() => { setEditing(null); setFormOpen(true); }}>
               <Plus className="h-4 w-4" />
-              Ajouter un contact
+              {translate("t.ajouterUnContact")}
             </Button>
           ) : undefined
         }
@@ -71,8 +71,8 @@ export function ContactsTab({ supplierId }: { supplierId: string }) {
           error={query.error}
           onRetry={() => query.refetch()}
           rowKey={(row) => row.id}
-          emptyTitle="Aucun contact"
-          emptyDescription="Ajoutez l'interlocuteur principal de ce fournisseur."
+          emptyTitle={translate("t.aucunContact")}
+          emptyDescription={translate("t.ajoutezLInterlocuteurPrincipalDeCeFournisseur")}
           className="rounded-t-none border-0"
         />
       </TableSection>
@@ -80,9 +80,9 @@ export function ContactsTab({ supplierId }: { supplierId: string }) {
       <ConfirmDialog
         open={Boolean(toDelete)}
         onOpenChange={(open) => !open && setToDelete(null)}
-        title="Supprimer ce contact ?"
+        title={translate("t.supprimerCeContact")}
         description={translate("t.cetteActionEstIrreversible")}
-        confirmLabel="Supprimer"
+        confirmLabel={translate("action.delete")}
         isPending={deleteMutation.isPending}
         onConfirm={() => { if (toDelete) deleteMutation.mutate(toDelete.id, { onSuccess: () => setToDelete(null) }); }}
       />

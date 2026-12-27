@@ -16,7 +16,7 @@ export function useMarkNotificationRead() {
   return useMutation({
     mutationFn: (id: string) => notificationsApi.markRead(id),
     onSuccess: () => invalidate(queryClient),
-    onError: (error) => toast.error(error instanceof ApiError ? error.message : "Impossible de marquer cette notification comme lue."),
+    onError: (error) => toast.error(error instanceof ApiError ? error.message : translate("t.impossibleDeMarquerCetteNotificationCommeLue")),
   });
 }
 

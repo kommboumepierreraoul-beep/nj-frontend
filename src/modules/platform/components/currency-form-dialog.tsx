@@ -67,7 +67,7 @@ export function CurrencyFormDialog({
       <DialogContent className="max-w-[480px] p-0">
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
           <DialogFormHeader
-            title={isEdit ? "Modifier la devise" : "Nouvelle devise"}
+            title={isEdit ? translate("t.modifierLaDevise") : translate("platform.newCurrency")}
             subtitle={translate("t.leCodeIso3LettresPivot")}
             pending={isPending}
           />
@@ -94,13 +94,13 @@ export function CurrencyFormDialog({
               </div>
             </FormSection>
             <p className="text-xs text-muted-foreground">
-              Définir une devise par défaut retire automatiquement ce statut à l&apos;ancienne. Une devise déjà utilisée (commandes, factures, prix fournisseurs) ne peut pas être supprimée — désactivez-la.
+              {translate("platform.defaultCurrencyHint")}
             </p>
           </div>
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={isPending}>
-              {isEdit ? "Enregistrer" : translate("t.creer")}
+              {isEdit ? translate("action.save") : translate("t.creer")}
             </Button>
           </DialogFormFooter>
         </form>

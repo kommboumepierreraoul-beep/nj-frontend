@@ -99,7 +99,7 @@ export function Combobox({
             <span
               role="button"
               tabIndex={-1}
-              aria-label="Effacer"
+              aria-label={translate("t.effacer")}
               onClick={(event) => {
                 event.stopPropagation();
                 onValueChange(undefined);
@@ -136,7 +136,7 @@ export function Combobox({
         <div className="max-h-[240px] overflow-y-auto py-1">
           {filtered.length === 0 ? (
             <div className="px-3 py-6 text-center text-[12.5px] text-muted-foreground">
-              {loading ? "Recherche…" : emptyText}
+              {loading ? translate("t.recherche") : emptyText}
             </div>
           ) : (
             filtered.map((option) => {

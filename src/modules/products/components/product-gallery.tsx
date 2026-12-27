@@ -97,7 +97,7 @@ export function ProductGallery({ productId }: { productId: string }) {
             </button>
             <button
               type="button"
-              title="Visuel suivant"
+              title={translate("t.visuelSuivant")}
               onClick={() => {
                 setAutoplay(false);
                 setIndex((index + 1) % images.length);
@@ -116,7 +116,7 @@ export function ProductGallery({ productId }: { productId: string }) {
               current.is_primary ? "bg-accent text-accent-foreground" : "bg-[#111111]/62 text-white",
             )}
           >
-            {current.is_primary ? "VISUEL PRINCIPAL" : `VISUEL ${index + 1}`}
+            {current.is_primary ? "VISUEL PRINCIPAL" : translate("t.visuelX", { a: index + 1 })}
           </div>
         ) : null}
       </div>
@@ -140,7 +140,7 @@ export function ProductGallery({ productId }: { productId: string }) {
 
       {images.length ? (
         <div className="flex flex-col gap-2 border-t border-border pt-3">
-          <p className="text-[9.5px] font-semibold tracking-[0.13em] text-muted-foreground uppercase">Tous les visuels · {images.length}</p>
+          <p className="text-[9.5px] font-semibold tracking-[0.13em] text-muted-foreground uppercase">{translate("t.tousLesVisuels")} {images.length}</p>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-2">
             {images.map((image, i) => (
               <button
@@ -161,7 +161,7 @@ export function ProductGallery({ productId }: { productId: string }) {
                   <img src={image.url} alt="" className="h-full w-full object-cover" />
                 </span>
                 <span className={cn("truncate text-[9.5px] font-semibold", i === index ? "text-link" : "text-text-tertiary")}>
-                  {image.is_primary ? "Principal" : `Visuel ${i + 1}`}
+                  {image.is_primary ? translate("t.principal") : translate("t.visuelX2", { a: i + 1 })}
                 </span>
               </button>
             ))}
@@ -169,7 +169,7 @@ export function ProductGallery({ productId }: { productId: string }) {
         </div>
       ) : (
         <p className="text-[11.5px] leading-[1.45] text-text-quaternary">
-          Aucun visuel n&apos;est encore rattaché à ce produit. Ajoutez-en depuis l&apos;onglet « Pièces jointes » ci-dessous.
+          {translate("t.aucunVisuelNEstEncoreRattacheACeProduitAjoutezEnDepu")}
         </p>
       )}
     </div>

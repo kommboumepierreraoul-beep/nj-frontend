@@ -41,7 +41,7 @@ export function AdjustValueSegmentDialog({
           <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
             <p className="text-[15px] font-bold tracking-[-0.01em] text-foreground text-pretty">{translate("t.ajusterLeSegmentDeValeur")}</p>
             <p className="text-[13.5px] leading-[1.55] text-muted-foreground text-pretty">
-              Cette valeur est normalement recalculée automatiquement à partir du chiffre d&apos;affaires cumulé. Réservez cette action au débogage.
+              {translate("t.cetteValeurEstNormalementRecalculeeAutomatiquementAP")}
             </p>
           </div>
         </div>

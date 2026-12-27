@@ -57,8 +57,8 @@ function InvoicesRegistryPageContent() {
     fetchAll: async () => (await fetchAllPages((page) => invoicesApi.registry({ ...filters, ...page }))).data,
     buildRows: buildInvoicesListRows,
     fileBase: "factures",
-    title: "Registre des documents",
-    entityLabel: "document(s)",
+    title: translate("t.registreDesDocuments"),
+    entityLabel: translate("t.documentS"),
   });
 
   const columns: DataTableColumn<Invoice>[] = [
@@ -79,7 +79,7 @@ function InvoicesRegistryPageContent() {
         <div className="flex flex-col gap-1">
           <Badge tone={INVOICE_DOCUMENT_TYPE_TONES[row.document_type]}>{INVOICE_DOCUMENT_TYPE_LABELS[row.document_type]}</Badge>
           {row.document_type === "FACTURE" ? <Badge tone="success">{translate("t.payeIntegralement")}</Badge> : null}
-          {row.credits ? <Badge tone="neutral">Crédite {row.credits.invoice_number}</Badge> : null}
+          {row.credits ? <Badge tone="neutral">{translate("t.credite")} {row.credits.invoice_number}</Badge> : null}
         </div>
       ),
     },
@@ -89,7 +89,7 @@ function InvoicesRegistryPageContent() {
       render: (row) => (
         <div className="flex flex-col gap-0.5">
           <Badge tone={INVOICE_STATUS_TONES[row.status]}>{INVOICE_STATUS_LABELS[row.status]}</Badge>
-          {row.sent_at ? <span className="text-[10px] text-muted-foreground">Envoyé le {formatDateTime(row.sent_at)}</span> : null}
+          {row.sent_at ? <span className="text-[10px] text-muted-foreground">{translate("t.envoyeLe")} {formatDateTime(row.sent_at)}</span> : null}
         </div>
       ),
     },
@@ -127,9 +127,9 @@ function InvoicesRegistryPageContent() {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumbs={[{ label: "Tableau de bord", href: routes.dashboard.home }, { label: "Factures" }]}
+        breadcrumbs={[{ label: translate("t.tableauDeBord"), href: routes.dashboard.home }, { label: translate("nav.invoices") }]}
         title={translate("page.invoices.title")}
-        badges={typeof query.data?.meta?.total === "number" ? <Badge tone="neutral">{query.data.meta.total} document(s)</Badge> : undefined}
+        badges={typeof query.data?.meta?.total === "number" ? <Badge tone="neutral">{query.data.meta.total} {translate("t.documentS")}</Badge> : undefined}
         description={translate("page.invoices.desc")}
         actions={<ListPageActions onExport={() => exportState.setOpen(true)} busy={exportState.isExporting} />}
       />
@@ -155,7 +155,7 @@ function InvoicesRegistryPageContent() {
         onOpenChange={exportState.setOpen}
         title={translate("page.invoices.exportTitle")}
         subtitle={translate("export.subtitle")}
-        note={typeof query.data?.meta?.total === "number" ? `${query.data.meta.total} document(s) seront exportés.` : undefined}
+        note={typeof query.data?.meta?.total === "number" ? translate("t.xDocumentSSerontExportes", { a: query.data.meta.total }) : undefined}
         defaultFormat="XLSX"
         isPending={exportState.isExporting}
         onSubmit={(format) => exportState.run(format)}

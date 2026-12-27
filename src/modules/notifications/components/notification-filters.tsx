@@ -61,7 +61,7 @@ export function NotificationFilters({ filters, onChange }: { filters: Notificati
         </div>
 
         <div className="space-y-1.5">
-          <Label>Statut de lecture</Label>
+          <Label>{translate("t.statutDeLecture")}</Label>
           <Select value={filters.read || "ALL"} onValueChange={(value) => onChange({ read: value === "ALL" ? undefined : (value as "true" | "false") })}>
             <SelectTrigger className="w-[160px]">
               <SelectValue placeholder={translate("ph.toutes")} />
@@ -82,15 +82,14 @@ export function NotificationFilters({ filters, onChange }: { filters: Notificati
           disabled={!hasActiveFilters}
           className="flex h-[46px] shrink-0 items-center rounded-[10px] border-[1.5px] border-border bg-surface px-3.5 text-[13px] font-semibold text-muted-foreground hover:border-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
         >
-          Réinitialiser
+          {translate("t.reinitialiser")}
         </button>
       </div>
 
       <div className="flex items-start gap-2.5 border-t border-border pt-3">
         <Info className="mt-px h-[15px] w-[15px] shrink-0 text-link" />
         <p className="text-xs leading-relaxed text-text-tertiary text-pretty">
-          Les trois filtres sont des listes fermées : les valeurs hors énumération sont refusées par l&apos;API, elles ne sont donc pas proposées. Ils se combinent entre eux et remettent la
-          pagination en première page.
+          {translate("notifications.filtersHint")}
         </p>
       </div>
     </div>

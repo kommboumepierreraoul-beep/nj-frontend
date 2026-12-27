@@ -1,13 +1,13 @@
 import { z } from "zod";
 
 export const organizationSchema = z.object({
-  name: z.string().min(1, "Le nom est obligatoire.").max(255),
-  document_prefix: z.string().regex(/^[A-Z0-9]{1,10}$/, "1 à 10 lettres majuscules ou chiffres."),
-  default_currency_id: z.string({ message: "La devise est requise." }).uuid({ message: "La devise est requise." }),
+  name: z.string().min(1, "t.leNomEstObligatoire").max(255),
+  document_prefix: z.string().regex(/^[A-Z0-9]{1,10}$/, "t.1A10LettresMajusculesOuChiffres"),
+  default_currency_id: z.string({ message: "t.laDeviseEstRequise" }).uuid({ message: "t.laDeviseEstRequise" }),
 });
 
 export const newOrganizationSchema = organizationSchema.extend({
-  owner_name: z.string().min(1, "Le nom du propriétaire est obligatoire.").max(255),
+  owner_name: z.string().min(1, "t.leNomDuProprietaireEstObligatoire").max(255),
   owner_email: z.string().email("Format d'email invalide.").max(255),
 });
 

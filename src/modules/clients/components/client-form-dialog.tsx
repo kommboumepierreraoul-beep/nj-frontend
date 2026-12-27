@@ -27,11 +27,11 @@ import { clearedToNull } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
 
 const helpEntries = () => [
-  { field: "Nom complet", help: "Nom de la personne, ou raison sociale si le client est une entreprise. Requis." },
-  { field: translate("t.categorie"), help: "Provenance du client (Ecom-Rich, Direct…). Facultative, peut rester vide." },
+  { field: translate("field.nomComplet"), help: translate("t.nomDeLaPersonneOuRaisonSocialeSiLeClientEstUneEntrep") },
+  { field: translate("t.categorie"), help: translate("t.provenanceDuClientEcomRichDirectFacultativePeutReste") },
   { field: translate("t.devisePreferee"), help: translate("t.deviseUtiliseeParDefautPourCeClientSiNonRenseignee") },
   { field: translate("field.recommandePar"), help: translate("t.clientParrainPourLaCategorieRecommandationRecherch") },
-  { field: "Mode de facturation", help: translate("t.commissionVisiblePrixEtCommissionSeparesSurLePdfPr") },
+  { field: translate("field.modeDeFacturation"), help: translate("t.commissionVisiblePrixEtCommissionSeparesSurLePdfPr") },
   { field: translate("t.commissionDerogatoire"), help: translate("t.activeUnTauxOuForfaitDeCommissionPropreACeClientDi") },
   { field: translate("field.validiteProformaJours"), help: translate("t.remplaceLeDefautDe7JoursSiRenseigne") },
 ];
@@ -134,7 +134,7 @@ export function ClientFormDialog({
       <DialogContent className="max-w-[760px]">
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader
-            title={isEdit ? "Modifier le client" : "Nouveau client"}
+            title={isEdit ? translate("t.modifierLeClient") : translate("t.nouveauClient")}
             actions={<HelpButton entries={helpEntries()} />}
             pending={isPending}
           />
@@ -161,7 +161,7 @@ export function ClientFormDialog({
                   )}
                 />
               </FormField>
-              <FormField label={clientType === "ENTREPRISE" ? "Raison sociale" : "Nom complet"} htmlFor="full_name" required error={errors.full_name?.message}>
+              <FormField label={clientType === "ENTREPRISE" ? translate("field.raisonSociale") : translate("field.nomComplet")} htmlFor="full_name" required error={errors.full_name?.message}>
                 <Input id="full_name" {...register("full_name")} />
               </FormField>
               <FormField label={translate("field.denominationLegale")} htmlFor="legal_name" span={2}>
@@ -342,7 +342,7 @@ export function ClientFormDialog({
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={isPending}>
-              {isEdit ? "Enregistrer" : translate("t.creerLeClient")}
+              {isEdit ? translate("action.save") : translate("t.creerLeClient")}
             </Button>
           </DialogFormFooter>
         </form>

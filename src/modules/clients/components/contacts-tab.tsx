@@ -24,7 +24,7 @@ export function ContactsTab({ clientId }: { clientId: string }) {
   const columns: DataTableColumn<ClientContact>[] = [
     {
       key: "channel",
-      header: "Canal",
+      header: translate("col.channel"),
       render: (row) => {
         const ChannelIcon = getChannelIcon(row.channel_type.icon);
         return (
@@ -35,7 +35,7 @@ export function ContactsTab({ clientId }: { clientId: string }) {
         );
       },
     },
-    { key: "value", header: "Valeur", render: (row) => row.value },
+    { key: "value", header: translate("col.value"), render: (row) => row.value },
     { key: "label", header: translate("field.precision"), render: (row) => row.label ?? "—" },
     {
       key: "preferred",
@@ -69,7 +69,7 @@ export function ContactsTab({ clientId }: { clientId: string }) {
         {canManage ? (
           <Button size="sm" onClick={() => { setEditing(null); setFormOpen(true); }}>
             <Plus className="h-4 w-4" />
-            Nouveau contact
+            {translate("t.nouveauContact")}
           </Button>
         ) : null}
       </div>
@@ -87,9 +87,9 @@ export function ContactsTab({ clientId }: { clientId: string }) {
       <ConfirmDialog
         open={Boolean(toDelete)}
         onOpenChange={(open) => !open && setToDelete(null)}
-        title="Supprimer ce contact ?"
+        title={translate("t.supprimerCeContact")}
         description={translate("t.cetteActionEstIrreversible")}
-        confirmLabel="Supprimer"
+        confirmLabel={translate("action.delete")}
         isPending={deleteMutation.isPending}
         onConfirm={() => {
           if (toDelete) deleteMutation.mutate(toDelete.id, { onSuccess: () => setToDelete(null) });

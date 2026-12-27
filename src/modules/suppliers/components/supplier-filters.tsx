@@ -85,7 +85,7 @@ export function SupplierFilters({ filters, onChange }: { filters: SupplierListFi
           onClick={() => onChange({ search: undefined, reliability: undefined, category_id: undefined, is_active: undefined, is_blacklisted: undefined })}
           className="flex h-[46px] shrink-0 items-center rounded-[10px] border-[1.5px] border-border bg-surface px-3.5 text-[13px] font-semibold text-muted-foreground hover:border-foreground hover:text-foreground"
         >
-          Réinitialiser
+          {translate("t.reinitialiser")}
         </button>
       </div>
     </div>

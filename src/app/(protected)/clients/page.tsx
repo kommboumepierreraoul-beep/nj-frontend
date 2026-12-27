@@ -77,10 +77,10 @@ function ClientsPageContent() {
         toast.error(translate("t.leNavigateurABloqueLaFenetreAutorisezLesPopUps"));
         return;
       }
-      toast.success(`Export ${format} généré — ${response.data.length} client(s).`);
+      toast.success(translate("t.exportXGenereXClientS", { a: format, b: response.data.length }));
       setExportOpen(false);
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Export impossible.");
+      toast.error(error instanceof ApiError ? error.message : translate("toast.exportImpossible"));
     } finally {
       setIsExporting(false);
     }
@@ -209,13 +209,13 @@ function ClientsPageContent() {
                 <Button variant="outline" asChild>
                   <Link href={routes.clients.categories}>
                     <Tag className="h-4 w-4" />
-                    Catégories
+                    {translate("nav.products.categories")}
                   </Link>
                 </Button>
                 <Button variant="outline" asChild>
                   <Link href={routes.clients.contactChannels}>
                     <Network className="h-4 w-4" />
-                    Canaux
+                    {translate("nav.clients.channels")}
                   </Link>
                 </Button>
               </>
@@ -256,7 +256,7 @@ function ClientsPageContent() {
         onOpenChange={setExportOpen}
         title={translate("page.clients.exportTitle")}
         subtitle={translate("export.subtitle")}
-        note={typeof query.data?.meta?.total === "number" ? `${query.data.meta.total} client(s) seront exportés.` : undefined}
+        note={typeof query.data?.meta?.total === "number" ? translate("t.xClientSSerontExportes", { a: query.data.meta.total }) : undefined}
         defaultFormat="XLSX"
         isPending={isExporting}
         onSubmit={(format) => handleExport(format)}
@@ -266,7 +266,7 @@ function ClientsPageContent() {
         open={importOpen}
         onOpenChange={setImportOpen}
         title={translate("page.clients.importTitle")}
-        entityLabel="client(s)"
+        entityLabel={translate("t.clientS")}
         columns={CLIENT_IMPORT_COLUMNS}
         templateName="modele-import-clients"
         createOne={makeImportClientRow(categoriesQuery.data ?? [])}
@@ -286,8 +286,8 @@ function ClientsPageContent() {
         open={Boolean(toDelete)}
         onOpenChange={(open) => !open && setToDelete(null)}
         title={translate("page.clients.deleteTitle")}
-        description={toDelete ? `« ${toDelete.full_name} » sera archivé (soft delete). Ses factures restent liées à l'enregistrement.` : undefined}
-        confirmLabel="Supprimer"
+        description={toDelete ? translate("t.xSeraArchiveSoftDeleteSesFacturesRestentLieesALEnreg", { a: toDelete.full_name }) : undefined}
+        confirmLabel={translate("action.delete")}
         isPending={deleteMutation.isPending}
         onConfirm={() => {
           if (toDelete) deleteMutation.mutate(toDelete.id, { onSuccess: () => setToDelete(null) });

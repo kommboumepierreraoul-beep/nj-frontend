@@ -6,9 +6,9 @@ import type { DashboardPeriod } from "../types";
 import { translate } from "@/i18n/translate";
 
 const OPTIONS: { value: DashboardPeriod; label: string }[] = [
-  { value: "day", label: "Jour" },
-  { value: "week", label: "Semaine" },
-  { value: "month", label: "Mois" },
+  { value: "day", get label() { return translate("t.jour"); } },
+  { value: "week", get label() { return translate("t.semaine"); } },
+  { value: "month", get label() { return translate("dashboard.export.month"); } },
 ];
 
 function todayIso() {
@@ -70,7 +70,7 @@ export function PeriodFilter({
         className="flex h-9 shrink-0 items-center gap-[7px] whitespace-nowrap rounded-[9px] border-[1.5px] border-border bg-surface px-3.5 text-[12.5px] font-semibold text-muted-foreground hover:border-foreground hover:text-foreground"
       >
         <RotateCcw className="h-[17px] w-[17px]" />
-        Période courante
+        {translate("t.periodeCourante")}
       </button>
     </div>
   );

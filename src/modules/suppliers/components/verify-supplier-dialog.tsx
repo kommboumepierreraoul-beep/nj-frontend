@@ -27,7 +27,7 @@ export function VerifySupplierDialog({ open, onOpenChange, supplierId }: { open:
           <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
             <p className="text-[15px] font-bold tracking-[-0.01em] text-foreground text-pretty">{translate("t.verifierLeFournisseur")}</p>
             <DialogDescription className="text-[13.5px] leading-[1.55] text-muted-foreground text-pretty">
-              Confirme la vérification du fournisseur selon la méthode sélectionnée ci-dessous.
+              {translate("t.confirmeLaVerificationDuFournisseurSelonLaMethodeSel")}
             </DialogDescription>
           </div>
         </div>

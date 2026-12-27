@@ -84,7 +84,7 @@ export default function ProductCategoriesPage() {
               <button
                 type="button"
                 onClick={() => toggleCollapsed(category.id)}
-                aria-label={collapsed ? `Déplier ${category.name}` : `Replier ${category.name}`}
+                aria-label={collapsed ? translate("t.deplierX", { a: category.name }) : translate("t.replierX", { a: category.name })}
                 aria-expanded={!collapsed}
                 className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-text-tertiary transition-colors hover:bg-surface-subtle hover:text-foreground"
               >
@@ -114,14 +114,14 @@ export default function ProductCategoriesPage() {
       header: translate("col.subcategories"),
       width: "170px",
       render: ({ category }) =>
-        category.children_count ? `${category.children_count} sous-catégorie${category.children_count > 1 ? "s" : ""}` : "—",
+        category.children_count ? translate("t.xSousCategorieS", { a: category.children_count }) : "—",
     },
     { key: "sort_order", header: translate("col.sortOrder"), width: "90px", align: "right", render: ({ category }) => category.sort_order },
     {
       key: "status",
       header: translate("col.status"),
       width: "110px",
-      render: ({ category }) => <Badge tone={category.is_active ? "success" : "neutral"}>{category.is_active ? "Active" : "Inactive"}</Badge>,
+      render: ({ category }) => <Badge tone={category.is_active ? "success" : "neutral"}>{category.is_active ? translate("t.active") : translate("value.inactiveF")}</Badge>,
     },
     {
       key: "actions",
@@ -156,7 +156,7 @@ export default function ProductCategoriesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumbs={[{ label: "Produits", href: routes.products.list }, { label: translate("nav.products.categories") }]}
+        breadcrumbs={[{ label: translate("nav.products"), href: routes.products.list }, { label: translate("nav.products.categories") }]}
         title={translate("page.productCategories.title")}
         description={translate("page.productCategories.desc")}
         actions={
@@ -168,7 +168,7 @@ export default function ProductCategoriesPage() {
               }}
             >
               <Plus className="h-4 w-4" />
-              Nouvelle catégorie
+              {translate("t.nouvelleCategorie")}
             </Button>
           ) : undefined
         }
@@ -203,7 +203,7 @@ export default function ProductCategoriesPage() {
             ? translate("t.desSousCategoriesOuDesProduitsYSontEncoreRattaches")
             : translate("t.cetteActionEstIrreversible")
         }
-        confirmLabel="Supprimer"
+        confirmLabel={translate("action.delete")}
         isPending={deleteMutation.isPending}
         onConfirm={() => {
           if (toDelete) deleteMutation.mutate(toDelete.id, { onSuccess: () => setToDelete(null) });

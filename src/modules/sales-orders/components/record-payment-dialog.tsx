@@ -17,6 +17,7 @@ import { PAYMENT_METHOD_LABELS } from "../badges";
 import type { SalesOrder } from "../types";
 import { applyApiErrors } from "@/lib/http/form-errors";
 import { localDateTime } from "@/lib/form-values";
+import { amountStep } from "@/lib/money";
 import { translate } from "@/i18n/translate";
 
 /**
@@ -82,7 +83,7 @@ export function RecordPaymentDialog({ open, onOpenChange, salesOrder }: { open: 
                 />
               </FormField>
               <FormField label={`${translate("field.montant")} (${salesOrder.currency.code})`} htmlFor="amount" required error={errors.amount?.message}>
-                <Input id="amount" type="number" step="0.01" min={0.01} {...register("amount")} />
+                <Input id="amount" type="number" step={amountStep(salesOrder.currency.code)} min={amountStep(salesOrder.currency.code)} {...register("amount")} />
               </FormField>
               <FormField label={translate("field.methodeDePaiement")} htmlFor="payment_method" required error={errors.payment_method?.message}>
                 <Controller

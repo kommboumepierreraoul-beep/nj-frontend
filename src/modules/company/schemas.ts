@@ -4,9 +4,9 @@ import { translate } from "@/i18n/translate";
 
 /** Formulaire « Identité de l'entreprise » + « Valeurs par défaut proforma » (miroir de CompanySettingsController::update). */
 export const companySettingsSchema = z.object({
-  legal_name: z.string().min(1, "La raison sociale est requise.").max(255),
+  legal_name: z.string().min(1, "t.laRaisonSocialeEstRequise").max(255),
   tagline: z.string().max(255).optional().or(z.literal("")),
-  address_line: z.string().min(1, "L'adresse est requise.").max(255),
+  address_line: z.string().min(1, "t.lAdresseEstRequise").max(255),
   representation_line: z.string().max(255).optional().or(z.literal("")),
   phone: z.string().max(255).optional().or(z.literal("")),
   whatsapp: z.string().max(255).optional().or(z.literal("")),
@@ -25,7 +25,7 @@ export type CompanySettingsSchema = z.infer<typeof companySettingsSchema>;
 export const PAYMENT_METHOD_TYPES = ["MOBILE_MONEY", "BANK_TRANSFER", "CASH", "OTHER"] as const;
 
 export const paymentMethodSchema = z.object({
-  label: z.string().min(1, "Le libellé est requis.").max(255),
+  label: z.string().min(1, "t.leLibelleEstRequis").max(255),
   method_type: z.enum(PAYMENT_METHOD_TYPES),
   account_number: z.string().max(255).optional().or(z.literal("")),
   account_holder: z.string().max(255).optional().or(z.literal("")),
@@ -42,10 +42,10 @@ export const currencySchema = z.object({
   code: z
     .string()
     .trim()
-    .length(3, "Code ISO à 3 lettres.")
+    .length(3, "t.codeIsoA3Lettres")
     .regex(/^[A-Za-z]{3}$/, "Lettres uniquement.")
     .transform((value) => value.toUpperCase()),
-  name: z.string().min(1, "Le nom est requis.").max(255),
+  name: z.string().min(1, "t.leNomEstRequis").max(255),
   symbol: z.string().max(10).optional().or(z.literal("")),
   is_default: z.boolean(),
   is_active: z.boolean(),
@@ -53,8 +53,8 @@ export const currencySchema = z.object({
 export type CurrencySchema = z.infer<typeof currencySchema>;
 
 export const exchangeRateSchema = z.object({
-  rate: z.coerce.number().gt(0, "Doit être strictement positif."),
-  effective_date: z.string().min(1, "La date d'effet est requise."),
+  rate: z.coerce.number().gt(0, "t.doitEtreStrictementPositif"),
+  effective_date: z.string().min(1, "t.laDateDEffetEstRequise"),
 });
 export type ExchangeRateSchema = z.infer<typeof exchangeRateSchema>;
 

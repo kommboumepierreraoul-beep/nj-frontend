@@ -10,9 +10,9 @@ import { z } from "zod";
  * chiffres valide, d'où une valeur requise plutôt qu'optionnelle.
  */
 export const clientCategorySchema = z.object({
-  code: z.string().min(1, "Le code est requis.").max(255),
-  label: z.string().min(1, "Le libellé est requis.").max(255),
-  badge_color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Format hexadécimal attendu, ex. #F5C518."),
+  code: z.string().min(1, "t.leCodeEstRequis").max(255),
+  label: z.string().min(1, "t.leLibelleEstRequis").max(255),
+  badge_color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "t.formatHexadecimalAttenduExF5c518"),
   description: z.string().optional().or(z.literal("")),
   sort_order: z.coerce.number().int().optional(),
   is_active: z.boolean(),

@@ -77,7 +77,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
     const clients = clientsQuery.data?.data ?? [];
     if (clients.length) {
       out.push({
-        title: "CLIENTS",
+        title: translate("t.clients"),
         rows: clients.map((client) => ({
           key: `client-${client.id}`,
           icon: <Users className="h-[18px] w-[18px]" />,
@@ -92,7 +92,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
     const products = productsQuery.data?.data ?? [];
     if (products.length) {
       out.push({
-        title: "PRODUITS",
+        title: translate("t.produits"),
         rows: products.map((product) => ({
           key: `product-${product.id}`,
           icon: <PackageSearch className="h-[18px] w-[18px]" />,
@@ -107,7 +107,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
     const suppliers = suppliersQuery.data?.data ?? [];
     if (suppliers.length) {
       out.push({
-        title: "FOURNISSEURS",
+        title: translate("t.fournisseurs"),
         rows: suppliers.map((supplier) => ({
           key: `supplier-${supplier.id}`,
           icon: <Building2 className="h-[18px] w-[18px]" />,
@@ -120,13 +120,13 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
     }
 
     const pageRows: SearchRow[] = [];
-    if ("tableau de bord".includes(q.toLowerCase())) {
+    if (translate("t.tableauDeBord").toLowerCase().includes(q.toLowerCase())) {
       pageRows.push({
         key: "page-dashboard",
         icon: <ShoppingBag className="h-[18px] w-[18px]" />,
         iconBg: "bg-accent-bg text-link",
-        title: "Tableau de bord",
-        sub: "Ouvrir le module",
+        title: translate("t.tableauDeBord"),
+        sub: translate("t.ouvrirLeModule"),
         onSelect: () => go(routes.dashboard.home),
       });
     }
@@ -135,13 +135,14 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
         if (!isNavItemVisible(item, user)) return;
         getVisibleChildren(item, user).forEach((child) => {
           if (!child.href) return;
-          if (!child.label.toLowerCase().includes(q.toLowerCase())) return;
+          const label = child.labelKey ? translate(child.labelKey) : child.label;
+          if (!label.toLowerCase().includes(q.toLowerCase())) return;
           pageRows.push({
             key: `page-${child.href}`,
             icon: <ShoppingBag className="h-[18px] w-[18px]" />,
             iconBg: "bg-accent-bg text-link",
-            title: child.label,
-            sub: "Ouvrir le module",
+            title: label,
+            sub: translate("t.ouvrirLeModule"),
             onSelect: () => go(child.href as string),
           });
         });
@@ -180,9 +181,9 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
               inputRef.current?.focus();
             }}
           >
-            <DialogPrimitive.Title className="sr-only">Recherche globale</DialogPrimitive.Title>
+            <DialogPrimitive.Title className="sr-only">{translate("header.search")}</DialogPrimitive.Title>
             <DialogPrimitive.Description className="sr-only">
-              Recherchez un client, un produit, un fournisseur ou un module.
+              {translate("t.recherchezUnClientUnProduitUnFournisseurOuUnModule")}
             </DialogPrimitive.Description>
 
             <div className="flex h-[62px] shrink-0 items-center gap-3 border-b border-border px-[18px]">
@@ -194,7 +195,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
                 onKeyDown={(event) => {
                   if (event.key === "Enter" && groups[0]?.rows[0]) groups[0].rows[0].onSelect();
                 }}
-                placeholder="Commande, client, produit, fournisseur…"
+                placeholder={translate("t.commandeClientProduitFournisseur")}
                 className="h-full min-w-0 flex-1 border-none bg-transparent text-[15px] font-medium text-foreground outline-none placeholder:text-text-quaternary"
               />
               <button
@@ -209,7 +210,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
             <div className="min-h-0 flex-1 overflow-y-auto p-2.5">
               {!enabled ? (
                 <div className="flex flex-col items-center gap-1.5 px-5 py-9 text-center">
-                  <p className="text-[12.5px] text-muted-foreground">Tapez pour chercher dans l&apos;application.</p>
+                  <p className="text-[12.5px] text-muted-foreground">{translate("t.tapezPourChercherDansLApplication")}</p>
                 </div>
               ) : (
                 groups.map((group) => (
@@ -245,7 +246,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
 
             <div className="flex shrink-0 items-center justify-between gap-4 border-t border-border bg-surface-subtle px-[18px] py-[11px]">
               <span className="text-[11.5px] text-text-tertiary">
-                {enabled ? (isSearching ? translate("search.loading") : translate("search.count", { n: resultCount, x: query })) : "Tapez pour chercher et naviguer entre les pages."}
+                {enabled ? (isSearching ? translate("search.loading") : translate("search.count", { n: resultCount, x: query })) : translate("t.tapezPourChercherEtNaviguerEntreLesPages")}
               </span>
               <span className="hidden text-[11.5px] font-medium text-text-quaternary sm:inline">{translate("t.entreePourOuvrirLePremierResultat")}</span>
             </div>

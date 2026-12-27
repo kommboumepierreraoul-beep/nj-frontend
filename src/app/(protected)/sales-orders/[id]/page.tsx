@@ -33,13 +33,14 @@ import {
   TRANSPORT_MODE_LABELS,
 } from "@/modules/sales-orders/badges";
 import { BILLING_MODE_LABELS } from "@/modules/clients/badges";
-import { isChoicePending, isPastValidity, isSettledByCreditNote, nextStatuses } from "@/modules/sales-orders/utils";
+import { isChoicePending, isPastValidity, netCollected, nextStatuses } from "@/modules/sales-orders/utils";
 import { usePermission } from "@/hooks/use-permission";
 import { routes } from "@/config/routes";
 import { formatCurrency, formatDate, formatDateTime, formatPercent } from "@/lib/format";
 import { exportRows, exportStamp, type ExportFormat } from "@/lib/export";
 import { ApiError } from "@/lib/http/api-error";
 import { cn } from "@/lib/utils";
+import { remainingDue } from "@/lib/money";
 import { translate } from "@/i18n/translate";
 import { localDate } from "@/lib/form-values";
 import { isUuid } from "@/lib/uuid";
@@ -86,7 +87,8 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
   const isValidityExpired = hasProforma && !isCancelled && salesOrder.payment_status !== "PAYEE" && isPastValidity(salesOrder.valid_until, localDate());
   const choicePending = isChoicePending(salesOrder);
   const amount = (value: number) => (choicePending ? translate("t.choixEnAttente") : formatCurrency(value, salesOrder.currency.code));
-  const isSoldedByCreditNote = isSettledByCreditNote(salesOrder);
+  // L'encaissé ne couvre pas à lui seul le total : un avoir a soldé la commande.
+  const isSoldedByCreditNote = salesOrder.payment_status === "PAYEE" && Number(salesOrder.credited_amount) > 0 && remainingDue(Number(salesOrder.total_amount), netCollected(salesOrder.payments), 0, salesOrder.currency.code) > 0;
   const daysLeft = daysUntil(salesOrder.valid_until);
 
   /** Doc/spec_pages_commandes.md § « Fiche commande » — un seul bandeau à la fois, priorité annulation > soldée par avoir > proforma expirée (NJ Global Trade Commandes.dc.html lignes 1793-1798). */
@@ -152,7 +154,7 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumbs={[{ label: "Commandes clients", href: routes.salesOrders.list }, { label: salesOrder.reference }]}
+        breadcrumbs={[{ label: translate("nav.salesOrders.list"), href: routes.salesOrders.list }, { label: salesOrder.reference }]}
         title={salesOrder.reference}
         badges={
           <>

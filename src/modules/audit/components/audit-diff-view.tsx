@@ -71,7 +71,7 @@ function ValueList({ title, values }: { title: string; values: Record<string, un
 
 function formatValue(value: unknown): string {
   if (value === null || value === undefined) return "—";
-  if (typeof value === "boolean") return value ? "Oui" : "Non";
+  if (typeof value === "boolean") return value ? translate("t.oui") : translate("t.non");
   if (typeof value === "object") return JSON.stringify(value);
   return String(value);
 }

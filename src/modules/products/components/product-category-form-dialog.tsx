@@ -23,7 +23,7 @@ import { translate } from "@/i18n/translate";
 const helpEntries = () => [
   { field: translate("field.categorieParente"), help: translate("t.laissezVidePourUneCategorieRacineUneCategorieNePeu") },
   { field: "Slug", help: translate("t.genereAutomatiquementDepuisLeNomModifiableDoitRest") },
-  { field: "Ordre d'affichage", help: "Détermine l'ordre dans l'arborescence, du plus petit au plus grand." },
+  { field: translate("field.ordreDAffichage"), help: translate("t.determineLOrdreDansLArborescenceDuPlusPetitAuPlusGra") },
 ];
 
 export function ProductCategoryFormDialog({
@@ -119,7 +119,7 @@ export function ProductCategoryFormDialog({
                       value={field.value}
                       onChange={field.onChange}
                       placeholder={translate("ph.categorieRacine")}
-                      clearLabel="Aucune (racine)"
+                      clearLabel={translate("t.aucuneRacine")}
                       excludeId={category?.id}
                     />
                   )}
@@ -164,7 +164,7 @@ export function ProductCategoryFormDialog({
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={isPending}>
-              {isEdit ? "Enregistrer" : translate("t.creer")}
+              {isEdit ? translate("action.save") : translate("t.creer")}
             </Button>
           </DialogFormFooter>
         </form>

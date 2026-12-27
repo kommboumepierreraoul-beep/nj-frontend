@@ -9,7 +9,7 @@ export const supplierEvaluationSchema = z.object({
   delay_respect_score: z.coerce.number().int().min(1).max(5),
   price_competitiveness_score: z.coerce.number().int().min(1).max(5),
   comment: z.string().optional().or(z.literal("")),
-  evaluated_at: z.string().min(1, "La date est requise."),
+  evaluated_at: z.string().min(1, "t.laDateEstRequise"),
 });
 
 export type SupplierEvaluationSchema = z.infer<typeof supplierEvaluationSchema>;

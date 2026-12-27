@@ -3,7 +3,7 @@ import { optionalId } from "@/lib/zod";
 
 /** Doc/spec_pages_fournisseurs.md § 1 — formulaire « Fournisseur ». */
 export const supplierSchema = z.object({
-  company_name: z.string().min(1, "La raison sociale est requise.").max(255),
+  company_name: z.string().min(1, "t.laRaisonSocialeEstRequise").max(255),
   legal_name: z.string().max(255).optional().or(z.literal("")),
   contact_name: z.string().max(255).optional().or(z.literal("")),
   phone: z.string().max(50).optional().or(z.literal("")),
@@ -39,7 +39,7 @@ export const blacklistSupplierSchema = z
   })
   .superRefine((values, ctx) => {
     if (values.is_blacklisted && !values.blacklist_reason) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["blacklist_reason"], message: "Requis lorsque la liste noire est activée." });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["blacklist_reason"], message: "t.requisLorsqueLaListeNoireEstActivee" });
     }
   });
 

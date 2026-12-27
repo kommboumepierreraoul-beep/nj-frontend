@@ -20,10 +20,10 @@ export function VariantPriceHistoryTab({ productId, variantId }: { productId: st
   const [formOpen, setFormOpen] = useState(false);
 
   const columns: DataTableColumn<VariantPriceHistoryEntry>[] = [
-    { key: "date", header: "Date d'effet", render: (row) => formatDate(row.effective_date) },
-    { key: "price", header: "Prix", render: (row) => formatCurrency(row.price, row.currency.code) },
-    { key: "source", header: "Source", render: (row) => <Badge tone="neutral">{PRICE_SOURCE_LABELS[row.source]}</Badge> },
-    { key: "supplier", header: "Fournisseur", render: (row) => row.supplier?.company_name ?? "—" },
+    { key: "date", header: translate("field.dateDEffet"), render: (row) => formatDate(row.effective_date) },
+    { key: "price", header: translate("field.prix"), render: (row) => formatCurrency(row.price, row.currency.code) },
+    { key: "source", header: translate("field.source"), render: (row) => <Badge tone="neutral">{PRICE_SOURCE_LABELS[row.source]}</Badge> },
+    { key: "supplier", header: translate("col.supplier"), render: (row) => row.supplier?.company_name ?? "—" },
     { key: "created_at", header: translate("t.enregistreLe"), render: (row) => formatDate(row.created_at) },
   ];
 
@@ -37,7 +37,7 @@ export function VariantPriceHistoryTab({ productId, variantId }: { productId: st
         {canManage ? (
           <Button size="sm" onClick={() => setFormOpen(true)}>
             <Plus className="h-4 w-4" />
-            Enregistrer un nouveau prix
+            {translate("t.enregistrerUnNouveauPrix")}
           </Button>
         ) : null}
       </div>

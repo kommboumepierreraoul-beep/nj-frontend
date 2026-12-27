@@ -20,7 +20,7 @@ import { translate } from "@/i18n/translate";
 
 const BILLING_MODE_LABELS: Record<string, string> = {
   COMMISSION_VISIBLE: "Commission visible",
-  PRIX_GLOBAL: "Prix global",
+  get PRIX_GLOBAL() { return translate("t.prixGlobal"); },
 };
 
 /** Doc/spec_pages_commandes.md § 1 « Formulaire Modifier la commande » — seuls les champs logistiques restent modifiables après création. */

@@ -82,7 +82,7 @@ export function ImportDialog({
       const text = await file.text();
       const parsed = parseCsv(text);
       if (parsed.headers.length === 0) {
-        setParseError("Le fichier est vide ou illisible.");
+        setParseError(translate("t.leFichierEstVideOuIllisible"));
         return;
       }
       const mapped = toRecords(parsed, columns);
@@ -94,7 +94,7 @@ export function ImportDialog({
       setRecords(mapped.records);
       setUnknownHeaders(mapped.unknownHeaders);
     } catch {
-      setParseError("Lecture du fichier impossible.");
+      setParseError(translate("t.lectureDuFichierImpossible"));
     }
   }
 
@@ -146,7 +146,7 @@ export function ImportDialog({
               />
               <Button type="button" variant="outline" onClick={() => inputRef.current?.click()} disabled={running}>
                 <FileUp className="h-4 w-4" />
-                {fileName ? "Choisir un autre fichier" : "Choisir un fichier CSV"}
+                {fileName ? translate("t.choisirUnAutreFichier") : translate("t.choisirUnFichierCsv")}
               </Button>
               <Button
                 type="button"
@@ -154,18 +154,18 @@ export function ImportDialog({
                 onClick={() => downloadTextFile(`${templateName}.csv`, "text/csv;charset=utf-8", buildTemplateCsv(columns))}
               >
                 <Download className="h-4 w-4" />
-                Télécharger un modèle
+                {translate("t.telechargerUnModele")}
               </Button>
               {fileName ? <span className="text-xs text-muted-foreground">{fileName}</span> : null}
             </div>
 
             <div className="rounded-[10px] border border-border bg-background/40 px-3 py-2 text-xs text-muted-foreground">
-              Colonnes attendues :{" "}
+              {translate("t.colonnesAttendues")}{" "}
               {columns.map((c, i) => (
                 <span key={c.field}>
                   {i > 0 ? " · " : ""}
                   <span className="font-medium text-foreground">{c.label}</span>
-                  {c.required ? " (obligatoire)" : ""}
+                  {c.required ? " " + translate("t.obligatoire") : ""}
                 </span>
               ))}
             </div>
@@ -174,23 +174,23 @@ export function ImportDialog({
 
             {unknownHeaders.length > 0 ? (
               <p className="rounded-[10px] border border-border-2 bg-background/40 px-3 py-2 text-xs text-muted-foreground">
-                Colonnes ignorées (non reconnues) : {unknownHeaders.join(", ")}
+                {translate("t.colonnesIgnoreesNonReconnues")} {unknownHeaders.join(", ")}
               </p>
             ) : null}
 
             {records.length > 0 ? (
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                  <span className="font-medium text-foreground">{records.length} ligne(s) lue(s)</span>
-                  <span className="text-success">{importable.length} prête(s)</span>
-                  {invalidCount > 0 ? <span className="text-destructive">{invalidCount} incomplète(s) (ignorée(s))</span> : null}
+                  <span className="font-medium text-foreground">{translate("t.xLigneSLueS", { a: records.length })}</span>
+                  <span className="text-success">{translate("t.xPreteS", { a: importable.length })}</span>
+                  {invalidCount > 0 ? <span className="text-destructive">{translate("t.xIncompleteSIgnoreeS", { a: invalidCount })}</span> : null}
                 </div>
 
                 <div className="overflow-x-auto rounded-[10px] border border-border">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-surface-subtle">
                       <tr>
-                        <th className="px-2.5 py-2 font-semibold text-muted-foreground">Ligne</th>
+                        <th className="px-2.5 py-2 font-semibold text-muted-foreground">{translate("t.ligne")}</th>
                         {previewColumns.map((c) => (
                           <th key={c.field} className="px-2.5 py-2 font-semibold text-muted-foreground">
                             {c.label}
@@ -212,7 +212,7 @@ export function ImportDialog({
                     </tbody>
                   </table>
                 </div>
-                {records.length > 12 ? <p className="text-[11px] text-text-quaternary">… et {records.length - 12} autre(s) ligne(s).</p> : null}
+                {records.length > 12 ? <p className="text-[11px] text-text-quaternary">{translate("t.etXAutreSLigneS", { a: records.length - 12 })}</p> : null}
               </div>
             ) : null}
 
@@ -221,20 +221,20 @@ export function ImportDialog({
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-bg">
                   <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${progress}%` }} />
                 </div>
-                <p className="text-xs text-muted-foreground">Création en cours… {progress}%</p>
+                <p className="text-xs text-muted-foreground">{translate("t.creationEnCours")} {progress}%</p>
               </div>
             ) : null}
 
             {done ? (
               <div className="space-y-2">
                 <p className="text-sm font-medium text-foreground">
-                  {done.ok} {entityLabel} créé(s){done.failed > 0 ? `, ${done.failed} en échec` : ""}.
+                  {translate("t.xXCreeS", { a: done.ok, b: entityLabel })}{done.failed > 0 ? translate("t.xEnEchec", { a: done.failed }) : ""}.
                 </p>
                 {errors.length > 0 ? (
                   <div className="max-h-40 overflow-y-auto rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
                     {errors.map((error) => (
                       <div key={error.line}>
-                        Ligne {error.line} : {error.message}
+                        {translate("t.ligne")} {error.line} : {error.message}
                       </div>
                     ))}
                   </div>
@@ -245,12 +245,12 @@ export function ImportDialog({
 
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => handleOpenChange(false)} disabled={running}>
-              {done ? "Fermer" : "Annuler"}
+              {done ? translate("action.close") : translate("action.cancel")}
             </Button>
             {!done ? (
               <Button type="button" onClick={run} disabled={running || importable.length === 0}>
                 <Upload className="h-4 w-4" />
-                Importer {importable.length > 0 ? `${importable.length} ligne(s)` : ""}
+                {translate("action.import")} {importable.length > 0 ? translate("t.xLigneS", { a: importable.length }) : ""}
               </Button>
             ) : null}
           </DialogFormFooter>

@@ -13,12 +13,13 @@ import { FormField, FormSection } from "@/components/forms/form-section";
 import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-form-chrome";
 import { commissionRuleSchema, type CommissionRuleSchema } from "../schemas/commission-rule.schema";
 import { useCreateCommissionRule, useUpdateCommissionRule } from "../hooks/use-commission-rule-mutations";
-import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
+import { useCurrencies, useCurrencyCode } from "@/modules/reference-data/hooks/use-currencies";
 import { useAuthStore } from "@/stores/auth.store";
 import { COMMISSION_TYPE_LABELS } from "@/modules/sales-orders/badges";
 import type { CommissionRule } from "../types";
 import { applyApiErrors } from "@/lib/http/form-errors";
 import { clearedToNull } from "@/lib/form-values";
+import { amountStep } from "@/lib/money";
 import { translate } from "@/i18n/translate";
 
 /** Doc/spec_pages_commandes.md § 3 « Formulaire Palier de commission ». Suppression non bloquée par l'API même si des commandes l'ont utilisé — recommandé de désactiver plutôt que supprimer, voir la page appelante. */
@@ -62,6 +63,8 @@ export function CommissionRuleFormDialog({ open, onOpenChange, rule }: { open: b
     );
   }, [open, rule, reset, defaultCurrencyId]);
 
+  const currencyCode = useCurrencyCode();
+  const ruleCurrency = currencyCode(watch("currency_id"));
   const isActive = watch("is_active");
 
   function onSubmit(values: CommissionRuleSchema) {
@@ -79,17 +82,17 @@ export function CommissionRuleFormDialog({ open, onOpenChange, rule }: { open: b
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[560px]">
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
-          <DialogFormHeader title={isEdit ? "Modifier le palier" : "Nouveau palier"} pending={isPending} />
+          <DialogFormHeader title={isEdit ? translate("t.modifierLePalier") : translate("t.nouveauPalier")} pending={isPending} />
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
             <FormField label={translate("field.libelle")} htmlFor="label" required error={errors.label?.message}>
               <Input id="label" {...register("label")} placeholder={translate("ph.exTauxStandard100000Fcfa")} />
             </FormField>
             <FormSection cols={2}>
               <FormField label={translate("field.montantMinimum")} htmlFor="min_amount" required error={errors.min_amount?.message}>
-                <Input id="min_amount" type="number" step="0.01" min={0} {...register("min_amount")} />
+                <Input id="min_amount" type="number" step={amountStep(ruleCurrency, rule?.min_amount)} min={0} {...register("min_amount")} />
               </FormField>
               <FormField label={translate("field.montantMaximum")} htmlFor="max_amount" error={errors.max_amount?.message}>
-                <Input id="max_amount" type="number" step="0.01" min={0} {...register("max_amount")} placeholder={translate("ph.illimiteSiVide")} />
+                <Input id="max_amount" type="number" step={amountStep(ruleCurrency, rule?.max_amount)} min={0} {...register("max_amount")} placeholder={translate("ph.illimiteSiVide")} />
               </FormField>
               <FormField label={translate("ph.type")} htmlFor="commission_type">
                 <Controller
@@ -112,7 +115,7 @@ export function CommissionRuleFormDialog({ open, onOpenChange, rule }: { open: b
                 />
               </FormField>
               <FormField label={translate("field.tauxOuMontantFixe")} htmlFor="rate_or_amount" required error={errors.rate_or_amount?.message}>
-                <Input id="rate_or_amount" type="number" step="0.01" min={0} {...register("rate_or_amount")} />
+                <Input id="rate_or_amount" type="number" step={watch("commission_type") === "FORFAIT" ? amountStep(ruleCurrency, rule?.rate_or_amount) : 0.01} min={0} {...register("rate_or_amount")} />
               </FormField>
               <FormField label={translate("ph.devise")} htmlFor="currency_id" required error={errors.currency_id?.message}>
                 <Controller
@@ -139,14 +142,14 @@ export function CommissionRuleFormDialog({ open, onOpenChange, rule }: { open: b
               </FormField>
             </FormSection>
             <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
-              <Label htmlFor="is_active">Palier actif</Label>
+              <Label htmlFor="is_active">{translate("t.palierActif")}</Label>
               <Switch id="is_active" checked={isActive ?? true} onCheckedChange={(value) => setValue("is_active", value)} />
             </div>
           </div>
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={isPending}>
-              {isEdit ? "Enregistrer" : translate("t.creerLePalier")}
+              {isEdit ? translate("action.save") : translate("t.creerLePalier")}
             </Button>
           </DialogFormFooter>
         </form>

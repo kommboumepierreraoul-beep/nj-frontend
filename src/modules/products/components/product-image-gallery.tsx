@@ -66,7 +66,7 @@ export function ProductImageGallery({ productId }: { productId: string }) {
         <div className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-[14px] border border-border bg-background px-6 text-center">
           <ImageOff className="h-6 w-6 text-text-tertiary" />
           <p className="max-w-[240px] text-[12px] text-text-tertiary">
-            Aucun visuel n&apos;est encore rattaché à ce produit. Ajoutez-en depuis l&apos;onglet « Pièces jointes » ci-dessous.
+            {translate("t.aucunVisuelNEstEncoreRattacheACeProduitAjoutezEnDepu")}
           </p>
         </div>
       </div>
@@ -130,7 +130,7 @@ export function ProductImageGallery({ productId }: { productId: string }) {
             <button
               type="button"
               onClick={() => go(1)}
-              title="Visuel suivant"
+              title={translate("t.visuelSuivant")}
               className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[rgba(17,17,17,0.55)] text-white hover:bg-[rgba(17,17,17,0.8)]"
             >
               <ChevronRight className="h-[19px] w-[19px]" />
@@ -143,7 +143,7 @@ export function ProductImageGallery({ productId }: { productId: string }) {
             current.is_primary ? "bg-accent text-foreground" : "bg-[rgba(17,17,17,0.62)] text-white",
           )}
         >
-          {current.is_primary ? "VISUEL PRINCIPAL" : `VISUEL ${index + 1}`}
+          {current.is_primary ? "VISUEL PRINCIPAL" : translate("t.visuelX", { a: index + 1 })}
         </div>
       </div>
 
@@ -153,7 +153,7 @@ export function ProductImageGallery({ productId }: { productId: string }) {
             <button
               key={image.id}
               type="button"
-              title={`Visuel ${i + 1}`}
+              title={translate("t.visuelX2", { a: i + 1 })}
               onClick={() => {
                 setIndex(i);
                 setAutoPlay(false);
@@ -165,7 +165,7 @@ export function ProductImageGallery({ productId }: { productId: string }) {
       ) : null}
 
       <div className="flex flex-col gap-2.5 border-t border-border pt-3">
-        <p className="text-[9.5px] font-semibold tracking-[0.13em] text-muted-foreground">TOUS LES VISUELS · {images.length}</p>
+        <p className="text-[9.5px] font-semibold tracking-[0.13em] text-muted-foreground">{translate("t.tousLesVisuels2")} {images.length}</p>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2.5">
           {images.map((image, i) => (
             <button
@@ -186,13 +186,13 @@ export function ProductImageGallery({ productId }: { productId: string }) {
                 <img src={image.url} alt={image.file_name} className="h-full w-full object-cover" />
               </span>
               <span className={cn("truncate text-[9.5px] font-semibold", i === index ? "text-link" : "text-text-tertiary")}>
-                {image.is_primary ? "Principal" : `Visuel ${i + 1}`}
+                {image.is_primary ? translate("t.principal") : translate("t.visuelX2", { a: i + 1 })}
               </span>
             </button>
           ))}
         </div>
         <p className="text-[11.5px] leading-[1.45] text-text-quaternary">
-          Le visuel principal est celui repris sur la proforma et le catalogue. Gérez vos visuels depuis l&apos;onglet « Pièces jointes » ci-dessous.
+          {translate("t.leVisuelPrincipalEstCeluiReprisSurLaProformaEtLeCata")}
         </p>
       </div>
     </div>

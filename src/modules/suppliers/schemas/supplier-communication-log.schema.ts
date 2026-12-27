@@ -8,7 +8,7 @@ export const supplierCommunicationLogSchema = z.object({
   subject: z.string().max(255).optional().or(z.literal("")),
   summary: z.string().min(1, "Le résumé est requis."),
   attachment_id: optionalId(),
-  occurred_at: z.string().min(1, "La date est requise."),
+  occurred_at: z.string().min(1, "t.laDateEstRequise"),
 });
 
 export type SupplierCommunicationLogSchema = z.infer<typeof supplierCommunicationLogSchema>;

@@ -14,6 +14,7 @@ import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { SalesOrderItemsSchema } from "../schemas/sales-order-item.schema";
 import { lineMargin } from "../utils";
+import { amountStep } from "@/lib/money";
 import { translate } from "@/i18n/translate";
 import { PurchaseRateField } from "./purchase-rate-field";
 
@@ -29,7 +30,7 @@ export function SalesOrderItemFields({ index, currencyId, clientId, fixedVariant
     setValue,
     getValues,
     control,
-    formState: { errors },
+    formState: { errors, defaultValues },
   } = useFormContext<SalesOrderItemsSchema>();
   const currencies = useCurrencies().data ?? [];
   const [pickedVariantLabel, setPickedVariantLabel] = useState<string | null>(null);
@@ -38,6 +39,7 @@ export function SalesOrderItemFields({ index, currencyId, clientId, fixedVariant
   // `watch` du contexte resterait figé : le compilateur React garde son premier résultat.
   const line = useWatch({ control, name: path });
   const rowErrors = errors.items?.[index];
+  const saved = defaultValues?.items?.[index];
   const orderCurrency = currencies.find((currency) => currency.id === currencyId);
   const purchaseCurrencyId = line?.purchase_currency_id ?? currencyId;
   const sameCurrency = purchaseCurrencyId === currencyId;
@@ -99,10 +101,10 @@ export function SalesOrderItemFields({ index, currencyId, clientId, fixedVariant
           <Input id={`${path}.quantity`} type="number" step="0.01" min={0.01} {...register(`${path}.quantity`)} />
         </FormField>
         <FormField label={`${translate("field.prixDeVenteUnitaire")}${orderCurrency ? ` (${orderCurrency.code})` : ""}`} htmlFor={`${path}.unit_price`} required error={rowErrors?.unit_price?.message}>
-          <Input id={`${path}.unit_price`} type="number" step="0.01" min={0} {...register(`${path}.unit_price`)} />
+          <Input id={`${path}.unit_price`} type="number" step={amountStep(orderCurrency?.code, saved?.unit_price)} min={0} {...register(`${path}.unit_price`)} />
         </FormField>
         <FormField label={translate("field.remise")} htmlFor={`${path}.discount_amount`} error={rowErrors?.discount_amount?.message}>
-          <Input id={`${path}.discount_amount`} type="number" step="0.01" min={0} {...register(`${path}.discount_amount`)} placeholder="0" />
+          <Input id={`${path}.discount_amount`} type="number" step={amountStep(orderCurrency?.code, saved?.discount_amount)} min={0} {...register(`${path}.discount_amount`)} placeholder="0" />
         </FormField>
         <FormField label={translate("section.notes")} htmlFor={`${path}.notes`}>
           <Input id={`${path}.notes`} {...register(`${path}.notes`)} />

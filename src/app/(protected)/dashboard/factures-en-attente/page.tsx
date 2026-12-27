@@ -75,7 +75,7 @@ function PendingInvoicesPageContent() {
       header: translate("col.alert"),
       render: (row) =>
         row.niveau_alerte === "DEPASSEE" ? (
-          <Badge tone="destructive">En retard</Badge>
+          <Badge tone="destructive">{translate("t.enRetard")}</Badge>
         ) : row.niveau_alerte === "PROCHE" ? (
           <Badge tone="warning">{translate("t.aRelancerBientot")}</Badge>
         ) : (
@@ -87,7 +87,7 @@ function PendingInvoicesPageContent() {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumbs={[{ label: "Tableau de bord", href: routes.dashboard.home }, { label: "Factures en attente" }]}
+        breadcrumbs={[{ label: translate("t.tableauDeBord"), href: routes.dashboard.home }, { label: translate("dashboard.export.pendingInvoices") }]}
         title={translate("page.pendingInvoices.title")}
         description={translate("page.pendingInvoices.desc")}
       />

@@ -23,9 +23,9 @@ const DEFAULT_BADGE_COLOR = "#E5A817";
 const helpEntries = () => [
   { field: "Code", help: translate("t.identifiantTechniqueStableExEcomRichRequisALaCreat") },
   { field: translate("col.label"), help: translate("t.nomAfficheAuxUtilisateursExEcomRich") },
-  { field: "Couleur du badge", help: translate("t.ignoreeSiUnLogoEstRenseigne") },
-  { field: "Logo du badge", help: translate("t.imageTeleverseePrioritaireSurLaCouleurSiLesDeuxSon") },
-  { field: "Actif", help: translate("t.uneCategorieDesactiveeNApparaitPlusDansLesSelecteu") },
+  { field: translate("field.couleurDuBadge"), help: translate("t.ignoreeSiUnLogoEstRenseigne") },
+  { field: translate("field.logoDuBadge"), help: translate("t.imageTeleverseePrioritaireSurLaCouleurSiLesDeuxSon") },
+  { field: translate("t.actif"), help: translate("t.uneCategorieDesactiveeNApparaitPlusDansLesSelecteu") },
 ];
 
 export function ClientCategoryFormDialog({
@@ -145,7 +145,7 @@ export function ClientCategoryFormDialog({
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={isPending}>
-              {isEdit ? "Enregistrer" : translate("t.creer")}
+              {isEdit ? translate("action.save") : translate("t.creer")}
             </Button>
           </DialogFormFooter>
         </form>

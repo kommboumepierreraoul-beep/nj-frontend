@@ -20,9 +20,9 @@ import { translate } from "@/i18n/translate";
 
 const TYPE_LABELS: Record<(typeof PAYMENT_METHOD_TYPES)[number], string> = {
   MOBILE_MONEY: "Mobile Money",
-  BANK_TRANSFER: "Virement bancaire",
-  CASH: "Espèces",
-  OTHER: "Autre",
+  get BANK_TRANSFER() { return translate("t.virementBancaire"); },
+  get CASH() { return translate("t.especes"); },
+  get OTHER() { return translate("t.autre"); },
 };
 
 /** Doc/proforma_generation_addendum.md § 2.2 — coordonnées imprimées au bas des proformas/factures. */
@@ -88,7 +88,7 @@ export function PaymentMethodFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[560px] p-0">
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
-          <DialogFormHeader title={isEdit ? "Modifier le moyen de paiement" : "Nouveau moyen de paiement"} pending={isPending} />
+          <DialogFormHeader title={isEdit ? translate("t.modifierLeMoyenDePaiement") : translate("t.nouveauMoyenDePaiement")} pending={isPending} />
           <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
             <FormSection title={translate("section.identification")} cols={2}>
               <FormField label={translate("field.libelle")} htmlFor="pm-label" required error={errors.label?.message} span={2}>
@@ -151,7 +151,7 @@ export function PaymentMethodFormDialog({
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={isPending}>
-              {isEdit ? "Enregistrer" : translate("t.creer")}
+              {isEdit ? translate("action.save") : translate("t.creer")}
             </Button>
           </DialogFormFooter>
         </form>

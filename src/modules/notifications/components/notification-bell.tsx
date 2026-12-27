@@ -87,7 +87,7 @@ export function NotificationBell({ tone = "onDark", className }: { tone?: "onDar
             <p className="text-sm font-semibold text-foreground">{translate("t.notifications")}</p>
             {count > 0 ? (
               <button type="button" onClick={() => markAllRead.mutate()} disabled={markAllRead.isPending} className="text-xs font-medium text-link hover:underline disabled:opacity-50">
-                Tout marquer comme lu
+                {translate("t.toutMarquerCommeLu")}
               </button>
             ) : null}
           </div>
@@ -110,7 +110,7 @@ export function NotificationBell({ tone = "onDark", className }: { tone?: "onDar
 
           <div className="border-t border-border px-4 py-2.5 text-center">
             <Link href={routes.notifications.list} onClick={() => setOpen(false)} className="text-xs font-medium text-link hover:underline">
-              Voir toutes mes notifications
+              {translate("t.voirToutesMesNotifications")}
             </Link>
           </div>
         </PopoverPrimitive.Content>

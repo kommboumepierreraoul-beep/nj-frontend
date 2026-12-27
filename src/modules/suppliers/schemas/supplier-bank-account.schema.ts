@@ -7,7 +7,7 @@ export const supplierBankAccountSchema = z.object({
   account_number: z.string().min(1, "Le numéro est requis.").max(255),
   bank_name: z.string().max(255).optional().or(z.literal("")),
   swift_code: z.string().max(50).optional().or(z.literal("")),
-  currency_id: z.string({ message: "La devise est requise." }).uuid({ message: "La devise est requise." }),
+  currency_id: z.string({ message: "t.laDeviseEstRequise" }).uuid({ message: "t.laDeviseEstRequise" }),
   is_default: z.boolean(),
   is_active: z.boolean(),
 });

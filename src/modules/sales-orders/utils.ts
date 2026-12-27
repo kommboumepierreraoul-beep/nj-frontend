@@ -25,11 +25,6 @@ export function netCollected(payments: SalesOrder["payments"] = []): number {
   return payments.filter((payment) => !payment.is_voided).reduce((sum, payment) => sum + (payment.direction === "REMBOURSEMENT" ? -1 : 1) * Number(payment.amount), 0);
 }
 
-/** « Soldée par avoir » : l'encaissé ne couvre pas à lui seul le total. */
-export function isSettledByCreditNote(order: Pick<SalesOrder, "payment_status" | "credited_amount" | "total_amount" | "payments">): boolean {
-  return order.payment_status === "PAYEE" && Number(order.credited_amount) > 0 && netCollected(order.payments) < Number(order.total_amount);
-}
-
 /** Valable jusqu'à la fin du dernier jour. `today` : jour local AAAA-MM-JJ. */
 export function isPastValidity(validUntil: string | null, today: string): boolean {
   return validUntil !== null && validUntil.slice(0, 10) < today;

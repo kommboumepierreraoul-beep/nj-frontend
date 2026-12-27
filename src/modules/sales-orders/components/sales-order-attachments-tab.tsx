@@ -1,4 +1,5 @@
 import { AttachmentDropzone } from "@/components/forms/attachment-dropzone";
+import { translate } from "@/i18n/translate";
 
 /**
  * Onglet « Pièces jointes » de la fiche commande — NJ Global Trade
@@ -12,7 +13,7 @@ export function SalesOrderAttachmentsTab({ salesOrderId }: { salesOrderId: strin
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
-        Fichiers rattachés à la commande — les documents émis (proforma, facture, avoirs) vivent dans l&apos;onglet « Documents ».
+        {translate("t.fichiersRattachesALaCommandeLesDocumentsEmisProforma")}
       </p>
       <AttachmentDropzone
         attachableType="sales_order"

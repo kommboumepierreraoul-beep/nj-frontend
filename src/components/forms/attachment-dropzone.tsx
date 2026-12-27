@@ -28,15 +28,15 @@ import { translate } from "@/i18n/translate";
 const MAX_SIZE_MB = 20;
 
 const MEDIA_TYPE_LABELS: Record<AttachmentType, string> = {
-  PRODUCT_IMAGE: "Image produit",
-  PAYMENT_PROOF: "Preuve de paiement",
-  SUPPLIER_DOCUMENT: "Document fournisseur",
-  CLIENT_DOCUMENT: "Document client",
+  get PRODUCT_IMAGE() { return translate("t.imageProduit"); },
+  get PAYMENT_PROOF() { return translate("t.preuveDePaiement"); },
+  get SUPPLIER_DOCUMENT() { return translate("t.documentFournisseur"); },
+  get CLIENT_DOCUMENT() { return translate("t.documentClient"); },
   SALES_ORDER_PROFORMA: "Proforma",
-  SALES_ORDER_RECEIPT: "Reçu",
-  SALES_ORDER_DELIVERY_NOTE: "Bon de livraison",
-  INVOICE_DOCUMENT: "Document de facture",
-  OTHER: "Autre",
+  get SALES_ORDER_RECEIPT() { return translate("t.recu"); },
+  get SALES_ORDER_DELIVERY_NOTE() { return translate("t.bonDeLivraison"); },
+  get INVOICE_DOCUMENT() { return translate("t.documentDeFacture"); },
+  get OTHER() { return translate("t.autre"); },
 };
 
 /**
@@ -140,9 +140,9 @@ export function AttachmentDropzone({
           <Upload className="h-5 w-5 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">{translate("t.glissezDeposezUnFichierIciOu")}</p>
           <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()} disabled={createMutation.isPending}>
-            Choisir un fichier
+            {translate("t.choisirUnFichier")}
           </Button>
-          <p className="text-xs text-text-tertiary">20 Mo maximum</p>
+          <p className="text-xs text-text-tertiary">{translate("t.20MoMaximum")}</p>
           <input
             ref={inputRef}
             type="file"
@@ -199,7 +199,7 @@ export function AttachmentDropzone({
                 {canManage && allowPrimary ? (
                   <button
                     type="button"
-                    title="Image principale"
+                    title={translate("t.imagePrincipale")}
                     onClick={() => updateMutation.mutate({ id: attachment.id, payload: { is_primary: !attachment.is_primary } })}
                     className={cn("shrink-0", attachment.is_primary ? "text-accent" : "text-text-tertiary hover:text-foreground")}
                   >
@@ -212,7 +212,7 @@ export function AttachmentDropzone({
                       type="button"
                       onClick={() => openEdit(attachment)}
                       className="shrink-0 text-text-tertiary hover:text-foreground"
-                      title="Modifier"
+                      title={translate("action.edit")}
                     >
                       <Pencil className="h-4 w-4" />
                     </button>
@@ -220,7 +220,7 @@ export function AttachmentDropzone({
                       type="button"
                       onClick={() => setToDelete(attachment)}
                       className="shrink-0 text-text-tertiary hover:text-destructive"
-                      title="Supprimer"
+                      title={translate("action.delete")}
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -259,16 +259,16 @@ export function AttachmentDropzone({
                 ))}
               </div>
             </FormField>
-            <FormField label="Ordre d'affichage" htmlFor="attachment_sort_order">
+            <FormField label={translate("field.ordreDAffichage")} htmlFor="attachment_sort_order">
               <Input id="attachment_sort_order" type="number" value={editSortOrder} onChange={(event) => setEditSortOrder(event.target.value)} />
             </FormField>
           </div>
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => setEditing(null)}>
-              Annuler
+              {translate("action.cancel")}
             </Button>
             <Button type="button" onClick={submitEdit} loading={updateMutation.isPending} disabled={editMediaTypes.length === 0}>
-              Enregistrer
+              {translate("action.save")}
             </Button>
           </DialogFormFooter>
         </DialogContent>
@@ -278,8 +278,8 @@ export function AttachmentDropzone({
         open={Boolean(toDelete)}
         onOpenChange={(open) => !open && setToDelete(null)}
         title={translate("t.supprimerCettePieceJointe")}
-        description={toDelete ? `« ${toDelete.file_name} » sera supprimée.` : undefined}
-        confirmLabel="Supprimer"
+        description={toDelete ? translate("t.xSeraSupprimee", { a: toDelete.file_name }) : undefined}
+        confirmLabel={translate("action.delete")}
         isPending={deleteMutation.isPending}
         onConfirm={() => {
           if (toDelete) deleteMutation.mutate(toDelete.id, { onSuccess: () => setToDelete(null) });

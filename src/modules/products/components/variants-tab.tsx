@@ -38,16 +38,16 @@ export function VariantsTab({ productId }: { productId: string }) {
         </Link>
       ),
     },
-    { key: "name", header: "Nom", render: (row) => row.name },
-    { key: "level", header: "Niveau", render: (row) => <Badge tone={VARIANT_LEVEL_TONES[row.level]}>{VARIANT_LEVEL_LABELS[row.level]}</Badge> },
-    { key: "purchase_price", header: "Prix d'achat", render: (row) => formatCurrency(row.purchase_price, row.purchase_currency.code) },
-    { key: "sale_price", header: "Prix de vente", render: (row) => (row.sale_price !== null && row.sale_currency ? formatCurrency(row.sale_price, row.sale_currency.code) : "—") },
+    { key: "name", header: translate("field.nom"), render: (row) => row.name },
+    { key: "level", header: translate("field.niveau"), render: (row) => <Badge tone={VARIANT_LEVEL_TONES[row.level]}>{VARIANT_LEVEL_LABELS[row.level]}</Badge> },
+    { key: "purchase_price", header: translate("field.prixDAchat"), render: (row) => formatCurrency(row.purchase_price, row.purchase_currency.code) },
+    { key: "sale_price", header: translate("field.prixDeVente"), render: (row) => (row.sale_price !== null && row.sale_currency ? formatCurrency(row.sale_price, row.sale_currency.code) : "—") },
     {
       key: "default",
       header: "",
       render: (row) => (row.is_default ? <Badge tone="accent"><Star className="mr-1 h-3 w-3" />{translate("t.defaut")}</Badge> : null),
     },
-    { key: "status", header: "Statut", render: (row) => <Badge tone={row.is_active ? "success" : "neutral"}>{row.is_active ? "Active" : "Inactive"}</Badge> },
+    { key: "status", header: translate("col.status"), render: (row) => <Badge tone={row.is_active ? "success" : "neutral"}>{row.is_active ? translate("t.active") : translate("value.inactiveF")}</Badge> },
     {
       key: "actions",
       header: "",
@@ -62,7 +62,7 @@ export function VariantsTab({ productId }: { productId: string }) {
               <Button
                 variant="ghost"
                 size="icon"
-                title="Modifier"
+                title={translate("action.edit")}
                 onClick={() => {
                   setEditing(row);
                   setFormOpen(true);
@@ -70,7 +70,7 @@ export function VariantsTab({ productId }: { productId: string }) {
               >
                 <Pencil className="h-4 w-4" />
               </Button>
-              <Button variant="ghost" size="icon" title="Supprimer" onClick={() => setToDelete(row)}>
+              <Button variant="ghost" size="icon" title={translate("action.delete")} onClick={() => setToDelete(row)}>
                 <Trash2 className="h-4 w-4" />
               </Button>
             </>
@@ -96,7 +96,7 @@ export function VariantsTab({ productId }: { productId: string }) {
             }}
           >
             <Plus className="h-4 w-4" />
-            Ajouter une variante
+            {translate("t.ajouterUneVariante")}
           </Button>
         ) : null}
       </div>
@@ -108,7 +108,7 @@ export function VariantsTab({ productId }: { productId: string }) {
         error={query.error}
         onRetry={() => query.refetch()}
         rowKey={(row) => row.id}
-        emptyTitle="Aucune variante"
+        emptyTitle={translate("t.aucuneVariante")}
         emptyDescription={translate("t.ajoutezLaPremiereVarianteDeCeProduit")}
       />
       <VariantFormDialog open={formOpen} onOpenChange={setFormOpen} productId={productId} variant={editing} />
@@ -117,7 +117,7 @@ export function VariantsTab({ productId }: { productId: string }) {
         onOpenChange={(open) => !open && setToDelete(null)}
         title={translate("t.supprimerCetteVariante")}
         description={translate("t.cetteActionEstIrreversible")}
-        confirmLabel="Supprimer"
+        confirmLabel={translate("action.delete")}
         isPending={deleteMutation.isPending}
         onConfirm={() => {
           if (toDelete) deleteMutation.mutate(toDelete.id, { onSuccess: () => setToDelete(null) });

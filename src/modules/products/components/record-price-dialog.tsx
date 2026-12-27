@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -12,9 +12,10 @@ import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-fo
 import { recordPriceSchema, type RecordPriceSchema } from "../schemas/record-price.schema";
 import { useRecordVariantPrice } from "../hooks/use-variant-price-history";
 import { SupplierPickerField } from "@/modules/suppliers/components/supplier-picker-field";
-import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
+import { useCurrencies, useCurrencyCode } from "@/modules/reference-data/hooks/use-currencies";
 import { PRICE_SOURCE_LABELS } from "../badges";
 import { localDate } from "@/lib/form-values";
+import { amountStep } from "@/lib/money";
 import { translate } from "@/i18n/translate";
 
 /** Doc/spec_pages_produits.md § 4, onglet « Historique des prix » — lecture seule hors ajout. */
@@ -44,6 +45,8 @@ export function RecordPriceDialog({
     defaultValues: { price: 0, source: "MANUAL", effective_date: localDate() },
   });
 
+  const currencyCode = useCurrencyCode();
+  const currencyId = useWatch({ control, name: "currency_id" });
   useEffect(() => {
     if (open) reset({ price: 0, source: "MANUAL", effective_date: localDate() });
   }, [open, reset]);
@@ -63,7 +66,7 @@ export function RecordPriceDialog({
             <Controller control={control} name="supplier_id" render={({ field }) => <SupplierPickerField id="supplier_id" value={field.value} onChange={field.onChange} />} />
           </FormField>
           <FormField label={translate("section.prix")} htmlFor="price" required error={errors.price?.message}>
-            <Input id="price" type="number" step="0.01" min={0} {...register("price")} />
+            <Input id="price" type="number" step={amountStep(currencyCode(currencyId))} min={0} {...register("price")} />
           </FormField>
           <FormField label={translate("ph.devise")} htmlFor="currency_id" required error={errors.currency_id?.message}>
             <Controller

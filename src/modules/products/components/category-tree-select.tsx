@@ -55,7 +55,7 @@ export function CategoryTreeSelect({
   value,
   onChange,
   placeholder = translate("ph.selectionner"),
-  clearLabel = "Aucune",
+  clearLabel = translate("t.aucune"),
   excludeId,
   disabled,
   id,
@@ -120,7 +120,7 @@ export function CategoryTreeSelect({
               type="button"
               onClick={() => toggle(node.id)}
               className="flex h-6 w-6 shrink-0 items-center justify-center text-text-tertiary hover:text-foreground"
-              title={isExpanded ? "Replier" : translate("t.deplier")}
+              title={isExpanded ? translate("t.replier") : translate("t.deplier")}
             >
               {isExpanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
             </button>

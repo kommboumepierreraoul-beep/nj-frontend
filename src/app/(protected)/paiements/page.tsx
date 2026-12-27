@@ -97,10 +97,10 @@ function PaymentsRegistryPageContent() {
         toast.error(translate("t.leNavigateurABloqueLaFenetreAutorisezLesPopUps"));
         return;
       }
-      toast.success(`Export ${format} généré — ${response.data.length} mouvement(s).`);
+      toast.success(translate("t.exportXGenereXMouvementS", { a: format, b: response.data.length }));
       setExportOpen(false);
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Export impossible.");
+      toast.error(error instanceof ApiError ? error.message : translate("toast.exportImpossible"));
     } finally {
       setIsExporting(false);
     }
@@ -128,7 +128,7 @@ function PaymentsRegistryPageContent() {
     {
       key: "status",
       header: translate("col.status"),
-      render: (row) => (row.is_voided ? <Badge tone="destructive">Annulé{row.voided_reason ? ` — ${row.voided_reason}` : ""}</Badge> : <Badge tone="success">{translate("t.actif")}</Badge>),
+      render: (row) => (row.is_voided ? <Badge tone="destructive">{translate("t.annule")}{row.voided_reason ? ` — ${row.voided_reason}` : ""}</Badge> : <Badge tone="success">{translate("t.actif")}</Badge>),
     },
     {
       key: "actions",
@@ -164,8 +164,8 @@ function PaymentsRegistryPageContent() {
               <p className="text-[11px] font-semibold tracking-[0.1em] text-muted-foreground uppercase">{total.currency_code}</p>
               <p className="mt-1 text-xl font-bold text-foreground">{formatCurrency(total.net, total.currency_code)}</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Net encaissé — {formatCurrency(total.gross_collected, total.currency_code)} brut
-                {total.total_refunded > 0 ? ` − ${formatCurrency(total.total_refunded, total.currency_code)} remboursé` : ""}
+                {translate("t.netEncaisseXBrut", { a: formatCurrency(total.gross_collected, total.currency_code) })}
+                {total.total_refunded > 0 ? " − " + translate("t.xRembourse", { a: formatCurrency(total.total_refunded, total.currency_code) }) : ""}
               </p>
             </div>
           ))}
@@ -193,9 +193,9 @@ function PaymentsRegistryPageContent() {
         onOpenChange={(open) => !open && setToVoid(null)}
         title={translate("page.payments.voidTitle")}
         description={
-          toVoid ? `Le statut de paiement de la commande « ${toVoid.sales_order.reference} » sera recalculé immédiatement. Cette action est irréversible.` : undefined
+          toVoid ? translate("t.leStatutDePaiementDeLaCommandeXSeraRecalculeImmediat", { a: toVoid.sales_order.reference }) : undefined
         }
-        confirmLabel="Annuler le mouvement"
+        confirmLabel={translate("t.annulerLeMouvement")}
         requireReason
         isPending={voidMutation.isPending}
         onConfirm={(reason) => {
@@ -209,7 +209,7 @@ function PaymentsRegistryPageContent() {
         onOpenChange={setExportOpen}
         title={translate("page.payments.exportTitle")}
         subtitle={translate("export.subtitle")}
-        note={typeof query.data?.meta?.total === "number" ? `${query.data.meta.total} mouvement(s) seront exportés.` : undefined}
+        note={typeof query.data?.meta?.total === "number" ? translate("t.xMouvementSSerontExportes", { a: query.data.meta.total }) : undefined}
         defaultFormat="XLSX"
         isPending={isExporting}
         onSubmit={handleExport}

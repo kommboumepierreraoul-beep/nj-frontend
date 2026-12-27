@@ -53,21 +53,21 @@ interface HubDomain {
 const buildDomains = (): HubDomain[] => [
   {
     key: "entreprise",
-    title: "Entreprise",
+    title: translate("t.entreprise"),
     description: translate("t.identiteDeLEntrepriseMoyensDePaiementDevises"),
     items: [
       { label: translate("page.company.identitySection"), icon: Building2, hint: translate("t.informationsReprisesEnEnTeteDeTousLesDocumentsPdfP"), href: routes.settings.company, permissions: ["company_settings.view", "company_settings.manage"] },
-      { label: "Moyens de paiement", icon: Wallet, hint: translate("t.comptesDeReglementImprimesAuBasDesProformasEtFactu2"), href: `${routes.settings.company}#moyens-de-paiement`, permissions: ["company_settings.view", "company_settings.manage"] },
-      { label: "Devises", icon: Banknote, hint: translate("t.devisesProposeesDansLesFormulairesDeCommandeDePaie"), href: `${routes.settings.company}#devises`, permissions: ["company_settings.view", "company_settings.manage"] },
+      { label: translate("section.paymentMethods"), icon: Wallet, hint: translate("t.comptesDeReglementImprimesAuBasDesProformasEtFactu2"), href: `${routes.settings.company}#moyens-de-paiement`, permissions: ["company_settings.view", "company_settings.manage"] },
+      { label: translate("nav.currencies"), icon: Banknote, hint: translate("t.devisesProposeesDansLesFormulairesDeCommandeDePaie"), href: `${routes.settings.company}#devises`, permissions: ["company_settings.view", "company_settings.manage"] },
     ],
   },
   {
     key: "commercial",
-    title: "Commercial",
+    title: translate("nav.settings.commercial"),
     description: translate("t.baremesEtSeuilsAppliquesAuxCommandesEtALeurSuivi"),
     items: [
       { label: translate("guide.p.baremeDeCommission"), icon: Percent, hint: translate("t.paliersEvaluesDansLOrdreALaCreationDUneCommandeLaC"), href: routes.settings.commissions, permissions: ["commission_rules.view"] },
-      { label: "Tarifs de transport", icon: Plane, hint: translate("t.grilleAerienneEtMaritimeUtiliseePourLEstimationLog"), href: routes.settings.shippingRates, permissions: ["shipping_rates.view"] },
+      { label: translate("nav.settings.shippingRates"), icon: Plane, hint: translate("t.grilleAerienneEtMaritimeUtiliseePourLEstimationLog"), href: routes.settings.shippingRates, permissions: ["shipping_rates.view"] },
     ],
   },
   {
@@ -76,15 +76,15 @@ const buildDomains = (): HubDomain[] => [
     description: translate("t.referentielsUtilisesSurLesFichesEtFiltresClients"),
     items: [
       { label: translate("t.categoriesClientsProvenances"), icon: Award, hint: translate("t.segmentationDuPortefeuilleUtiliseeDansLesFiltresEt"), href: routes.clients.categories, permissions: ["clients.view", "clients.manage"] },
-      { label: "Canaux de contact", icon: Megaphone, hint: translate("t.commentLeClientEstEntreEnRelationAvecNjGlobalTrade"), href: routes.clients.contactChannels, permissions: ["clients.view", "clients.manage"] },
+      { label: translate("t.canauxDeContact"), icon: Megaphone, hint: translate("t.commentLeClientEstEntreEnRelationAvecNjGlobalTrade"), href: routes.clients.contactChannels, permissions: ["clients.view", "clients.manage"] },
     ],
   },
   {
     key: "catalogue",
-    title: "Catalogue",
+    title: translate("dashboard.panel.catalogue.title"),
     description: translate("t.referentielsUtilisesSurLesFichesEtVariantesProduit"),
     items: [
-      { label: translate("t.categoriesProduits"), icon: Tags, hint: "Arborescence du catalogue, reprise dans les fiches et les filtres produits.", href: routes.products.categories, permissions: ["products.view", "products.manage"] },
+      { label: translate("t.categoriesProduits"), icon: Tags, hint: translate("t.arborescenceDuCatalogueRepriseDansLesFichesEtLesFilt"), href: routes.products.categories, permissions: ["products.view", "products.manage"] },
     ],
   },
 ];
@@ -100,13 +100,13 @@ export default function SettingsHubPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumbs={[{ label: "Tableau de bord", href: routes.dashboard.home }, { label: translate("nav.settings") }]}
+        breadcrumbs={[{ label: translate("t.tableauDeBord"), href: routes.dashboard.home }, { label: translate("nav.settings") }]}
         title={translate("page.settings.title")}
         description={translate("page.settings.desc")}
       />
 
       <InfoBanner>
-        Deux règles valent partout : désactiver conserve l&apos;historique là où supprimer l&apos;efface, et une valeur déjà utilisée sur un document émis n&apos;est jamais réécrite rétroactivement.
+        {translate("t.deuxReglesValentPartoutDesactiverConserveLHistorique")}
       </InfoBanner>
 
       <div className="space-y-8">

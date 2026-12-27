@@ -61,7 +61,7 @@ export function InvoiceRegistryFilters({
       </Select>
 
       <label className="flex items-center gap-2 text-xs text-muted-foreground">
-        Émis du
+        {translate("t.emisDu")}
         <Input
           type="date"
           value={filters.from ?? ""}

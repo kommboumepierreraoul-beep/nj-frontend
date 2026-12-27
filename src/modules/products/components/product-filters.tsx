@@ -86,7 +86,7 @@ export function ProductFilters({
           >
             {isSensitiveOn ? <Check className="h-[13px] w-[13px] text-foreground" /> : null}
           </span>
-          Produits sensibles uniquement
+          {translate("t.produitsSensiblesUniquement")}
         </button>
 
         <div className="hidden flex-1 md:block" />
@@ -97,7 +97,7 @@ export function ProductFilters({
           onClick={() => onChange({ search: undefined, category_id: undefined, status: undefined, is_sensitive: undefined })}
           className="h-10 rounded-[10px] border-[1.5px] border-border bg-surface px-3.5 text-[13px] font-semibold text-muted-foreground hover:border-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
         >
-          Réinitialiser
+          {translate("t.reinitialiser")}
         </button>
       </div>
     </div>

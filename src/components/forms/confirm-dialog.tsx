@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { translate } from "@/i18n/translate";
 
 /**
  * Modale de confirmation destructive (§ 2.3), calquée sur NJ Global Trade
@@ -19,7 +20,7 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = "Confirmer",
+  confirmLabel = translate("action.confirm"),
   destructive = true,
   requireReason = false,
   isPending,
@@ -61,19 +62,19 @@ export function ConfirmDialog({
         {requireReason ? (
           <div className="mt-4 flex flex-col gap-1.5">
             <Label htmlFor="confirm-reason" className="text-[11px] font-semibold tracking-[0.1em] text-muted-foreground uppercase">
-              Motif
+              {translate("field.motif")}
             </Label>
             <Input
               id="confirm-reason"
               value={reason}
               onChange={(event) => setReason(event.target.value)}
-              placeholder="Expliquez la raison de cette action"
+              placeholder={translate("t.expliquezLaRaisonDeCetteAction")}
             />
           </div>
         ) : null}
         <div className="mt-6 flex justify-end gap-2.5">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>
-            Annuler
+            {translate("action.cancel")}
           </Button>
           <Button
             type="button"

@@ -85,7 +85,7 @@ export function AuditLogFilters({ filters, onChange }: { filters: AuditLogListFi
           <Label>{translate("t.action")}</Label>
           <Select value={filters.action ?? ALL} onValueChange={(value) => onChange({ action: value === ALL ? undefined : value })} disabled={!filters.entity_type}>
             <SelectTrigger className="w-52">
-              <SelectValue placeholder={filters.entity_type ? "Toutes les actions" : "Choisir un type d'abord"} />
+              <SelectValue placeholder={filters.entity_type ? translate("t.toutesLesActions") : translate("t.choisirUnTypeDAbord")} />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>{translate("t.toutesLesActions")}</SelectItem>
@@ -128,15 +128,14 @@ export function AuditLogFilters({ filters, onChange }: { filters: AuditLogListFi
           onClick={resetFilters}
           className="flex h-[46px] shrink-0 items-center rounded-[10px] border-[1.5px] border-border bg-surface px-3.5 text-[13px] font-semibold text-muted-foreground hover:border-foreground hover:text-foreground"
         >
-          Réinitialiser
+          {translate("t.reinitialiser")}
         </button>
       </div>
 
       <div className="flex items-start gap-2.5 border-t border-border pt-3">
         <Info className="mt-px h-[15px] w-[15px] shrink-0 text-link" />
         <p className="text-xs leading-relaxed text-text-tertiary text-pretty">
-          Le sélecteur « Module » ne fait que présélectionner la liste des types d&apos;entité ci-dessus : il n&apos;est jamais envoyé tel quel à l&apos;API, seul un type
-          d&apos;entité précis peut être filtré à la fois.
+          {translate("audit.moduleHint")}
         </p>
       </div>
     </div>

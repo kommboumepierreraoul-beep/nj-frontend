@@ -59,14 +59,14 @@ function ExportForm({ title, subtitle, note, options = [], defaultFormat = "PDF"
       <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
         {note ? <p className="rounded-[10px] border border-border-2 bg-background/40 px-3 py-2 text-xs text-muted-foreground">{note}</p> : null}
 
-        <FormField label="Format" htmlFor="export-format" required>
+        <FormField label={translate("t.format")} htmlFor="export-format" required>
           <Select value={format} onValueChange={(value) => setFormat(value as ExportFormat)}>
             <SelectTrigger id="export-format">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="PDF">PDF — document mis en page</SelectItem>
-              <SelectItem value="XLSX">Excel (.xls) — tableau exploitable</SelectItem>
+              <SelectItem value="PDF">{translate("t.pdfDocumentMisEnPage")}</SelectItem>
+              <SelectItem value="XLSX">{translate("t.excelXlsTableauExploitable")}</SelectItem>
               <SelectItem value="CSV">{translate("t.csvSeparateurPointVirgule")}</SelectItem>
             </SelectContent>
           </Select>
@@ -88,7 +88,7 @@ function ExportForm({ title, subtitle, note, options = [], defaultFormat = "PDF"
       </div>
       <DialogFormFooter>
         <Button type="button" variant="outline" onClick={onCancel}>
-          Annuler
+          {translate("action.cancel")}
         </Button>
         <Button type="button" loading={isPending} onClick={() => onSubmit(format, values)}>
           {submitLabel}

@@ -53,7 +53,7 @@ function MembersPageContent() {
     buildRows: buildUsersListRows,
     fileBase: "membres",
     title: translate("page.users.title"),
-    entityLabel: "membre(s)",
+    entityLabel: translate("t.membreS"),
   });
 
   const columns: DataTableColumn<Member>[] = [

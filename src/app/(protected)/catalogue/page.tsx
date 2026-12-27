@@ -47,9 +47,9 @@ function CataloguePageContent() {
   return (
     <div className="space-y-6">
       <PageHeader
-        breadcrumbs={[{ label: "Tableau de bord", href: routes.dashboard.home }, { label: "Produits", href: routes.products.list }, { label: "Catalogue" }]}
+        breadcrumbs={[{ label: translate("t.tableauDeBord"), href: routes.dashboard.home }, { label: translate("nav.products"), href: routes.products.list }, { label: translate("dashboard.panel.catalogue.title") }]}
         title={translate("page.catalogue.title")}
-        badges={typeof total === "number" ? <Badge tone="neutral">{total} référence{total > 1 ? "s" : ""}</Badge> : undefined}
+        badges={typeof total === "number" ? <Badge tone="neutral">{translate("t.xReferenceS", { a: total })}</Badge> : undefined}
         description={translate("page.catalogue.desc")}
       />
 
@@ -79,7 +79,7 @@ function CataloguePageContent() {
                     // eslint-disable-next-line @next/next/no-img-element -- galerie catalogue : images d'origines variées, optimisation Next non nécessaire ici
                     <img src={getPrimaryImageUrl(product)} alt={product.name} className="h-full w-full object-cover" />
                   ) : (
-                    <span className="text-xs text-muted-foreground">Aucune image</span>
+                    <span className="text-xs text-muted-foreground">{translate("t.aucuneImage")}</span>
                   )}
                 </div>
                 <div className="space-y-1.5 p-3">
@@ -95,7 +95,7 @@ function CataloguePageContent() {
                     {product.is_sensitive ? (
                       <Badge tone="warning">
                         <ShieldAlert className="mr-1 h-3 w-3" />
-                        Sensible
+                        {translate("col.sensitive")}
                       </Badge>
                     ) : null}
                   </div>

@@ -13,7 +13,7 @@ import { FormField, FormSection } from "@/components/forms/form-section";
 import { HelpButton } from "@/components/forms/help-button";
 import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-form-chrome";
 import { ClientPickerField } from "@/modules/clients/components/client-picker-field";
-import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
+import { useCurrencies, useCurrencyCode } from "@/modules/reference-data/hooks/use-currencies";
 import { useCompanySettings } from "@/modules/company/hooks/use-company";
 import { salesOrderSchema, type SalesOrderSchema } from "../schemas/sales-order.schema";
 import { useCreateSalesOrder } from "../hooks/use-sales-order-mutations";
@@ -23,16 +23,17 @@ import type { SalesOrderItemType, SalesOrderType } from "../types";
 import { useAuthStore } from "@/stores/auth.store";
 import { applyApiErrors } from "@/lib/http/form-errors";
 import { localDate } from "@/lib/form-values";
+import { amountStep } from "@/lib/money";
 import { translate } from "@/i18n/translate";
 
 const MAX_OFFERS = 3;
 
 const helpEntries = () => [
   {
-    field: "Type de commande",
+    field: translate("field.typeDeCommande"),
     help: translate("t.piloteLaSectionLignesProduitUnique3ChoixProposeJus"),
   },
-  { field: "Mode de facturation", help: translate("t.surchargePonctuelleDuModeParDefautDuClientPourCett") },
+  { field: translate("field.modeDeFacturation"), help: translate("t.surchargePonctuelleDuModeParDefautDuClientPourCett") },
   { field: translate("field.validiteJours"), help: translate("t.remplaceLeDefautDuClientOu7JoursSiNonRenseignePour") },
   { field: "Commission", help: translate("t.calculeeEtFigeeAutomatiquementALaCreationSelonLeBa") },
 ];
@@ -97,6 +98,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
     });
   }, [open, reset, defaultTaxRate, defaultCurrencyId]);
 
+  const currencyCode = useCurrencyCode();
   const currencyId = watch("currency_id");
 
   function handleTypeChange(nextType: SalesOrderType) {
@@ -187,7 +189,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
                 <Input id="order_date" type="date" {...register("order_date")} />
               </FormField>
               <FormField label={translate("field.remise")} htmlFor="discount_amount" error={errors.discount_amount?.message}>
-                <Input id="discount_amount" type="number" step="0.01" min={0} {...register("discount_amount")} placeholder="0" />
+                <Input id="discount_amount" type="number" step={amountStep(currencyCode(currencyId))} min={0} {...register("discount_amount")} placeholder="0" />
               </FormField>
               <FormField label={translate("field.tva")} htmlFor="tax_rate" error={errors.tax_rate?.message}>
                 <Input id="tax_rate" type="number" step="0.01" min={0} max={100} {...register("tax_rate")} placeholder={translate("ph.0AucuneTva")} />
@@ -239,7 +241,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
                     <SalesOrderItemFields index={index} currencyId={currencyId} clientId={watch("client_id")} />
                   </div>
                 ))}
-                {errors.items?.message ? <p className="text-xs text-destructive">{errors.items.message}</p> : null}
+                {errors.items?.message ? <p className="text-xs text-destructive">{translate(errors.items.message)}</p> : null}
                 {isComparison && fields.length >= MAX_OFFERS ? null : (
                   <Button type="button" variant="outline" size="sm" onClick={() => append(blankItem(orderType))}>
                     <Plus className="h-4 w-4" />
@@ -262,7 +264,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={createMutation.isPending}>
-              Créer la commande
+              {translate("t.creerLaCommande")}
             </Button>
           </DialogFormFooter>
         </form>

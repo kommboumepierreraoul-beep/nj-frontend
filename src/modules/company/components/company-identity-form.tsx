@@ -149,7 +149,7 @@ export function CompanyIdentityForm() {
           />
           <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}>
             <ImageUp className="h-4 w-4" />
-            {currentLogo ? "Changer le logo" : "Ajouter un logo"}
+            {currentLogo ? translate("t.changerLeLogo") : translate("t.ajouterUnLogo")}
           </Button>
           {query.data.logo_url && !logoPreview ? (
             <Button type="button" variant="ghost" loading={removeLogoMutation.isPending} onClick={() => removeLogoMutation.mutate()}>
@@ -161,7 +161,7 @@ export function CompanyIdentityForm() {
 
       <FormSection title={translate("section.valeursParDefautDeLaProformaComparative")} cols={1}>
         <p className="text-xs text-muted-foreground">
-          Reprises automatiquement à l&apos;émission d&apos;une proforma comparative. L&apos;émetteur peut les ajuster pour un document donné sans modifier ces valeurs par défaut.
+          {translate("t.reprisesAutomatiquementALEmissionDUneProformaCompara")}
         </p>
         <FormField label={translate("field.validiteParDefautJours")} htmlFor="validity" error={errors.default_proforma_validity_days?.message}>
           <Input id="validity" type="number" min={1} max={365} {...register("default_proforma_validity_days")} className="max-w-[160px]" />

@@ -15,18 +15,19 @@ import { HelpButton } from "@/components/forms/help-button";
 import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-form-chrome";
 import { variantSchema, type VariantSchema } from "../schemas/variant.schema";
 import { useCreateVariant, useUpdateVariant } from "../hooks/use-variant-mutations";
-import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
+import { useCurrencies, useCurrencyCode } from "@/modules/reference-data/hooks/use-currencies";
 import { VARIANT_LEVEL_LABELS } from "../badges";
 import type { ProductVariant } from "../types";
 import { clearedToNull } from "@/lib/form-values";
+import { amountStep } from "@/lib/money";
 import { translate } from "@/i18n/translate";
 
 const helpEntries = () => [
-  { field: "Niveau", help: translate("t.niveauDeQualiteDeLaVariantePremierChoixDeuxiemeCho") },
-  { field: "Marge", help: translate("t.peutEtreCalculeeAutomatiquementAPartirDesPrixDAcha") },
+  { field: translate("field.niveau"), help: translate("t.niveauDeQualiteDeLaVariantePremierChoixDeuxiemeCho") },
+  { field: translate("t.margeLabel"), help: translate("t.peutEtreCalculeeAutomatiquementAPartirDesPrixDAcha") },
   { field: translate("t.varianteParDefaut"), help: translate("t.activerBasculeAutomatiquementToutesLesAutresVarian") },
   { field: "MOQ", help: translate("t.quantiteMinimaleDeCommandeSpecifiqueACetteVariante") },
-  { field: "Arguments proforma", help: translate("t.pointsFortsPointsDAttentionUnParLigneEtRecommandat") },
+  { field: translate("t.argumentsProforma"), help: translate("t.pointsFortsPointsDAttentionUnParLigneEtRecommandat") },
 ];
 
 /** Textarea « un élément par ligne » -> tableau nettoyé (et inversement). */
@@ -120,6 +121,8 @@ export function VariantFormDialog({
     );
   }, [open, variant, reset]);
 
+  const currencyCode = useCurrencyCode();
+  const saleCurrency = watch("sale_currency_id") ? currencyCode(watch("sale_currency_id")) : undefined;
   const isRecommended = watch("is_recommended");
   const isDefault = watch("is_default");
   const isActive = watch("is_active");
@@ -146,7 +149,7 @@ export function VariantFormDialog({
       <DialogContent className="max-w-[760px]">
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader
-            title={isEdit ? "Modifier la variante" : "Nouvelle variante"}
+            title={isEdit ? translate("t.modifierLaVariante") : translate("t.nouvelleVariante")}
             actions={<HelpButton entries={helpEntries()} />}
             pending={isPending}
           />
@@ -189,7 +192,7 @@ export function VariantFormDialog({
 
             <FormSection title={translate("section.prix")} cols={2}>
               <FormField label={translate("field.prixDAchat")} htmlFor="purchase_price" required error={errors.purchase_price?.message}>
-                <Input id="purchase_price" type="number" step="0.01" min={0} {...register("purchase_price")} />
+                <Input id="purchase_price" type="number" step={amountStep(currencyCode(watch("purchase_currency_id")), variant?.purchase_price)} min={0} {...register("purchase_price")} />
               </FormField>
               <FormField label={translate("field.deviseDAchat")} htmlFor="purchase_currency_id" required error={errors.purchase_currency_id?.message}>
                 <Controller
@@ -212,7 +215,7 @@ export function VariantFormDialog({
                 />
               </FormField>
               <FormField label={translate("field.prixDeVente")} htmlFor="sale_price">
-                <Input id="sale_price" type="number" step="0.01" min={0} {...register("sale_price")} />
+                <Input id="sale_price" type="number" step={amountStep(saleCurrency, variant?.sale_price)} min={0} {...register("sale_price")} />
               </FormField>
               <FormField label={translate("field.deviseDeVente")} htmlFor="sale_currency_id">
                 <Controller
@@ -235,7 +238,7 @@ export function VariantFormDialog({
                 />
               </FormField>
               <FormField label={translate("field.margeMontant")} htmlFor="margin_amount">
-                <Input id="margin_amount" type="number" step="0.01" {...register("margin_amount")} />
+                <Input id="margin_amount" type="number" step={amountStep(saleCurrency, variant?.margin_amount)} {...register("margin_amount")} />
               </FormField>
               <FormField label={translate("field.margeTaux")} htmlFor="margin_rate">
                 <Input id="margin_rate" type="number" step="0.01" {...register("margin_rate")} />
@@ -259,13 +262,13 @@ export function VariantFormDialog({
 
             <FormSection title={translate("section.argumentsProformaComparative")} cols={1}>
               <p className="text-xs text-muted-foreground">
-                Repris automatiquement dans la proforma comparative de cette variante. L&apos;émetteur peut les ajuster au moment de l&apos;émission.
+                {translate("t.reprisAutomatiquementDansLaProformaComparativeDeCett")}
               </p>
               <FormField label={translate("field.pointsForts")} htmlFor="proforma_strengths">
                 <Textarea
                   id="proforma_strengths"
                   rows={3}
-                  placeholder={"Un point par ligne, ex.\nQualité supérieure\nLivraison plus rapide"}
+                  placeholder={translate("ph.pointsFortsExemple")}
                   {...register("proforma_strengths")}
                 />
               </FormField>
@@ -287,7 +290,7 @@ export function VariantFormDialog({
                 <Switch id="is_default" checked={isDefault} onCheckedChange={(value) => setValue("is_default", value)} />
               </div>
               <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
-                <Label htmlFor="is_active">Variante active</Label>
+                <Label htmlFor="is_active">{translate("t.varianteActive")}</Label>
                 <Switch id="is_active" checked={isActive} onCheckedChange={(value) => setValue("is_active", value)} />
               </div>
             </FormSection>
@@ -296,7 +299,7 @@ export function VariantFormDialog({
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={isPending}>
-              {isEdit ? "Enregistrer" : translate("t.creerLaVariante")}
+              {isEdit ? translate("action.save") : translate("t.creerLaVariante")}
             </Button>
           </DialogFormFooter>
         </form>

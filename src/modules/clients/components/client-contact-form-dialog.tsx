@@ -73,7 +73,7 @@ export function ClientContactFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[440px]">
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
-          <DialogFormHeader title={isEdit ? "Modifier le contact" : "Nouveau contact"} pending={isPending} />
+          <DialogFormHeader title={isEdit ? translate("t.modifierLeContact") : translate("t.nouveauContact")} pending={isPending} />
           <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
             <FormField label={translate("field.canal")} htmlFor="channel_type_id" required error={errors.channel_type_id?.message}>
               <Controller
@@ -111,7 +111,7 @@ export function ClientContactFormDialog({
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={isPending}>
-              {isEdit ? "Enregistrer" : "Ajouter"}
+              {isEdit ? translate("action.save") : translate("platform.invite")}
             </Button>
           </DialogFormFooter>
         </form>

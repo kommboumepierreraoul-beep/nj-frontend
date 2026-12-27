@@ -27,12 +27,12 @@ export function SessionsCard() {
     <div className="rounded-[14px] border border-border bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">Sessions actives</h2>
+          <h2 className="text-sm font-semibold text-foreground">{translate("t.sessionsActivesTab")}</h2>
           <p className="mt-1 text-xs text-muted-foreground">{translate("t.appareilsEtNavigateursActuellementConnectesAVotreCompt")}</p>
         </div>
         <Button variant="outline" size="sm" disabled={!hasOtherSessions} onClick={() => setConfirmLogoutAll(true)}>
           <LogOut className="h-4 w-4" />
-          Déconnecter tous les autres appareils
+          {translate("t.deconnecterTousLesAutresAppareils2")}
         </Button>
       </div>
 
@@ -46,7 +46,7 @@ export function SessionsCard() {
             ))}
           </div>
         ) : !query.data || query.data.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">Aucune session active.</p>
+          <p className="py-6 text-center text-sm text-muted-foreground">{translate("t.aucuneSessionActive")}</p>
         ) : (
           <div className="overflow-hidden rounded-lg border border-border">
             <table className="w-full text-sm">
@@ -65,7 +65,7 @@ export function SessionsCard() {
                     <td className="px-4 py-2.5">
                       <div className="flex items-center gap-2">
                         <span className="text-foreground">{session.name}</span>
-                        {session.is_current ? <Badge tone="accent">Session actuelle</Badge> : null}
+                        {session.is_current ? <Badge tone="accent">{translate("t.sessionActuelle")}</Badge> : null}
                       </div>
                     </td>
                     <td className="px-4 py-2.5 text-muted-foreground">{session.last_used_at ? formatDateTime(session.last_used_at) : "—"}</td>
@@ -90,7 +90,7 @@ export function SessionsCard() {
         open={Boolean(toRevoke)}
         onOpenChange={(open) => !open && setToRevoke(null)}
         title={translate("t.revoquerCetteSession")}
-        description={`L'appareil « ${toRevoke?.name} » sera déconnecté immédiatement.`}
+        description={translate("t.lAppareilXSeraDeconnecteImmediatement", { a: toRevoke?.name ?? "" })}
         confirmLabel={translate("t.revoquer")}
         isPending={revokeMutation.isPending}
         onConfirm={() => {

@@ -66,22 +66,22 @@ export default function NotificationPreferencesPage() {
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6">
       <PageHeader
-        breadcrumbs={[{ label: "Tableau de bord", href: routes.dashboard.home }, { label: "Mon espace" }, { label: translate("guide.p.preferencesDeNotification") }]}
+        breadcrumbs={[{ label: translate("t.tableauDeBord"), href: routes.dashboard.home }, { label: translate("nav.group.monEspace") }, { label: translate("guide.p.preferencesDeNotification") }]}
         title={translate("page.notifPrefs.title")}
-        badges={<Badge tone={enabledCount > 0 ? "warning" : "neutral"}>{enabledCount} / {CATEGORY_ORDER.length} par email</Badge>}
+        badges={<Badge tone={enabledCount > 0 ? "warning" : "neutral"}>{enabledCount} / {CATEGORY_ORDER.length} {translate("t.parEmail")}</Badge>}
         description={translate("page.notifPrefs.desc")}
         actions={
           <>
             <Button variant="outline" onClick={() => router.push(routes.notifications.list)}>
               <Bell className="h-4 w-4" />
-              Mes notifications
+              {translate("t.mesNotifications")}
             </Button>
           </>
         }
       />
 
       <InfoBanner>
-        Vous recevrez toujours ces notifications dans l&apos;application. Activez ici l&apos;envoi par email en plus.
+        {translate("t.vousRecevrezToujoursCesNotificationsDansLApplication")}
       </InfoBanner>
 
       {query.isError ? (
@@ -141,17 +141,17 @@ export default function NotificationPreferencesPage() {
             <div className="flex items-center gap-2">
               {isDirty ? <Pencil className="h-[15px] w-[15px] shrink-0 text-link" /> : <CheckCircle2 className="h-[15px] w-[15px] shrink-0 text-success" />}
               <p className={cn("text-xs font-medium", isDirty ? "text-link" : "text-success")}>
-                {isDirty ? `${dirtyCategories.length} ligne${dirtyCategories.length > 1 ? "s" : ""} modifiée${dirtyCategories.length > 1 ? "s" : ""} et pas encore enregistrée(s).` : "Aucune modification en attente — l'état affiché est celui enregistré."}
+                {isDirty ? translate("t.xLigneSModifieeSEtPasEncoreEnregistreeS", { a: dirtyCategories.length }) : translate("t.aucuneModificationEnAttenteLEtatAfficheEstCeluiEnreg")}
               </p>
             </div>
             <div className="flex items-center gap-2">
               <Button variant="outline" onClick={handleReset} disabled={!isDirty}>
                 <RotateCcw className="h-4 w-4" />
-                Annuler les modifications
+                {translate("t.annulerLesModifications")}
               </Button>
               <Button onClick={handleSave} loading={updateMutation.isPending} disabled={!isDirty}>
                 <Save className="h-4 w-4" />
-                Enregistrer
+                {translate("action.save")}
               </Button>
             </div>
           </div>

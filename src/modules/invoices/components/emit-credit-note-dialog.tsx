@@ -90,10 +90,10 @@ export function EmitCreditNoteDialog({
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
             <div className="flex gap-2">
               <Button type="button" variant={mode === "TOTAL" ? "default" : "outline"} size="sm" onClick={() => setValue("mode", "TOTAL")}>
-                Avoir total
+                {translate("t.avoirTotal")}
               </Button>
               <Button type="button" variant={mode === "PARTIEL" ? "default" : "outline"} size="sm" onClick={() => setValue("mode", "PARTIEL")}>
-                Avoir partiel
+                {translate("t.avoirPartiel")}
               </Button>
             </div>
 

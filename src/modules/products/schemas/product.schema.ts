@@ -9,10 +9,10 @@ import { optionalId, optionalNumber } from "@/lib/zod";
  */
 export const productSchema = z
   .object({
-    category_id: z.string({ message: "La catégorie est requise." }).uuid({ message: "La catégorie est requise." }),
-    reference: z.string().min(1, "La référence est requise.").max(255),
-    name: z.string().min(1, "Le nom est requis.").max(255),
-    slug: z.string().min(1, "Le slug est requis.").max(255),
+    category_id: z.string({ message: "t.laCategorieEstRequise" }).uuid({ message: "t.laCategorieEstRequise" }),
+    reference: z.string().min(1, "t.laReferenceEstRequise").max(255),
+    name: z.string().min(1, "t.leNomEstRequis").max(255),
+    slug: z.string().min(1, "t.leSlugEstRequis").max(255),
     description: z.string().optional().or(z.literal("")),
     status: z.enum(["ACTIVE", "INACTIVE", "ARCHIVED"]),
     is_sensitive: z.boolean(),
@@ -29,7 +29,7 @@ export const productSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["sensitivity_reason"],
-        message: "Requis lorsque le produit est marqué comme sensible.",
+        message: "t.requisLorsqueLeProduitEstMarqueCommeSensible",
       });
     }
   });

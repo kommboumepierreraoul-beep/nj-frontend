@@ -39,10 +39,10 @@ export function useListExport<T>({
         toast.error(translate("t.leNavigateurABloqueLaFenetreAutorisezLesPopUps"));
         return;
       }
-      toast.success(`Export ${format} généré — ${rows.length} ${entityLabel}.`);
+      toast.success(translate("t.exportXGenereXX", { a: format, b: rows.length, c: entityLabel }));
       setOpen(false);
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Export impossible.");
+      toast.error(error instanceof ApiError ? error.message : translate("toast.exportImpossible"));
     } finally {
       setIsExporting(false);
     }

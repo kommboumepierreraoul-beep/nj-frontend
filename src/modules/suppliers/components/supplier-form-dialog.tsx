@@ -108,7 +108,7 @@ export function SupplierFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[760px]">
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
-          <DialogFormHeader title={isEdit ? "Modifier le fournisseur" : "Nouveau fournisseur"} pending={isPending} />
+          <DialogFormHeader title={isEdit ? translate("tooltip.editSupplier") : translate("t.nouveauFournisseur")} pending={isPending} />
 
           <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
             <FormSection title={translate("section.identite")} cols={2}>
@@ -205,7 +205,7 @@ export function SupplierFormDialog({
                 <Textarea id="notes" {...register("notes")} rows={2} />
               </FormField>
               <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5 sm:col-span-2">
-                <Label htmlFor="is_active">Fournisseur actif</Label>
+                <Label htmlFor="is_active">{translate("t.fournisseurActif")}</Label>
                 <Switch id="is_active" checked={isActive} onCheckedChange={(value) => setValue("is_active", value)} />
               </div>
             </FormSection>
@@ -214,7 +214,7 @@ export function SupplierFormDialog({
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={isPending}>
-              {isEdit ? "Enregistrer" : translate("t.creerLeFournisseur")}
+              {isEdit ? translate("action.save") : translate("t.creerLeFournisseur")}
             </Button>
           </DialogFormFooter>
         </form>

@@ -77,7 +77,7 @@ export function SupplierContactFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[520px]">
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
-          <DialogFormHeader title={isEdit ? "Modifier le contact" : "Nouveau contact"} pending={isPending} />
+          <DialogFormHeader title={isEdit ? translate("t.modifierLeContact") : translate("t.nouveauContact")} pending={isPending} />
           <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
             <FormSection cols={2}>
               <FormField label={translate("field.nomComplet")} htmlFor="full_name" required error={errors.full_name?.message}>
@@ -100,14 +100,14 @@ export function SupplierContactFormDialog({
               <Textarea id="notes" {...register("notes")} rows={2} />
             </FormField>
             <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
-              <Label htmlFor="is_primary">Contact principal</Label>
+              <Label htmlFor="is_primary">{translate("t.contactPrincipal")}</Label>
               <Switch id="is_primary" checked={isPrimary} onCheckedChange={(value) => setValue("is_primary", value)} />
             </div>
           </div>
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={isPending}>
-              {isEdit ? "Enregistrer" : "Ajouter"}
+              {isEdit ? translate("action.save") : translate("platform.invite")}
             </Button>
           </DialogFormFooter>
         </form>

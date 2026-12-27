@@ -132,16 +132,16 @@ function AuditLogPageContent() {
           <>
             <Badge tone="neutral">
               <Lock className="mr-1 h-3 w-3" />
-              Lecture seule
+              {translate("t.lectureSeule")}
             </Badge>
-            {meta ? <Badge tone="success">{meta.total} entrée{meta.total > 1 ? "s" : ""}</Badge> : null}
+            {meta ? <Badge tone="success">{translate("t.xEntreeS", { a: meta.total })}</Badge> : null}
           </>
         }
         description={translate("page.audit.desc")}
         actions={
           <Button variant="outline" onClick={() => query.refetch()} disabled={query.isFetching}>
             <RefreshCw className={query.isFetching ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
-            Actualiser
+            {translate("t.actualiser")}
           </Button>
         }
       />
@@ -150,7 +150,7 @@ function AuditLogPageContent() {
 
       <TableSection
         title={translate("page.audit.section")}
-        hint={meta ? `${meta.total} entrée${meta.total > 1 ? "s" : ""} correspondant aux filtres actifs` : undefined}
+        hint={meta ? translate("t.xEntreeSCorrespondantAuxFiltresActifs", { a: meta.total }) : undefined}
         action={
           <div className="flex items-center gap-2">
             <label className="text-[11.5px] font-medium text-muted-foreground">{translate("t.parPage")}</label>

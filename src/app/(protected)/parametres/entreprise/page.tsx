@@ -27,9 +27,9 @@ import { translate } from "@/i18n/translate";
 
 const METHOD_TYPE_LABELS: Record<string, string> = {
   MOBILE_MONEY: "Mobile Money",
-  BANK_TRANSFER: "Virement bancaire",
-  CASH: "Espèces",
-  OTHER: "Autre",
+  get BANK_TRANSFER() { return translate("t.virementBancaire"); },
+  get CASH() { return translate("t.especes"); },
+  get OTHER() { return translate("t.autre"); },
 };
 
 /** Doc/design_system_maquette_complete.md § 5.10 — domaine « Entreprise » : identité, moyens de paiement, devises. */
@@ -46,9 +46,9 @@ function CompanySettingsPageContent() {
     <div className="space-y-6">
       <PageHeader
         breadcrumbs={[
-          { label: "Tableau de bord", href: routes.dashboard.home },
+          { label: translate("t.tableauDeBord"), href: routes.dashboard.home },
           { label: translate("nav.settings"), href: routes.settings.hub },
-          { label: "Entreprise" },
+          { label: translate("t.entreprise") },
         ]}
         title={translate("page.company.title")}
         description={translate("page.company.desc")}
@@ -126,7 +126,7 @@ function PaymentMethodsSection() {
           canManage ? (
             <Button size="sm" onClick={() => { setEditing(null); setFormOpen(true); }}>
               <Plus className="h-4 w-4" />
-              Nouveau moyen
+              {translate("t.nouveauMoyen")}
             </Button>
           ) : undefined
         }
@@ -150,8 +150,8 @@ function PaymentMethodsSection() {
         open={Boolean(toDelete)}
         onOpenChange={(open) => !open && setToDelete(null)}
         title={translate("page.company.methodDeleteTitle")}
-        description={toDelete ? `« ${toDelete.label} » ne sera plus proposé ni imprimé. Désactiver le conserve dans l'historique.` : undefined}
-        confirmLabel="Supprimer"
+        description={toDelete ? translate("t.xNeSeraPlusProposeNiImprimeDesactiverLeConserveDansL", { a: toDelete.label }) : undefined}
+        confirmLabel={translate("action.delete")}
         isPending={remove.isPending}
         onConfirm={() => { if (toDelete) remove.mutate(toDelete.id, { onSuccess: () => setToDelete(null) }); }}
       />

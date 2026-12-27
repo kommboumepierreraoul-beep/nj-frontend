@@ -13,12 +13,13 @@ import { FormField, FormSection } from "@/components/forms/form-section";
 import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-form-chrome";
 import { shippingRateSchema, type ShippingRateSchema } from "../schemas/shipping-rate.schema";
 import { useCreateShippingRate, useUpdateShippingRate } from "../hooks/use-shipping-rate-mutations";
-import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
+import { useCurrencies, useCurrencyCode } from "@/modules/reference-data/hooks/use-currencies";
 import { useAuthStore } from "@/stores/auth.store";
 import { SHIPPING_MODE_LABELS } from "../badges";
 import type { ShippingRate } from "../types";
 import { applyApiErrors } from "@/lib/http/form-errors";
 import { clearedToNull } from "@/lib/form-values";
+import { amountStep } from "@/lib/money";
 import { translate } from "@/i18n/translate";
 
 export function ShippingRateFormDialog({ open, onOpenChange, rate }: { open: boolean; onOpenChange: (open: boolean) => void; rate?: ShippingRate | null }) {
@@ -59,6 +60,7 @@ export function ShippingRateFormDialog({ open, onOpenChange, rate }: { open: boo
     );
   }, [open, rate, reset, defaultCurrencyId]);
 
+  const currencyCode = useCurrencyCode();
   const isActive = watch("is_active");
 
   function onSubmit(values: ShippingRateSchema) {
@@ -76,7 +78,7 @@ export function ShippingRateFormDialog({ open, onOpenChange, rate }: { open: boo
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[560px]">
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
-          <DialogFormHeader title={isEdit ? "Modifier le palier" : "Nouveau palier de tarif"} pending={isPending} />
+          <DialogFormHeader title={isEdit ? translate("t.modifierLePalier") : translate("t.nouveauPalierDeTarif")} pending={isPending} />
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
             <FormSection cols={2}>
               <FormField label={translate("ph.mode")} htmlFor="mode">
@@ -109,7 +111,7 @@ export function ShippingRateFormDialog({ open, onOpenChange, rate }: { open: boo
                 <Input id="max_quantity" type="number" step="0.01" min={0} {...register("max_quantity")} placeholder={translate("ph.illimiteSiVide")} />
               </FormField>
               <FormField label={translate("field.tarif")} htmlFor="rate" required error={errors.rate?.message}>
-                <Input id="rate" type="number" step="0.01" min={0} {...register("rate")} />
+                <Input id="rate" type="number" step={amountStep(currencyCode(watch("currency_id")), rate?.rate)} min={0} {...register("rate")} />
               </FormField>
               <FormField label={translate("ph.devise")} htmlFor="currency_id" required error={errors.currency_id?.message}>
                 <Controller
@@ -139,14 +141,14 @@ export function ShippingRateFormDialog({ open, onOpenChange, rate }: { open: boo
               <Input id="lead_time_label" {...register("lead_time_label")} placeholder={translate("ph.ex7A10Jours")} />
             </FormField>
             <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5">
-              <Label htmlFor="is_active">Palier actif</Label>
+              <Label htmlFor="is_active">{translate("t.palierActif")}</Label>
               <Switch id="is_active" checked={isActive ?? true} onCheckedChange={(value) => setValue("is_active", value)} />
             </div>
           </div>
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={isPending}>
-              {isEdit ? "Enregistrer" : translate("t.creerLePalier")}
+              {isEdit ? translate("action.save") : translate("t.creerLePalier")}
             </Button>
           </DialogFormFooter>
         </form>

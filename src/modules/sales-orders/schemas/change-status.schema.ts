@@ -8,7 +8,7 @@ export const changeStatusSchema = z
   })
   .superRefine((values, ctx) => {
     if (values.status === "ANNULEE" && !values.reason) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["reason"], message: "Un motif est requis pour annuler la commande." });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["reason"], message: "t.unMotifEstRequisPourAnnulerLaCommande" });
     }
   });
 

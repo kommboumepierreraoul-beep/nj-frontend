@@ -36,7 +36,7 @@ export function ChangeStatusDialog({
           <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
             <p className="text-[15px] font-bold tracking-[-0.01em] text-foreground text-pretty">{translate("t.changerLeStatut")}</p>
             <p className="text-[13.5px] leading-[1.55] text-muted-foreground text-pretty">
-              Sélectionnez le nouveau statut à appliquer à ce client.
+              {translate("t.selectionnezLeNouveauStatutAAppliquerACeClient")}
             </p>
           </div>
         </div>

@@ -16,10 +16,11 @@ import { HelpButton } from "@/components/forms/help-button";
 import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-form-chrome";
 import { linkSupplierSchema, type LinkSupplierSchema } from "../schemas/link-supplier.schema";
 import { useLinkVariantSupplier, useUpdateVariantSupplierLink } from "../hooks/use-variant-suppliers";
-import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
+import { useCurrencies, useCurrencyCode } from "@/modules/reference-data/hooks/use-currencies";
 import { useSuppliersList } from "@/modules/suppliers/hooks/use-suppliers-list";
 import type { VariantSupplierLink } from "../types";
 import { clearedToNull } from "@/lib/form-values";
+import { amountStep } from "@/lib/money";
 import { translate } from "@/i18n/translate";
 
 const helpEntries = () => [
@@ -92,6 +93,7 @@ export function LinkSupplierDialog({
     );
   }, [open, link, reset]);
 
+  const currencyCode = useCurrencyCode();
   const isPreferred = watch("is_preferred");
 
   function onSubmit(values: LinkSupplierSchema) {
@@ -108,7 +110,7 @@ export function LinkSupplierDialog({
       <DialogContent className="max-w-[600px]">
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader
-            title={isEdit ? "Modifier la liaison" : "Lier un fournisseur"}
+            title={isEdit ? translate("t.modifierLaLiaison") : translate("t.lierUnFournisseur")}
             actions={<HelpButton entries={helpEntries()} />}
             pending={isPending}
           />
@@ -138,7 +140,7 @@ export function LinkSupplierDialog({
                 <Input id="supplier_sku" {...register("supplier_sku")} />
               </FormField>
               <FormField label={translate("field.prixUnitaire")} htmlFor="unit_price" required error={errors.unit_price?.message}>
-                <Input id="unit_price" type="number" step="0.01" min={0} {...register("unit_price")} />
+                <Input id="unit_price" type="number" step={amountStep(currencyCode(watch("currency_id")), link?.unit_price)} min={0} {...register("unit_price")} />
               </FormField>
               <FormField label={translate("ph.devise")} htmlFor="currency_id" required error={errors.currency_id?.message}>
                 <Controller
@@ -181,7 +183,7 @@ export function LinkSupplierDialog({
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={isPending}>
-              {isEdit ? "Enregistrer" : "Lier"}
+              {isEdit ? translate("action.save") : translate("t.lier")}
             </Button>
           </DialogFormFooter>
         </form>

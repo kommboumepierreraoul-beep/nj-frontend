@@ -16,7 +16,7 @@ export function SalesOrderStatusHistoryTab({ salesOrderId }: { salesOrderId: str
   const columns: DataTableColumn<SalesOrderStatusHistoryEntry>[] = [
     {
       key: "transition",
-      header: "Changement",
+      header: translate("t.changement"),
       render: (row) => (
         <div className="flex items-center gap-2">
           {row.from_status ? <Badge tone={SALES_ORDER_STATUS_TONES[row.from_status]}>{SALES_ORDER_STATUS_LABELS[row.from_status]}</Badge> : <span className="text-muted-foreground">—</span>}
@@ -25,9 +25,9 @@ export function SalesOrderStatusHistoryTab({ salesOrderId }: { salesOrderId: str
         </div>
       ),
     },
-    { key: "author", header: "Auteur", render: (row) => row.changed_by?.full_name ?? "—" },
-    { key: "reason", header: "Motif", render: (row) => row.reason ?? "—" },
-    { key: "date", header: "Date/heure", render: (row) => formatDateTime(row.created_at) },
+    { key: "author", header: translate("t.auteur"), render: (row) => row.changed_by?.full_name ?? "—" },
+    { key: "reason", header: translate("field.motif"), render: (row) => row.reason ?? "—" },
+    { key: "date", header: translate("field.dateHeure"), render: (row) => formatDateTime(row.created_at) },
   ];
 
   return (
@@ -41,7 +41,7 @@ export function SalesOrderStatusHistoryTab({ salesOrderId }: { salesOrderId: str
         error={query.error}
         onRetry={() => query.refetch()}
         rowKey={(row) => row.id}
-        emptyTitle="Aucun changement de statut"
+        emptyTitle={translate("t.aucunChangementDeStatut")}
       />
     </div>
   );

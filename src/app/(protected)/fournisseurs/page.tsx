@@ -63,15 +63,15 @@ function SuppliersPageContent() {
     setIsExporting(true);
     try {
       const response = await fetchAllPages((page) => suppliersApi.list({ ...filters, ...page }));
-      const ok = exportRows(format, `fournisseurs-${exportStamp()}`, "Liste des fournisseurs", buildSuppliersListRows(response.data));
+      const ok = exportRows(format, `fournisseurs-${exportStamp()}`, translate("t.listeDesFournisseurs"), buildSuppliersListRows(response.data));
       if (!ok) {
         toast.error(translate("t.leNavigateurABloqueLaFenetreAutorisezLesPopUps"));
         return;
       }
-      toast.success(`Export ${format} généré — ${response.data.length} fournisseur(s).`);
+      toast.success(translate("t.exportXGenereXFournisseurS", { a: format, b: response.data.length }));
       setExportOpen(false);
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : "Export impossible.");
+      toast.error(error instanceof ApiError ? error.message : translate("toast.exportImpossible"));
     } finally {
       setIsExporting(false);
     }
@@ -118,7 +118,7 @@ function SuppliersPageContent() {
     {
       key: "blacklist",
       header: "",
-      render: (row) => (row.is_blacklisted ? <Badge tone="destructive"><Ban className="mr-1 h-3 w-3" />Liste noire</Badge> : null),
+      render: (row) => (row.is_blacklisted ? <Badge tone="destructive"><Ban className="mr-1 h-3 w-3" />{translate("field.listeNoire")}</Badge> : null),
     },
     {
       key: "actions",
@@ -129,7 +129,7 @@ function SuppliersPageContent() {
         <RowActions>
           <RowActionButton
             icon={Eye}
-            label="Voir"
+            label={translate("t.voir")}
             title={translate("tooltip.open")}
             onClick={() => router.push(routes.suppliers.detail(row.id))}
           />
@@ -149,7 +149,7 @@ function SuppliersPageContent() {
     <div className="space-y-6">
       <PageHeader
         title={translate("page.suppliers.title")}
-        badges={query.data?.meta ? <Badge tone="neutral">{query.data.meta.total} au portefeuille</Badge> : undefined}
+        badges={query.data?.meta ? <Badge tone="neutral">{translate("t.xAuPortefeuille", { a: query.data.meta.total })}</Badge> : undefined}
         description={translate("page.suppliers.desc")}
         actions={
           <ListPageActions
@@ -189,7 +189,7 @@ function SuppliersPageContent() {
         onOpenChange={setExportOpen}
         title={translate("page.suppliers.exportTitle")}
         subtitle={translate("export.subtitle")}
-        note={typeof query.data?.meta?.total === "number" ? `${query.data.meta.total} fournisseur(s) seront exportés.` : undefined}
+        note={typeof query.data?.meta?.total === "number" ? translate("t.xFournisseurSSerontExportes", { a: query.data.meta.total }) : undefined}
         defaultFormat="XLSX"
         isPending={isExporting}
         onSubmit={(format) => handleExport(format)}
@@ -199,7 +199,7 @@ function SuppliersPageContent() {
         open={importOpen}
         onOpenChange={setImportOpen}
         title={translate("page.suppliers.importTitle")}
-        entityLabel="fournisseur(s)"
+        entityLabel={translate("t.fournisseurS")}
         columns={SUPPLIER_IMPORT_COLUMNS}
         templateName="modele-import-fournisseurs"
         createOne={importSupplierRow}

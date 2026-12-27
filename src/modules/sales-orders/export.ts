@@ -11,7 +11,8 @@ import {
   TRANSPORT_MODE_LABELS,
 } from "./badges";
 import type { SalesOrder, SalesOrderItem, SalesOrderPayment, SalesOrderPaymentCurrencyTotal, SalesOrderPaymentWithOrder, SalesOrderStatusHistoryEntry } from "./types";
-import { isChoicePending } from "./utils";
+import { isChoicePending, netCollected } from "./utils";
+import { remainingDue } from "@/lib/money";
 import { translate } from "@/i18n/translate";
 
 /**
@@ -116,10 +117,7 @@ export function buildSalesOrderExportRows(
     rows.push([]);
   }
 
-  const activePayments = payments.filter((payment) => !payment.is_voided);
-  const paid =
-    activePayments.filter((p) => p.direction === "ENCAISSEMENT").reduce((sum, p) => sum + Number(p.amount), 0) -
-    activePayments.filter((p) => p.direction === "REMBOURSEMENT").reduce((sum, p) => sum + Number(p.amount), 0);
+  const paid = netCollected(payments);
 
   rows.push(["MONTANTS", "", order.currency.code]);
   rows.push(["Sous-total", isChoicePending(order) ? translate("t.choixEnAttente") : order.subtotal_amount]);
@@ -131,7 +129,7 @@ export function buildSalesOrderExportRows(
   }
   rows.push(["Total", isChoicePending(order) ? translate("t.choixEnAttente") : order.total_amount]);
   rows.push(["Encaissé", paid]);
-  rows.push(["Reste dû", isChoicePending(order) ? translate("t.choixEnAttente") : Math.max(0, Number(order.total_amount) - paid - Number(order.credited_amount))]);
+  rows.push(["Reste dû", isChoicePending(order) ? translate("t.choixEnAttente") : remainingDue(Number(order.total_amount), paid, Number(order.credited_amount), order.currency.code)]);
   rows.push([]);
 
   if (options.scope_payments && payments.length > 0) {

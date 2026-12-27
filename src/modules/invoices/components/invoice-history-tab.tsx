@@ -69,13 +69,13 @@ export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
   const columns: DataTableColumn<Invoice>[] = [
     {
       key: "type",
-      header: "Type",
+      header: translate("col.type"),
       render: (row) => (
         <div className="flex flex-col gap-1">
           <Badge tone={INVOICE_DOCUMENT_TYPE_TONES[row.document_type]}>{INVOICE_DOCUMENT_TYPE_LABELS[row.document_type]}</Badge>
           {/* Doc/spec_pages_factures.md § « Tampon de règlement » — texte court sur la ligne, le PDF garde le libellé complet. */}
           {row.document_type === "FACTURE" ? <Badge tone="success">{translate("t.payeIntegralement")}</Badge> : null}
-          {row.supersedes_invoice_id ? <Badge tone="neutral">Remplace v{(row.version ?? 1) - 1}</Badge> : null}
+          {row.supersedes_invoice_id ? <Badge tone="neutral">{translate("t.remplaceVx", { a: (row.version ?? 1) - 1 })}</Badge> : null}
         </div>
       ),
     },
@@ -83,21 +83,21 @@ export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
     { key: "number", header: translate("col.number"), render: (row) => row.invoice_number },
     {
       key: "status",
-      header: "Statut",
+      header: translate("col.status"),
       render: (row) => (
         <div className="flex flex-col gap-0.5">
           <Badge tone={INVOICE_STATUS_TONES[row.status]}>{INVOICE_STATUS_LABELS[row.status]}</Badge>
-          {row.sent_at ? <span className="text-[10px] text-muted-foreground">Envoyé le {formatDateTime(row.sent_at)}</span> : null}
+          {row.sent_at ? <span className="text-[10px] text-muted-foreground">{translate("t.envoyeLe")} {formatDateTime(row.sent_at)}</span> : null}
         </div>
       ),
     },
-    { key: "amount", header: "Montant", render: (row) => (row.document_type === "PROFORMA" && Number(row.total_amount) === 0 ? translate("t.choixEnAttente") : `${row.document_type === "AVOIR" ? "− " : ""}${formatCurrency(row.total_amount, row.currency.code)}`) },
+    { key: "amount", header: translate("t.montant"), render: (row) => (row.document_type === "PROFORMA" && Number(row.total_amount) === 0 ? translate("t.choixEnAttente") : `${row.document_type === "AVOIR" ? "− " : ""}${formatCurrency(row.total_amount, row.currency.code)}`) },
     { key: "issued_at", header: translate("col.issuedAt"), render: (row) => formatDateTime(row.issued_at) },
     { key: "issued_by", header: translate("col.issuedBy"), render: (row) => row.issued_by?.name ?? "—" },
     {
       key: "credits",
       header: "",
-      render: (row) => (row.document_type === "AVOIR" && row.credits ? <span className="text-xs text-muted-foreground">Crédite : {row.credits.invoice_number}</span> : null),
+      render: (row) => (row.document_type === "AVOIR" && row.credits ? <span className="text-xs text-muted-foreground">{translate("t.crediteX", { a: row.credits.invoice_number })}</span> : null),
     },
     {
       key: "actions",
@@ -173,7 +173,7 @@ export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
 
       {salesOrder.payment_status === "PAYEE" && !hasFacture ? (
         <p className="rounded-[10px] border border-border-2 bg-background/40 px-3 py-2 text-xs text-muted-foreground">
-          Facture non générée : aucune ligne sélectionnée sur cette commande au moment du paiement intégral, ou commande soldée par avoir sans encaissement.
+          {translate("t.factureNonGenereeAucuneLigneSelectionneeSurCetteComm")}
         </p>
       ) : null}
 
