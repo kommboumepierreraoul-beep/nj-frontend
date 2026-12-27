@@ -24,9 +24,19 @@ import { formatDateTime } from "@/lib/format";
 import { routes } from "@/config/routes";
 import { ORGANIZATION_ROLES, type OrganizationRole } from "@/types/permissions";
 import type { Member, MemberListFilters } from "@/modules/users/types";
+import { fetchAllPages } from "@/lib/fetch-all-pages";
+import { RequirePermission } from "@/components/auth/require-permission";
 import { translate } from "@/i18n/translate";
 
 export default function MembersPage() {
+  return (
+    <RequirePermission code="users.view">
+      <MembersPageContent />
+    </RequirePermission>
+  );
+}
+
+function MembersPageContent() {
   const currentUserId = useAuthStore((state) => state.user?.id);
   const canManage = usePermission("users.manage");
   const [filters, setFilters] = useState<MemberListFilters>({ page: 1 });
@@ -39,7 +49,7 @@ export default function MembersPage() {
   const removeMutation = useRemoveMember();
   const resendMutation = useResendInvitation();
   const exportState = useListExport({
-    fetchAll: async () => (await usersApi.list({ ...filters, page: 1, per_page: 1000 })).data,
+    fetchAll: async () => (await fetchAllPages((page) => usersApi.list({ ...filters, ...page }))).data,
     buildRows: buildUsersListRows,
     fileBase: "membres",
     title: translate("page.users.title"),

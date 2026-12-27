@@ -11,6 +11,7 @@ import { ProductCategoryFormDialog } from "@/modules/products/components/product
 import { useDeleteProductCategory, useProductCategories } from "@/modules/products/hooks/use-product-categories";
 import { routes } from "@/config/routes";
 import type { ProductCategory } from "@/modules/products/types";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 /**
@@ -51,6 +52,7 @@ function buildTree(
 }
 
 export default function ProductCategoriesPage() {
+  const canManage = usePermission("products.manage");
   const query = useProductCategories();
   const deleteMutation = useDeleteProductCategory();
   const [formOpen, setFormOpen] = useState(false);
@@ -128,20 +130,24 @@ export default function ProductCategoriesPage() {
       align: "right",
       render: ({ category }) => (
         <div className="flex justify-end gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            title={translate("tooltip.edit")}
-            onClick={() => {
-              setEditing(category);
-              setFormOpen(true);
-            }}
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" title={translate("tooltip.delete")} onClick={() => setToDelete(category)}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {canManage ? (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                title={translate("tooltip.edit")}
+                onClick={() => {
+                  setEditing(category);
+                  setFormOpen(true);
+                }}
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" title={translate("tooltip.delete")} onClick={() => setToDelete(category)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </>
+          ) : null}
         </div>
       ),
     },
@@ -154,15 +160,17 @@ export default function ProductCategoriesPage() {
         title={translate("page.productCategories.title")}
         description={translate("page.productCategories.desc")}
         actions={
-          <Button
-            onClick={() => {
-              setEditing(null);
-              setFormOpen(true);
-            }}
-          >
-            <Plus className="h-4 w-4" />
-            Nouvelle catégorie
-          </Button>
+          canManage ? (
+            <Button
+              onClick={() => {
+                setEditing(null);
+                setFormOpen(true);
+              }}
+            >
+              <Plus className="h-4 w-4" />
+              Nouvelle catégorie
+            </Button>
+          ) : undefined
         }
       />
 

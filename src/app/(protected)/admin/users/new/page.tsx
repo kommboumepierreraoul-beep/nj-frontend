@@ -14,10 +14,19 @@ import { useInviteUser } from "@/modules/users/hooks/use-user-mutations";
 import { ROLE_LABELS } from "@/modules/users/badges";
 import { routes } from "@/config/routes";
 import { ORGANIZATION_ROLES } from "@/types/permissions";
+import { RequirePermission } from "@/components/auth/require-permission";
 import { translate } from "@/i18n/translate";
 
 /** Doc/spec_pages_utilisateurs.md § C3 « Inviter un utilisateur » — page dédiée (route `/admin/users/new`, pas une modale, conformément au plan de routes fourni). */
 export default function InviteUserPage() {
+  return (
+    <RequirePermission code="users.manage">
+      <InviteUserPageContent />
+    </RequirePermission>
+  );
+}
+
+function InviteUserPageContent() {
   const router = useRouter();
 
   const mutation = useInviteUser();

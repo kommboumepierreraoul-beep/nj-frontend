@@ -12,9 +12,11 @@ import { useContactChannels, useDeleteContactChannel } from "@/modules/clients/h
 import { getChannelIcon } from "@/config/channel-icons";
 import { routes } from "@/config/routes";
 import type { ContactChannelType } from "@/modules/clients/types";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 export default function ContactChannelsPage() {
+  const canManage = usePermission("clients.manage");
   const query = useContactChannels();
   const deleteMutation = useDeleteContactChannel();
   const [formOpen, setFormOpen] = useState(false);
@@ -57,19 +59,23 @@ export default function ContactChannelsPage() {
       className: "text-right",
       render: (row) => (
         <div className="flex justify-end gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => {
-              setEditing(row);
-              setFormOpen(true);
-            }}
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => setToDelete(row)}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {canManage ? (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  setEditing(row);
+                  setFormOpen(true);
+                }}
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => setToDelete(row)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </>
+          ) : null}
         </div>
       ),
     },
@@ -82,15 +88,17 @@ export default function ContactChannelsPage() {
         title={translate("page.contactChannels.title")}
         description={translate("page.contactChannels.desc")}
         actions={
-          <Button
-            onClick={() => {
-              setEditing(null);
-              setFormOpen(true);
-            }}
-          >
-            <Plus className="h-4 w-4" />
-            Nouveau canal
-          </Button>
+          canManage ? (
+            <Button
+              onClick={() => {
+                setEditing(null);
+                setFormOpen(true);
+              }}
+            >
+              <Plus className="h-4 w-4" />
+              Nouveau canal
+            </Button>
+          ) : undefined
         }
       />
 

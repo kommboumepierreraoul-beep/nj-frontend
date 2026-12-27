@@ -20,10 +20,12 @@ import { PRODUCT_STATUS_LABELS, PRODUCT_STATUS_TONES } from "@/modules/products/
 import { routes } from "@/config/routes";
 import { formatDate } from "@/lib/format";
 import { formatCountryLabel } from "@/lib/countries";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 import { isUuid } from "@/lib/uuid";
 
 export default function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const canManage = usePermission("products.manage");
   const { id } = use(params);
   const productId = id;
   if (!isUuid(productId)) notFound();
@@ -65,10 +67,12 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
         }
         description={`${translate("t.referenceX", { x: product.reference })}${product.category ? ` · ${product.category.name}` : ""}`}
         actions={
-          <Button onClick={() => setEditOpen(true)}>
-            <Pencil className="h-4 w-4" />
-            {translate("action.edit")}
-          </Button>
+          canManage ? (
+            <Button onClick={() => setEditOpen(true)}>
+              <Pencil className="h-4 w-4" />
+              {translate("action.edit")}
+            </Button>
+          ) : undefined
         }
       />
 

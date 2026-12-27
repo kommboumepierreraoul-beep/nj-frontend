@@ -28,6 +28,8 @@ import { routes } from "@/config/routes";
 import { formatCountryLabel } from "@/lib/countries";
 import { exportRows, exportStamp, type ExportFormat } from "@/lib/export";
 import { ApiError } from "@/lib/http/api-error";
+import { fetchAllPages } from "@/lib/fetch-all-pages";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 export default function SuppliersPage() {
@@ -39,6 +41,7 @@ export default function SuppliersPage() {
 }
 
 function SuppliersPageContent() {
+  const canManage = usePermission("suppliers.manage");
   const [filters, setFilters] = useQueryParams<Required<Pick<SupplierListFilters, "page">> & SupplierListFilters>({
     page: 1,
     is_active: undefined,
@@ -59,7 +62,7 @@ function SuppliersPageContent() {
   async function handleExport(format: ExportFormat) {
     setIsExporting(true);
     try {
-      const response = await suppliersApi.list({ ...filters, page: 1, per_page: 1000 });
+      const response = await fetchAllPages((page) => suppliersApi.list({ ...filters, ...page }));
       const ok = exportRows(format, `fournisseurs-${exportStamp()}`, "Liste des fournisseurs", buildSuppliersListRows(response.data));
       if (!ok) {
         toast.error(translate("t.leNavigateurABloqueLaFenetreAutorisezLesPopUps"));
@@ -130,11 +133,13 @@ function SuppliersPageContent() {
             title={translate("tooltip.open")}
             onClick={() => router.push(routes.suppliers.detail(row.id))}
           />
-          <RowActionButton
-            icon={Pencil}
-            title={translate("tooltip.editSupplier")}
-            onClick={() => setEditTarget(row)}
-          />
+          {canManage ? (
+            <RowActionButton
+              icon={Pencil}
+              title={translate("tooltip.editSupplier")}
+              onClick={() => setEditTarget(row)}
+            />
+          ) : null}
         </RowActions>
       ),
     },
@@ -148,9 +153,9 @@ function SuppliersPageContent() {
         description={translate("page.suppliers.desc")}
         actions={
           <ListPageActions
-            onImport={() => setImportOpen(true)}
+            onImport={canManage ? () => setImportOpen(true) : undefined}
             onExport={() => setExportOpen(true)}
-            newLabel={translate("page.suppliers.new")}
+            newLabel={canManage ? translate("page.suppliers.new") : undefined}
             onNew={() => setFormOpen(true)}
             busy={isExporting}
           />

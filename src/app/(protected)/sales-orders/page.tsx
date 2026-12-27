@@ -27,6 +27,8 @@ import { formatCurrency, formatDate } from "@/lib/format";
 import { exportRows, exportStamp, type ExportFormat } from "@/lib/export";
 import { ApiError } from "@/lib/http/api-error";
 import { routes } from "@/config/routes";
+import { fetchAllPages } from "@/lib/fetch-all-pages";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 /** Doc/spec_pages_commandes.md § 1 « Liste des commandes ». */
@@ -39,6 +41,7 @@ export default function SalesOrdersPage() {
 }
 
 function SalesOrdersPageContent() {
+  const canManage = usePermission("sales_orders.manage");
   const router = useRouter();
   const [filters, setFilters] = useQueryParams<Required<Pick<SalesOrderListFilters, "page">> & SalesOrderListFilters>({
     page: 1,
@@ -66,7 +69,7 @@ function SalesOrdersPageContent() {
   async function handleExport(format: ExportFormat, values: Record<string, boolean>) {
     setIsExporting(true);
     try {
-      const response = await salesOrdersApi.list({ ...filters, page: 1, per_page: 1000 });
+      const response = await fetchAllPages((page) => salesOrdersApi.list({ ...filters, ...page }));
       const rows = buildSalesOrdersListRows(response.data, values.with_totals ?? false);
       const ok = exportRows(format, `commandes-${exportStamp()}`, "Liste des commandes", rows);
       if (!ok) {
@@ -108,12 +111,16 @@ function SalesOrdersPageContent() {
           <Button variant="ghost" size="icon" title={translate("tooltip.open")} onClick={() => router.push(routes.salesOrders.detail(row.id))}>
             <Eye className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" title={translate("tooltip.edit")} onClick={() => setEditing(row)}>
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" title={translate("tooltip.delete")} onClick={() => setToDelete(row)}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {canManage ? (
+            <>
+              <Button variant="ghost" size="icon" title={translate("tooltip.edit")} onClick={() => setEditing(row)}>
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" title={translate("tooltip.delete")} onClick={() => setToDelete(row)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </>
+          ) : null}
         </div>
       ),
     },
@@ -136,7 +143,7 @@ function SalesOrdersPageContent() {
               </Button>
             }
             onExport={() => setExportOpen(true)}
-            newLabel={translate("page.salesOrders.new")}
+            newLabel={canManage ? translate("page.salesOrders.new") : undefined}
             onNew={() => setFormOpen(true)}
             busy={isExporting}
           />

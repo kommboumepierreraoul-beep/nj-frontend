@@ -13,6 +13,7 @@ import { useSalesOrderPayments, useVoidSalesOrderPayment } from "../hooks/use-sa
 import { PAYMENT_DIRECTION_LABELS, PAYMENT_DIRECTION_TONES, PAYMENT_METHOD_LABELS } from "../badges";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 import type { SalesOrder, SalesOrderPayment } from "../types";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 /**
@@ -22,6 +23,7 @@ import { translate } from "@/i18n/translate";
  * déjà annulé ne peut pas être annulé une seconde fois (rejeté en 422).
  */
 export function SalesOrderPaymentsTab({ salesOrder }: { salesOrder: SalesOrder }) {
+  const canManage = usePermission("sales_orders.manage_payments");
   const query = useSalesOrderPayments(salesOrder.id);
   const voidMutation = useVoidSalesOrderPayment(salesOrder.id);
   const [formOpen, setFormOpen] = useState(false);
@@ -52,7 +54,7 @@ export function SalesOrderPaymentsTab({ salesOrder }: { salesOrder: SalesOrder }
       render: (row) => (
         <div className="flex justify-end gap-1">
           {row.receipt_id ? <PdfActions source={{ title: row.receipt_number, fileName: `${row.receipt_number}.pdf`, path: endpoints.invoices.pdf(row.receipt_id) }} /> : null}
-          {row.is_voided ? null : (
+          {row.is_voided || !canManage ? null : (
             <Button variant="ghost" size="icon" title="Annuler ce mouvement" onClick={() => setToVoid(row)}>
               <Ban className="h-4 w-4" />
             </Button>
@@ -75,10 +77,12 @@ export function SalesOrderPaymentsTab({ salesOrder }: { salesOrder: SalesOrder }
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-[12.5px] text-muted-foreground">{hint}</p>
-        <Button size="sm" onClick={() => setFormOpen(true)}>
-          <Plus className="h-4 w-4" />
-          {translate(salesOrder.status === "ANNULEE" ? "payment.recordRefund" : "payment.record")}
-        </Button>
+        {canManage ? (
+          <Button size="sm" onClick={() => setFormOpen(true)}>
+            <Plus className="h-4 w-4" />
+            {translate(salesOrder.status === "ANNULEE" ? "payment.recordRefund" : "payment.record")}
+          </Button>
+        ) : null}
       </div>
 
       <DataTable

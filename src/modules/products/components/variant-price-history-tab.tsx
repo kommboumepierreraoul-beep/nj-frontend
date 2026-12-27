@@ -10,10 +10,12 @@ import { useVariantPriceHistory } from "../hooks/use-variant-price-history";
 import { PRICE_SOURCE_LABELS } from "../badges";
 import { formatCurrency, formatDate } from "@/lib/format";
 import type { VariantPriceHistoryEntry } from "../types";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 /** Liste chronologique en lecture seule (Doc/spec_pages_produits.md § 4, onglet « Historique des prix »). */
 export function VariantPriceHistoryTab({ productId, variantId }: { productId: string; variantId: string }) {
+  const canManage = usePermission("products.manage");
   const query = useVariantPriceHistory(productId, variantId);
   const [formOpen, setFormOpen] = useState(false);
 
@@ -32,10 +34,12 @@ export function VariantPriceHistoryTab({ productId, variantId }: { productId: st
           <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">{translate("t.historiqueDesPrix")}</p>
           <p className="text-xs text-text-tertiary">{translate("t.lectureSeuleLesRelevesNeSontNiModifiablesNiSupprimable")}</p>
         </div>
-        <Button size="sm" onClick={() => setFormOpen(true)}>
-          <Plus className="h-4 w-4" />
-          Enregistrer un nouveau prix
-        </Button>
+        {canManage ? (
+          <Button size="sm" onClick={() => setFormOpen(true)}>
+            <Plus className="h-4 w-4" />
+            Enregistrer un nouveau prix
+          </Button>
+        ) : null}
       </div>
       <DataTable
         columns={columns}

@@ -29,6 +29,8 @@ import { getPrimaryImageUrl } from "@/modules/products/utils";
 import { routes } from "@/config/routes";
 import { exportRows, exportStamp, type ExportFormat } from "@/lib/export";
 import { ApiError } from "@/lib/http/api-error";
+import { fetchAllPages } from "@/lib/fetch-all-pages";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 export default function ProductsPage() {
@@ -40,6 +42,7 @@ export default function ProductsPage() {
 }
 
 function ProductsPageContent() {
+  const canManage = usePermission("products.manage");
   const router = useRouter();
   const [filters, setFilters] = useQueryParams<Required<Pick<ProductListFilters, "page">> & ProductListFilters>({
     page: 1,
@@ -62,7 +65,7 @@ function ProductsPageContent() {
   async function handleExport(format: ExportFormat) {
     setIsExporting(true);
     try {
-      const response = await productsApi.list({ ...filters, page: 1, per_page: 1000 });
+      const response = await fetchAllPages((page) => productsApi.list({ ...filters, ...page }));
       const ok = exportRows(format, `catalogue-${exportStamp()}`, "Catalogue produits", buildProductsListRows(response.data));
       if (!ok) {
         toast.error(translate("t.leNavigateurABloqueLaFenetreAutorisezLesPopUps"));
@@ -134,20 +137,24 @@ function ProductsPageContent() {
           <Button variant="ghost" size="icon" title={translate("tooltip.open")} onClick={() => router.push(routes.products.detail(row.id))}>
             <Eye className="h-4 w-4" />
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            title={translate("tooltip.edit")}
-            onClick={() => {
-              setEditing(row);
-              setFormOpen(true);
-            }}
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" title={translate("tooltip.delete")} onClick={() => setToDelete(row)}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {canManage ? (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                title={translate("tooltip.edit")}
+                onClick={() => {
+                  setEditing(row);
+                  setFormOpen(true);
+                }}
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" title={translate("tooltip.delete")} onClick={() => setToDelete(row)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </>
+          ) : null}
         </div>
       ),
     },
@@ -171,9 +178,9 @@ function ProductsPageContent() {
                 </Link>
               </Button>
             }
-            onImport={() => setImportOpen(true)}
+            onImport={canManage ? () => setImportOpen(true) : undefined}
             onExport={() => setExportOpen(true)}
-            newLabel={translate("page.products.new")}
+            newLabel={canManage ? translate("page.products.new") : undefined}
             onNew={() => {
               setEditing(null);
               setFormOpen(true);

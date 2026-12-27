@@ -10,9 +10,11 @@ import { LinkSupplierDialog } from "./link-supplier-dialog";
 import { useRemoveVariantSupplierLink, useVariantSuppliers } from "../hooks/use-variant-suppliers";
 import { formatCurrency, formatDate } from "@/lib/format";
 import type { VariantSupplierLink } from "../types";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 export function VariantSuppliersTab({ productId, variantId }: { productId: string; variantId: string }) {
+  const canManage = usePermission("products.manage");
   const query = useVariantSuppliers(productId, variantId);
   const deleteMutation = useRemoveVariantSupplierLink(productId, variantId);
   const [formOpen, setFormOpen] = useState(false);
@@ -37,19 +39,23 @@ export function VariantSuppliersTab({ productId, variantId }: { productId: strin
       className: "text-right",
       render: (row) => (
         <div className="flex justify-end gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => {
-              setEditing(row);
-              setFormOpen(true);
-            }}
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => setToDelete(row)}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {canManage ? (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  setEditing(row);
+                  setFormOpen(true);
+                }}
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => setToDelete(row)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </>
+          ) : null}
         </div>
       ),
     },
@@ -62,16 +68,18 @@ export function VariantSuppliersTab({ productId, variantId }: { productId: strin
           <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">{translate("t.fournisseursLies")}</p>
           <p className="text-xs text-text-tertiary">{translate("t.unSeulFournisseurPrefereParVariante")}</p>
         </div>
-        <Button
-          size="sm"
-          onClick={() => {
-            setEditing(null);
-            setFormOpen(true);
-          }}
-        >
-          <Plus className="h-4 w-4" />
-          Lier un fournisseur
-        </Button>
+        {canManage ? (
+          <Button
+            size="sm"
+            onClick={() => {
+              setEditing(null);
+              setFormOpen(true);
+            }}
+          >
+            <Plus className="h-4 w-4" />
+            Lier un fournisseur
+          </Button>
+        ) : null}
       </div>
       <DataTable columns={columns} data={query.data} isLoading={query.isLoading} isError={query.isError} error={query.error} onRetry={() => query.refetch()} rowKey={(row) => row.id} emptyTitle={translate("t.aucunFournisseurLie")} />
       <LinkSupplierDialog open={formOpen} onOpenChange={setFormOpen} productId={productId} variantId={variantId} link={editing} />

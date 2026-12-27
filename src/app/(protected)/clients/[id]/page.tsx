@@ -29,10 +29,12 @@ import {
 import { routes } from "@/config/routes";
 import { formatDate, formatPercent } from "@/lib/format";
 import { formatCountryLabel } from "@/lib/countries";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 import { isUuid } from "@/lib/uuid";
 
 export default function ClientDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const canManage = usePermission("clients.manage");
   const { id } = use(params);
   const clientId = id;
   if (!isUuid(clientId)) notFound();
@@ -73,18 +75,22 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
         description={client.preferred_contact ? `${client.preferred_contact.channel_type.label} · ${client.preferred_contact.value}` : translate("t.aucunContactPrefereDefini")}
         actions={
           <>
-            <Button variant="outline" onClick={() => setStatusOpen(true)}>
-              <ShieldAlert className="h-4 w-4" />
-              {translate("t.changerLeStatut")}
-            </Button>
-            <Button variant="outline" onClick={() => setSegmentOpen(true)}>
-              <UserCheck className="h-4 w-4" />
-              {translate("t.ajusterLeSegmentBtn")}
-            </Button>
-            <Button onClick={() => setEditOpen(true)}>
-              <Pencil className="h-4 w-4" />
-              {translate("action.edit")}
-            </Button>
+            {canManage ? (
+              <>
+                <Button variant="outline" onClick={() => setStatusOpen(true)}>
+                  <ShieldAlert className="h-4 w-4" />
+                  {translate("t.changerLeStatut")}
+                </Button>
+                <Button variant="outline" onClick={() => setSegmentOpen(true)}>
+                  <UserCheck className="h-4 w-4" />
+                  {translate("t.ajusterLeSegmentBtn")}
+                </Button>
+                <Button onClick={() => setEditOpen(true)}>
+                  <Pencil className="h-4 w-4" />
+                  {translate("action.edit")}
+                </Button>
+              </>
+            ) : null}
           </>
         }
       />

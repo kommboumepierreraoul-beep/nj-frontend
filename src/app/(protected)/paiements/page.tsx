@@ -25,6 +25,8 @@ import { formatCurrency, formatDateTime } from "@/lib/format";
 import { exportRows, exportStamp, type ExportFormat } from "@/lib/export";
 import { ApiError } from "@/lib/http/api-error";
 import { routes } from "@/config/routes";
+import { fetchAllPages } from "@/lib/fetch-all-pages";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 /**
@@ -59,6 +61,7 @@ export default function PaymentsRegistryPage() {
 }
 
 function PaymentsRegistryPageContent() {
+  const canManage = usePermission("sales_orders.manage_payments");
   const [filters, setFilters] = useQueryParams<Required<Pick<SalesOrderPaymentListFilters, "page">> & SalesOrderPaymentListFilters>({
     page: 1,
     direction: undefined,
@@ -87,7 +90,7 @@ function PaymentsRegistryPageContent() {
   async function handleExport(format: ExportFormat) {
     setIsExporting(true);
     try {
-      const response = await salesOrdersApi.listAllPayments({ ...filters, page: 1, per_page: 1000 });
+      const response = await fetchAllPages((page) => salesOrdersApi.listAllPayments({ ...filters, ...page }));
       const rows = buildPaymentRegistryRows(response.data, response.meta.totals_by_currency);
       const ok = exportRows(format, `paiements-${exportStamp()}`, translate("t.mouvementsDeTresorerie"), rows);
       if (!ok) {
@@ -135,7 +138,7 @@ function PaymentsRegistryPageContent() {
       render: (row) => (
         <div className="flex justify-end gap-1">
           {row.receipt_id ? <PdfActions source={{ title: row.receipt_number, fileName: `${row.receipt_number}.pdf`, path: endpoints.invoices.pdf(row.receipt_id) }} /> : null}
-          {row.is_voided ? null : (
+          {row.is_voided || !canManage ? null : (
             <Button variant="ghost" size="icon" title={translate("tooltip.voidMovement")} onClick={() => setToVoid(row)}>
               <Ban className="h-4 w-4" />
             </Button>

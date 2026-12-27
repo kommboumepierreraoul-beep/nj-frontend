@@ -12,9 +12,11 @@ import { ClientCategoryFormDialog } from "@/modules/clients/components/client-ca
 import { useClientCategories, useDeleteClientCategory } from "@/modules/clients/hooks/use-client-categories";
 import { routes } from "@/config/routes";
 import type { ClientCategory } from "@/modules/clients/types";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 export default function ClientCategoriesPage() {
+  const canManage = usePermission("clients.manage");
   const query = useClientCategories();
   const deleteMutation = useDeleteClientCategory();
   const [formOpen, setFormOpen] = useState(false);
@@ -36,19 +38,23 @@ export default function ClientCategoriesPage() {
       className: "text-right",
       render: (row) => (
         <div className="flex justify-end gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => {
-              setEditing(row);
-              setFormOpen(true);
-            }}
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => setToDelete(row)}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {canManage ? (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  setEditing(row);
+                  setFormOpen(true);
+                }}
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => setToDelete(row)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </>
+          ) : null}
         </div>
       ),
     },
@@ -61,15 +67,17 @@ export default function ClientCategoriesPage() {
         title={translate("page.clientCategories.title")}
         description={translate("page.clientCategories.desc")}
         actions={
-          <Button
-            onClick={() => {
-              setEditing(null);
-              setFormOpen(true);
-            }}
-          >
-            <Plus className="h-4 w-4" />
-            Nouvelle catégorie
-          </Button>
+          canManage ? (
+            <Button
+              onClick={() => {
+                setEditing(null);
+                setFormOpen(true);
+              }}
+            >
+              <Plus className="h-4 w-4" />
+              Nouvelle catégorie
+            </Button>
+          ) : undefined
         }
       />
 

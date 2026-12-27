@@ -69,6 +69,7 @@ function CompanySettingsPageContent() {
 }
 
 function PaymentMethodsSection() {
+  const canManage = usePermission("company_settings.manage");
   const query = useCompanyPaymentMethods();
   const { remove } = useCompanyPaymentMethodMutations();
   const [formOpen, setFormOpen] = useState(false);
@@ -101,12 +102,16 @@ function PaymentMethodsSection() {
       align: "right",
       render: (row) => (
         <div className="flex justify-end gap-1">
-          <Button variant="ghost" size="icon" title={translate("tooltip.edit")} onClick={() => { setEditing(row); setFormOpen(true); }}>
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" title={translate("tooltip.delete")} onClick={() => setToDelete(row)}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {canManage ? (
+            <>
+              <Button variant="ghost" size="icon" title={translate("tooltip.edit")} onClick={() => { setEditing(row); setFormOpen(true); }}>
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" title={translate("tooltip.delete")} onClick={() => setToDelete(row)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </>
+          ) : null}
         </div>
       ),
     },
@@ -118,10 +123,12 @@ function PaymentMethodsSection() {
         title={translate("section.paymentMethods")}
         hint={translate("t.comptesDeReglementImprimesAuBasDesProformasEtFactu")}
         action={
-          <Button size="sm" onClick={() => { setEditing(null); setFormOpen(true); }}>
-            <Plus className="h-4 w-4" />
-            Nouveau moyen
-          </Button>
+          canManage ? (
+            <Button size="sm" onClick={() => { setEditing(null); setFormOpen(true); }}>
+              <Plus className="h-4 w-4" />
+              Nouveau moyen
+            </Button>
+          ) : undefined
         }
       >
         <DataTable

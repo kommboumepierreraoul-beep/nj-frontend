@@ -15,10 +15,12 @@ import { useCurrencyCode } from "@/modules/reference-data/hooks/use-currencies";
 import { formatCurrency, formatPercent } from "@/lib/format";
 import { routes } from "@/config/routes";
 import type { CommissionRule } from "@/modules/commission-rules/types";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 /** Doc/spec_pages_commandes.md § 3 « Paramètres → Commissions » — tableau ordonné par `sort_order`, suppression non bloquée par l'API mais désactiver plutôt que supprimer est recommandé pour garder une trace lisible. */
 export default function CommissionRulesPage() {
+  const canManage = usePermission("commission_rules.manage");
   const query = useCommissionRules();
   const currencyCode = useCurrencyCode();
   const deleteMutation = useDeleteCommissionRule();
@@ -45,12 +47,16 @@ export default function CommissionRulesPage() {
       className: "text-right",
       render: (row) => (
         <div className="flex justify-end gap-1">
-          <Button variant="ghost" size="icon" onClick={() => { setEditing(row); setFormOpen(true); }}>
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => setToDelete(row)}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {canManage ? (
+            <>
+              <Button variant="ghost" size="icon" onClick={() => { setEditing(row); setFormOpen(true); }}>
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => setToDelete(row)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </>
+          ) : null}
         </div>
       ),
     },
@@ -69,10 +75,12 @@ export default function CommissionRulesPage() {
         }
         description={translate("page.commissions.desc")}
         actions={
-          <Button onClick={() => { setEditing(null); setFormOpen(true); }}>
-            <Plus className="h-4 w-4" />
-            Nouveau palier
-          </Button>
+          canManage ? (
+            <Button onClick={() => { setEditing(null); setFormOpen(true); }}>
+              <Plus className="h-4 w-4" />
+              Nouveau palier
+            </Button>
+          ) : undefined
         }
       />
 

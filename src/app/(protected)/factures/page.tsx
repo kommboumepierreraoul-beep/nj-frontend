@@ -25,6 +25,7 @@ import {
 import type { Invoice, InvoiceListFilters } from "@/modules/invoices/types";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 import { routes } from "@/config/routes";
+import { fetchAllPages } from "@/lib/fetch-all-pages";
 import { translate } from "@/i18n/translate";
 
 /**
@@ -53,7 +54,7 @@ function InvoicesRegistryPageContent() {
 
   const query = useInvoicesRegistry(filters);
   const exportState = useListExport({
-    fetchAll: async () => (await invoicesApi.registry({ ...filters, page: 1, per_page: 1000 })).data,
+    fetchAll: async () => (await fetchAllPages((page) => invoicesApi.registry({ ...filters, ...page }))).data,
     buildRows: buildInvoicesListRows,
     fileBase: "factures",
     title: "Registre des documents",

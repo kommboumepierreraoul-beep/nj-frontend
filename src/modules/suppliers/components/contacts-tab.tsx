@@ -10,9 +10,11 @@ import { ConfirmDialog } from "@/components/forms/confirm-dialog";
 import { SupplierContactFormDialog } from "./supplier-contact-form-dialog";
 import { useDeleteSupplierContact, useSupplierContacts } from "../hooks/use-supplier-contacts";
 import type { SupplierContact } from "../types";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 export function ContactsTab({ supplierId }: { supplierId: string }) {
+  const canManage = usePermission("suppliers.manage");
   const query = useSupplierContacts(supplierId);
   const deleteMutation = useDeleteSupplierContact(supplierId);
   const [formOpen, setFormOpen] = useState(false);
@@ -32,12 +34,16 @@ export function ContactsTab({ supplierId }: { supplierId: string }) {
       className: "text-right",
       render: (row) => (
         <div className="flex justify-end gap-1">
-          <Button variant="ghost" size="icon" onClick={() => { setEditing(row); setFormOpen(true); }}>
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => setToDelete(row)}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {canManage ? (
+            <>
+              <Button variant="ghost" size="icon" onClick={() => { setEditing(row); setFormOpen(true); }}>
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => setToDelete(row)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </>
+          ) : null}
         </div>
       ),
     },
@@ -49,10 +55,12 @@ export function ContactsTab({ supplierId }: { supplierId: string }) {
         title="CONTACTS"
         hint={translate("t.unSeulContactPrincipalParFournisseur")}
         action={
-          <Button size="sm" onClick={() => { setEditing(null); setFormOpen(true); }}>
-            <Plus className="h-4 w-4" />
-            Ajouter un contact
-          </Button>
+          canManage ? (
+            <Button size="sm" onClick={() => { setEditing(null); setFormOpen(true); }}>
+              <Plus className="h-4 w-4" />
+              Ajouter un contact
+            </Button>
+          ) : undefined
         }
       >
         <DataTable

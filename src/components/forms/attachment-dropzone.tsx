@@ -21,6 +21,7 @@ import {
 import type { AttachableType, Attachment, AttachmentType } from "@/modules/attachments/types";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 const MAX_SIZE_BYTES = 20 * 1024 * 1024;
@@ -56,6 +57,7 @@ export function AttachmentDropzone({
   allowPrimary?: boolean;
   className?: string;
 }) {
+  const canManage = usePermission("attachments.manage");
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [selectedType, setSelectedType] = useState<AttachmentType>(mediaTypes[0] ?? "OTHER");
@@ -99,7 +101,7 @@ export function AttachmentDropzone({
 
   return (
     <div className={cn("space-y-3", className)}>
-      {mediaTypes.length > 1 ? (
+      {canManage && mediaTypes.length > 1 ? (
         <div className="flex flex-wrap gap-2">
           {mediaTypes.map((type) => (
             <button
@@ -119,38 +121,40 @@ export function AttachmentDropzone({
         </div>
       ) : null}
 
-      <div
-        onDragOver={(event) => {
-          event.preventDefault();
-          setIsDragging(true);
-        }}
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={(event) => {
-          event.preventDefault();
-          setIsDragging(false);
-          handleFiles(event.dataTransfer.files);
-        }}
-        className={cn(
-          "flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-8 text-center transition-colors",
-          isDragging ? "border-accent bg-accent-bg/40" : "border-border-2 bg-background/50",
-        )}
-      >
-        <Upload className="h-5 w-5 text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">{translate("t.glissezDeposezUnFichierIciOu")}</p>
-        <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()} disabled={createMutation.isPending}>
-          Choisir un fichier
-        </Button>
-        <p className="text-xs text-text-tertiary">20 Mo maximum</p>
-        <input
-          ref={inputRef}
-          type="file"
-          className="hidden"
-          onChange={(event) => {
-            handleFiles(event.target.files);
-            event.target.value = "";
+      {canManage ? (
+        <div
+          onDragOver={(event) => {
+            event.preventDefault();
+            setIsDragging(true);
           }}
-        />
-      </div>
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={(event) => {
+            event.preventDefault();
+            setIsDragging(false);
+            handleFiles(event.dataTransfer.files);
+          }}
+          className={cn(
+            "flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-8 text-center transition-colors",
+            isDragging ? "border-accent bg-accent-bg/40" : "border-border-2 bg-background/50",
+          )}
+        >
+          <Upload className="h-5 w-5 text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">{translate("t.glissezDeposezUnFichierIciOu")}</p>
+          <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()} disabled={createMutation.isPending}>
+            Choisir un fichier
+          </Button>
+          <p className="text-xs text-text-tertiary">20 Mo maximum</p>
+          <input
+            ref={inputRef}
+            type="file"
+            className="hidden"
+            onChange={(event) => {
+              handleFiles(event.target.files);
+              event.target.value = "";
+            }}
+          />
+        </div>
+      ) : null}
 
       <div className="space-y-2">
         {attachmentsQuery.isLoading ? (
@@ -193,7 +197,7 @@ export function AttachmentDropzone({
                     <PdfActions source={{ title: attachment.file_name, fileName: attachment.file_name, path: endpoints.attachments.pdf(attachment.id) }} />
                   </span>
                 ) : null}
-                {allowPrimary ? (
+                {canManage && allowPrimary ? (
                   <button
                     type="button"
                     title="Image principale"
@@ -203,22 +207,26 @@ export function AttachmentDropzone({
                     <Star className="h-4 w-4" fill={attachment.is_primary ? "currentColor" : "none"} />
                   </button>
                 ) : null}
-                <button
-                  type="button"
-                  onClick={() => openEdit(attachment)}
-                  className="shrink-0 text-text-tertiary hover:text-foreground"
-                  title="Modifier"
-                >
-                  <Pencil className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setToDelete(attachment)}
-                  className="shrink-0 text-text-tertiary hover:text-destructive"
-                  title="Supprimer"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                {canManage ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => openEdit(attachment)}
+                      className="shrink-0 text-text-tertiary hover:text-foreground"
+                      title="Modifier"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setToDelete(attachment)}
+                      className="shrink-0 text-text-tertiary hover:text-destructive"
+                      title="Supprimer"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </>
+                ) : null}
               </div>
             );
           })

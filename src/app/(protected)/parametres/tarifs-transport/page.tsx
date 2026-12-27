@@ -16,10 +16,12 @@ import { useCurrencyCode } from "@/modules/reference-data/hooks/use-currencies";
 import { formatCurrency } from "@/lib/format";
 import { routes } from "@/config/routes";
 import type { ShippingRate, ShippingRateListFilters } from "@/modules/shipping-rates/types";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 /** Doc/spec_pages_factures.md § 2 « Paramètres → Tarifs de transport » — grille utilisée pour l'estimation logistique du comparatif Proforma. */
 export default function ShippingRatesPage() {
+  const canManage = usePermission("shipping_rates.manage");
   const [filters, setFilters] = useState<ShippingRateListFilters>({});
   const query = useShippingRates(filters);
   const currencyCode = useCurrencyCode();
@@ -42,12 +44,16 @@ export default function ShippingRatesPage() {
       className: "text-right",
       render: (row) => (
         <div className="flex justify-end gap-1">
-          <Button variant="ghost" size="icon" onClick={() => { setEditing(row); setFormOpen(true); }}>
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => setToDelete(row)}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {canManage ? (
+            <>
+              <Button variant="ghost" size="icon" onClick={() => { setEditing(row); setFormOpen(true); }}>
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => setToDelete(row)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </>
+          ) : null}
         </div>
       ),
     },
@@ -66,10 +72,12 @@ export default function ShippingRatesPage() {
         }
         description={translate("page.shippingRates.desc")}
         actions={
-          <Button onClick={() => { setEditing(null); setFormOpen(true); }}>
-            <Plus className="h-4 w-4" />
-            Nouveau palier
-          </Button>
+          canManage ? (
+            <Button onClick={() => { setEditing(null); setFormOpen(true); }}>
+              <Plus className="h-4 w-4" />
+              Nouveau palier
+            </Button>
+          ) : undefined
         }
       />
 

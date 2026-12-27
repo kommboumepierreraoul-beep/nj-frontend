@@ -20,6 +20,7 @@ import { INVOICE_DOCUMENT_TYPE_LABELS, INVOICE_DOCUMENT_TYPE_TONES, INVOICE_STAT
 import { formatCurrency, formatDateTime } from "@/lib/format";
 import type { Invoice } from "../types";
 import type { SalesOrder } from "@/modules/sales-orders/types";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 /**
@@ -40,6 +41,7 @@ import { translate } from "@/i18n/translate";
  * lui-même, réservée à la PROFORMA.
  */
 export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
+  const canManage = usePermission("invoices.manage");
   const query = useSalesOrderInvoices(salesOrder.id);
   const [creditNoteTarget, setCreditNoteTarget] = useState<Invoice | null>(null);
   const [paymentTarget, setPaymentTarget] = useState<Invoice | null>(null);
@@ -48,7 +50,9 @@ export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
 
   const invoices = query.data ?? [];
   const hasFacture = invoices.some((invoice) => invoice.document_type === "FACTURE");
-  const canEmitProforma = salesOrder.status !== "ANNULEE";
+  const canManagePayments = usePermission("sales_orders.manage_payments");
+  const canManageCreditNotes = usePermission("invoices.manage_credit_notes");
+  const canEmitProforma = canManage && salesOrder.status !== "ANNULEE" && salesOrder.status !== "LIVREE";
 
   // Doc/communication_whatsapp_manuelle.md § 5 : InvoiceController::sendWhatsapp()
   // refuse un AVOIR et un document ANNULEE/REMPLACEE (EMISE/ENVOYEE restent
@@ -59,8 +63,8 @@ export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
   // ni envoi/relance WhatsApp, ni paiement rattaché, ni avoir — seul le téléchargement PDF
   // reste disponible.
   const canSendWhatsapp = (invoice: Invoice) =>
-    invoice.document_type !== "AVOIR" && invoice.document_type !== "RECU" && isDocumentActive(invoice);
-  const canRelanceWhatsapp = (invoice: Invoice) => invoice.document_type === "PROFORMA" && isDocumentActive(invoice);
+    canManage && invoice.document_type !== "AVOIR" && invoice.document_type !== "RECU" && isDocumentActive(invoice);
+  const canRelanceWhatsapp = (invoice: Invoice) => canManage && invoice.document_type === "PROFORMA" && isDocumentActive(invoice);
 
   const columns: DataTableColumn<Invoice>[] = [
     {
@@ -126,12 +130,16 @@ export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
           ) : null}
           {row.status === "EMISE" && row.document_type !== "AVOIR" && row.document_type !== "RECU" ? (
             <>
-              <Button variant="ghost" size="icon" title={translate("t.enregistrerUnPaiementSurCeDocument")} onClick={() => setPaymentTarget(row)}>
-                <ReceiptText className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="icon" title={translate("t.emettreUnAvoir")} onClick={() => setCreditNoteTarget(row)}>
-                <Undo2 className="h-4 w-4" />
-              </Button>
+              {canManagePayments ? (
+                <Button variant="ghost" size="icon" title={translate("t.enregistrerUnPaiementSurCeDocument")} onClick={() => setPaymentTarget(row)}>
+                  <ReceiptText className="h-4 w-4" />
+                </Button>
+              ) : null}
+              {canManageCreditNotes ? (
+                <Button variant="ghost" size="icon" title={translate("t.emettreUnAvoir")} onClick={() => setCreditNoteTarget(row)}>
+                  <Undo2 className="h-4 w-4" />
+                </Button>
+              ) : null}
             </>
           ) : null}
         </div>

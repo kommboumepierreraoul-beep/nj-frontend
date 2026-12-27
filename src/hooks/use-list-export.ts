@@ -9,8 +9,8 @@ import { translate } from "@/i18n/translate";
 /**
  * Boîte à outils commune du bouton « Exporter » des en-têtes de liste
  * (Doc/design_system_maquette_complete.md § 4.7). Chaque liste passe :
- *  - `fetchAll` : recharge la liste filtrée sans pagination (`per_page` large,
- *    même arbitrage que sales-orders/page.tsx — pas d'endpoint d'export dédié) ;
+ *  - `fetchAll` : recharge toute la liste filtrée (`fetchAllPages`, pas d'endpoint
+ *    d'export dédié) ;
  *  - `buildRows` : transforme le tableau en lignes prêtes pour `exportRows`.
  * Le composant `<ExportDialog>` appelle `run(format)`.
  */

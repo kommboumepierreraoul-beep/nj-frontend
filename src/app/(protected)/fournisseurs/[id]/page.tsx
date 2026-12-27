@@ -18,10 +18,12 @@ import { SUPPLIER_RELIABILITY_BAR_CLASSES, SUPPLIER_RELIABILITY_LABELS, SUPPLIER
 import { routes } from "@/config/routes";
 import { formatDate, toNumber } from "@/lib/format";
 import { formatCountryLabel } from "@/lib/countries";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 import { isUuid } from "@/lib/uuid";
 
 export default function SupplierDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const canManage = usePermission("suppliers.manage");
   const { id } = use(params);
   const supplierId = id;
   if (!isUuid(supplierId)) notFound();
@@ -67,18 +69,22 @@ export default function SupplierDetailPage({ params }: { params: Promise<{ id: s
         description={supplier.contact_name ? translate("t.contactPrefix", { x: supplier.contact_name }) : undefined}
         actions={
           <>
-            <Button variant="outline" onClick={() => setVerifyOpen(true)}>
-              <BadgeCheck className="h-4 w-4" />
-              {translate("t.verifierBtn")}
-            </Button>
-            <Button variant="outline" onClick={() => setBlacklistOpen(true)}>
-              <Ban className="h-4 w-4" />
-              {translate("field.listeNoire")}
-            </Button>
-            <Button onClick={() => setEditOpen(true)}>
-              <Pencil className="h-4 w-4" />
-              {translate("action.edit")}
-            </Button>
+            {canManage ? (
+              <>
+                <Button variant="outline" onClick={() => setVerifyOpen(true)}>
+                  <BadgeCheck className="h-4 w-4" />
+                  {translate("t.verifierBtn")}
+                </Button>
+                <Button variant="outline" onClick={() => setBlacklistOpen(true)}>
+                  <Ban className="h-4 w-4" />
+                  {translate("field.listeNoire")}
+                </Button>
+                <Button onClick={() => setEditOpen(true)}>
+                  <Pencil className="h-4 w-4" />
+                  {translate("action.edit")}
+                </Button>
+              </>
+            ) : null}
           </>
         }
       />

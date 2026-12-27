@@ -10,9 +10,11 @@ import { ClientContactFormDialog } from "./client-contact-form-dialog";
 import { useClientContacts, useDeleteClientContact } from "../hooks/use-client-contacts";
 import { getChannelIcon } from "@/config/channel-icons";
 import type { ClientContact } from "../types";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 export function ContactsTab({ clientId }: { clientId: string }) {
+  const canManage = usePermission("clients.manage");
   const query = useClientContacts(clientId);
   const deleteMutation = useDeleteClientContact(clientId);
   const [formOpen, setFormOpen] = useState(false);
@@ -46,12 +48,16 @@ export function ContactsTab({ clientId }: { clientId: string }) {
       className: "text-right",
       render: (row) => (
         <div className="flex justify-end gap-1">
-          <Button variant="ghost" size="icon" onClick={() => { setEditing(row); setFormOpen(true); }}>
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => setToDelete(row)}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {canManage ? (
+            <>
+              <Button variant="ghost" size="icon" onClick={() => { setEditing(row); setFormOpen(true); }}>
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={() => setToDelete(row)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </>
+          ) : null}
         </div>
       ),
     },
@@ -60,10 +66,12 @@ export function ContactsTab({ clientId }: { clientId: string }) {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button size="sm" onClick={() => { setEditing(null); setFormOpen(true); }}>
-          <Plus className="h-4 w-4" />
-          Nouveau contact
-        </Button>
+        {canManage ? (
+          <Button size="sm" onClick={() => { setEditing(null); setFormOpen(true); }}>
+            <Plus className="h-4 w-4" />
+            Nouveau contact
+          </Button>
+        ) : null}
       </div>
       <DataTable
         columns={columns}

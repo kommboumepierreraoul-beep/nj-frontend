@@ -33,6 +33,8 @@ import { formatCountryLabel } from "@/lib/countries";
 import { exportRows, exportStamp, type ExportFormat } from "@/lib/export";
 import { ApiError } from "@/lib/http/api-error";
 import { getChannelIcon } from "@/config/channel-icons";
+import { fetchAllPages } from "@/lib/fetch-all-pages";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 export default function ClientsPage() {
@@ -44,6 +46,7 @@ export default function ClientsPage() {
 }
 
 function ClientsPageContent() {
+  const canManage = usePermission("clients.manage");
   const [filters, setFilters] = useQueryParams<Required<Pick<ClientListFilters, "page">> & ClientListFilters>({
     page: 1,
     category_id: undefined,
@@ -68,7 +71,7 @@ function ClientsPageContent() {
   async function handleExport(format: ExportFormat) {
     setIsExporting(true);
     try {
-      const response = await clientsApi.list({ ...filters, page: 1, per_page: 1000 });
+      const response = await fetchAllPages((page) => clientsApi.list({ ...filters, ...page }));
       const ok = exportRows(format, `clients-${exportStamp()}`, "Portefeuille clients", buildClientsListRows(response.data));
       if (!ok) {
         toast.error(translate("t.leNavigateurABloqueLaFenetreAutorisezLesPopUps"));
@@ -168,23 +171,27 @@ function ClientsPageContent() {
           <Button variant="ghost" size="icon" title={translate("tooltip.open")} onClick={() => router.push(routes.clients.detail(row.id))}>
             <Eye className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" title={translate("tooltip.changeStatus")} onClick={() => setStatusClient(row)}>
-            <ShieldAlert className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            title={translate("tooltip.edit")}
-            onClick={() => {
-              setEditing(row);
-              setFormOpen(true);
-            }}
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" title={translate("tooltip.delete")} onClick={() => setToDelete(row)}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {canManage ? (
+            <>
+              <Button variant="ghost" size="icon" title={translate("tooltip.changeStatus")} onClick={() => setStatusClient(row)}>
+                <ShieldAlert className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                title={translate("tooltip.edit")}
+                onClick={() => {
+                  setEditing(row);
+                  setFormOpen(true);
+                }}
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" title={translate("tooltip.delete")} onClick={() => setToDelete(row)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </>
+          ) : null}
         </div>
       ),
     },
@@ -213,9 +220,9 @@ function ClientsPageContent() {
                 </Button>
               </>
             }
-            onImport={() => setImportOpen(true)}
+            onImport={canManage ? () => setImportOpen(true) : undefined}
             onExport={() => setExportOpen(true)}
-            newLabel={translate("page.clients.new")}
+            newLabel={canManage ? translate("page.clients.new") : undefined}
             onNew={() => {
               setEditing(null);
               setFormOpen(true);

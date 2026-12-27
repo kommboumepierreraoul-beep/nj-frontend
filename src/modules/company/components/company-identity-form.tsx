@@ -12,6 +12,7 @@ import { FormField, FormSection } from "@/components/forms/form-section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { companySettingsSchema, type CompanySettingsSchema } from "../schemas";
 import { useCompanySettings, useRemoveCompanyLogo, useUpdateCompanySettings } from "../hooks/use-company";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 /**
@@ -22,6 +23,7 @@ import { translate } from "@/i18n/translate";
  */
 export function CompanyIdentityForm() {
   "use no memo"; // register() mis en cache par le compilateur React ne suit plus les champs après reset().
+  const canManage = usePermission("company_settings.manage");
   const query = useCompanySettings();
   const updateMutation = useUpdateCompanySettings();
   const removeLogoMutation = useRemoveCompanyLogo();
@@ -95,7 +97,8 @@ export function CompanyIdentityForm() {
   const currentLogo = logoPreview ?? query.data.logo_url;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <fieldset disabled={!canManage} className="space-y-6">
       <FormSection cols={2}>
         <FormField label={translate("field.raisonSociale")} htmlFor="legal_name" required error={errors.legal_name?.message} span={2}>
           <Input id="legal_name" {...register("legal_name")} />
@@ -189,8 +192,11 @@ export function CompanyIdentityForm() {
       </FormSection>
 
       <div className="flex justify-end gap-2 border-t border-border pt-4">
-        <Button type="submit" loading={updateMutation.isPending} disabled={!isDirty && !logo}>{translate("action.save")}</Button>
+        {canManage ? (
+          <Button type="submit" loading={updateMutation.isPending} disabled={!isDirty && !logo}>{translate("action.save")}</Button>
+        ) : null}
       </div>
+      </fieldset>
     </form>
   );
 }

@@ -18,6 +18,7 @@ import { ENTITY_TYPE_LABELS, MODULE_ICONS, MODULE_LABELS, MODULE_TONES, entityTy
 import type { AuditLog, AuditLogListFilters } from "@/modules/audit/types";
 import { formatDateTime, formatRelativeTime } from "@/lib/format";
 import { routes } from "@/config/routes";
+import { RequirePermission } from "@/components/auth/require-permission";
 import { translate } from "@/i18n/translate";
 
 const PER_PAGE_OPTIONS = [10, 20, 50, 100];
@@ -25,9 +26,11 @@ const PER_PAGE_OPTIONS = [10, 20, 50, 100];
 /** Doc/spec_pages_audit.md § 1 « Journal d'activité » — liste et détail cohabitent sur le même écran (modale au clic), pas de route de détail séparée. Lecture seule, aucune action d'écriture. */
 export default function AuditLogPage() {
   return (
-    <PageSuspense>
-      <AuditLogPageContent />
-    </PageSuspense>
+    <RequirePermission code="audit_logs.view">
+      <PageSuspense>
+        <AuditLogPageContent />
+      </PageSuspense>
+    </RequirePermission>
   );
 }
 

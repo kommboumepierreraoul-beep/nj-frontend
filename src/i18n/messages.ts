@@ -2569,6 +2569,8 @@ export const messages: Record<Locale, Record<string, string>> = {
     "payment.theReceipt": "le reçu",
     "state.error.notFound": "Cet élément est introuvable. Il a peut-être été supprimé.",
     "t.offerAmountsUnknown": "Le total de certaines offres n'est pas calculé : aucun palier de commission ne couvre leur montant, ou un taux de change manque. Complétez vos paramètres.",
+    "access.deniedTitle": "Accès réservé",
+    "access.deniedText": "Votre rôle ne permet pas d'ouvrir cet écran. Demandez l'accès au propriétaire de l'organisation.",
   },
   en: {
     "pdf.wheelHint": "Ctrl + wheel to zoom",
@@ -5120,5 +5122,7 @@ export const messages: Record<Locale, Record<string, string>> = {
     "payment.theReceipt": "the receipt",
     "state.error.notFound": "This item cannot be found. It may have been deleted.",
     "t.offerAmountsUnknown": "The total of some offers is not calculated: no commission tier covers their amount, or an exchange rate is missing. Complete your settings.",
+    "access.deniedTitle": "Restricted access",
+    "access.deniedText": "Your role does not allow you to open this screen. Ask the organisation owner for access.",
   },
 };

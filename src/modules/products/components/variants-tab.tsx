@@ -15,10 +15,12 @@ import { VARIANT_LEVEL_LABELS, VARIANT_LEVEL_TONES } from "../badges";
 import { formatCurrency } from "@/lib/format";
 import { routes } from "@/config/routes";
 import type { ProductVariant } from "../types";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 /** Section « Variantes » de la fiche produit (Doc/spec_pages_produits.md § 3.4). */
 export function VariantsTab({ productId }: { productId: string }) {
+  const canManage = usePermission("products.manage");
   const router = useRouter();
   const query = useProductVariants(productId);
   const deleteMutation = useDeleteVariant(productId);
@@ -55,20 +57,24 @@ export function VariantsTab({ productId }: { productId: string }) {
           <Button variant="ghost" size="icon" title={translate("t.detailVariante")} onClick={() => router.push(routes.products.variantDetail(productId, row.id))}>
             <Eye className="h-4 w-4" />
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            title="Modifier"
-            onClick={() => {
-              setEditing(row);
-              setFormOpen(true);
-            }}
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" title="Supprimer" onClick={() => setToDelete(row)}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          {canManage ? (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                title="Modifier"
+                onClick={() => {
+                  setEditing(row);
+                  setFormOpen(true);
+                }}
+              >
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" title="Supprimer" onClick={() => setToDelete(row)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </>
+          ) : null}
         </div>
       ),
     },
@@ -81,16 +87,18 @@ export function VariantsTab({ productId }: { productId: string }) {
           <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">{translate("t.variantes")}</p>
           <p className="text-xs text-text-tertiary">{translate("t.uneSeuleVarianteParDefautParProduit")}</p>
         </div>
-        <Button
-          size="sm"
-          onClick={() => {
-            setEditing(null);
-            setFormOpen(true);
-          }}
-        >
-          <Plus className="h-4 w-4" />
-          Ajouter une variante
-        </Button>
+        {canManage ? (
+          <Button
+            size="sm"
+            onClick={() => {
+              setEditing(null);
+              setFormOpen(true);
+            }}
+          >
+            <Plus className="h-4 w-4" />
+            Ajouter une variante
+          </Button>
+        ) : null}
       </div>
       <DataTable
         columns={columns}
