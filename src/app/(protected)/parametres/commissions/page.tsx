@@ -49,10 +49,10 @@ export default function CommissionRulesPage() {
         <div className="flex justify-end gap-1">
           {canManage ? (
             <>
-              <Button variant="ghost" size="icon" onClick={() => { setEditing(row); setFormOpen(true); }}>
+              <Button variant="ghost" size="icon" aria-label={translate("tooltip.edit")} onClick={() => { setEditing(row); setFormOpen(true); }}>
                 <Pencil className="h-4 w-4" />
               </Button>
-              <Button variant="ghost" size="icon" onClick={() => setToDelete(row)}>
+              <Button variant="ghost" size="icon" aria-label={translate("tooltip.delete")} onClick={() => setToDelete(row)}>
                 <Trash2 className="h-4 w-4" />
               </Button>
             </>

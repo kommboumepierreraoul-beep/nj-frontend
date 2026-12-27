@@ -44,6 +44,7 @@ export function VariantSuppliersTab({ productId, variantId }: { productId: strin
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label={translate("tooltip.edit")}
                 onClick={() => {
                   setEditing(row);
                   setFormOpen(true);
@@ -51,7 +52,7 @@ export function VariantSuppliersTab({ productId, variantId }: { productId: strin
               >
                 <Pencil className="h-4 w-4" />
               </Button>
-              <Button variant="ghost" size="icon" onClick={() => setToDelete(row)}>
+              <Button variant="ghost" size="icon" aria-label={translate("tooltip.delete")} onClick={() => setToDelete(row)}>
                 <Trash2 className="h-4 w-4" />
               </Button>
             </>
