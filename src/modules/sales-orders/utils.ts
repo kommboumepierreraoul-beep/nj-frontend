@@ -20,6 +20,27 @@ export function areAmountsLocked(order: Pick<SalesOrder, "payments">): boolean {
   return (order.payments ?? []).some((payment) => !payment.is_voided);
 }
 
+/** Encaissements moins remboursements, mouvements annulés exclus. */
+export function netCollected(payments: SalesOrder["payments"] = []): number {
+  return payments.filter((payment) => !payment.is_voided).reduce((sum, payment) => sum + (payment.direction === "REMBOURSEMENT" ? -1 : 1) * Number(payment.amount), 0);
+}
+
+/** « Soldée par avoir » : l'encaissé ne couvre pas à lui seul le total. */
+export function isSettledByCreditNote(order: Pick<SalesOrder, "payment_status" | "credited_amount" | "total_amount" | "payments">): boolean {
+  return order.payment_status === "PAYEE" && Number(order.credited_amount) > 0 && netCollected(order.payments) < Number(order.total_amount);
+}
+
+/** Valable jusqu'à la fin du dernier jour. `today` : jour local AAAA-MM-JJ. */
+export function isPastValidity(validUntil: string | null, today: string): boolean {
+  return validUntil !== null && validUntil.slice(0, 10) < today;
+}
+
+/** Comparatif sans offre retenue : les montants valent 0 en attendant le choix du client. */
+export function isChoicePending(order: Pick<SalesOrder, "type" | "items" | "total_amount">): boolean {
+  if (order.type !== "PRODUIT_UNIQUE_MULTI_CHOIX") return false;
+  return order.items ? !order.items.some((item) => item.is_selected) : Number(order.total_amount) === 0;
+}
+
 interface LineAmounts {
   quantity?: number | string | null;
   unit_price?: number | string | null;

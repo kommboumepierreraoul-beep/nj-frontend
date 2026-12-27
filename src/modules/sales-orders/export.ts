@@ -11,6 +11,8 @@ import {
   TRANSPORT_MODE_LABELS,
 } from "./badges";
 import type { SalesOrder, SalesOrderItem, SalesOrderPayment, SalesOrderPaymentCurrencyTotal, SalesOrderPaymentWithOrder, SalesOrderStatusHistoryEntry } from "./types";
+import { isChoicePending } from "./utils";
+import { translate } from "@/i18n/translate";
 
 /**
  * Doc/design_system_maquette_complete.md § 4.7 « Export » — export de la liste
@@ -36,7 +38,7 @@ export function buildSalesOrdersListRows(orders: SalesOrder[], withTotals: boole
       SALES_ORDER_TYPE_LABELS[order.type],
       SALES_ORDER_STATUS_LABELS[order.status],
       PAYMENT_STATUS_LABELS[order.payment_status],
-      order.total_amount,
+      isChoicePending(order) ? translate("t.choixEnAttente") : order.total_amount,
       order.currency.code,
       formatDate(order.order_date),
       order.valid_until ? formatDate(order.valid_until) : "—",
@@ -120,16 +122,16 @@ export function buildSalesOrderExportRows(
     activePayments.filter((p) => p.direction === "REMBOURSEMENT").reduce((sum, p) => sum + Number(p.amount), 0);
 
   rows.push(["MONTANTS", "", order.currency.code]);
-  rows.push(["Sous-total", order.subtotal_amount]);
+  rows.push(["Sous-total", isChoicePending(order) ? translate("t.choixEnAttente") : order.subtotal_amount]);
   rows.push(["Remise globale", order.discount_amount || 0]);
   if (options.scope_commission && order.commission_amount !== null) {
     const rateLabel = order.commission_type === "FORFAIT" ? "forfait" : `${order.commission_rate_applied ?? 0} %`;
-    rows.push([`Commission (${rateLabel})`, order.commission_amount]);
+    rows.push([`Commission (${rateLabel})`, isChoicePending(order) ? translate("t.choixEnAttente") : order.commission_amount]);
     rows.push(["Barème de commission", order.commission_rule?.label ?? "—"]);
   }
-  rows.push(["Total", order.total_amount]);
+  rows.push(["Total", isChoicePending(order) ? translate("t.choixEnAttente") : order.total_amount]);
   rows.push(["Encaissé", paid]);
-  rows.push(["Reste dû", Math.max(0, Number(order.total_amount) - paid - Number(order.credited_amount))]);
+  rows.push(["Reste dû", isChoicePending(order) ? translate("t.choixEnAttente") : Math.max(0, Number(order.total_amount) - paid - Number(order.credited_amount))]);
   rows.push([]);
 
   if (options.scope_payments && payments.length > 0) {

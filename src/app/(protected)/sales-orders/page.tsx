@@ -27,6 +27,7 @@ import { formatCurrency, formatDate } from "@/lib/format";
 import { exportRows, exportStamp, type ExportFormat } from "@/lib/export";
 import { ApiError } from "@/lib/http/api-error";
 import { routes } from "@/config/routes";
+import { isChoicePending } from "@/modules/sales-orders/utils";
 import { fetchAllPages } from "@/lib/fetch-all-pages";
 import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
@@ -90,7 +91,7 @@ function SalesOrdersPageContent() {
       key: "reference",
       header: translate("col.reference"),
       render: (row) => (
-        <Link href={routes.salesOrders.detail(row.id)} className="font-medium text-accent-hover hover:underline">
+        <Link href={routes.salesOrders.detail(row.id)} className="font-medium text-link hover:underline">
           {row.reference}
         </Link>
       ),
@@ -99,7 +100,7 @@ function SalesOrdersPageContent() {
     { key: "type", header: translate("col.type"), render: (row) => <Badge tone="neutral">{SALES_ORDER_TYPE_LABELS[row.type]}</Badge> },
     { key: "status", header: translate("col.status"), render: (row) => <Badge tone={SALES_ORDER_STATUS_TONES[row.status]}>{SALES_ORDER_STATUS_LABELS[row.status]}</Badge> },
     { key: "payment_status", header: translate("col.paymentStatus"), render: (row) => <Badge tone={PAYMENT_STATUS_TONES[row.payment_status]}>{PAYMENT_STATUS_LABELS[row.payment_status]}</Badge> },
-    { key: "total", header: translate("col.totalAmount"), render: (row) => formatCurrency(row.total_amount, row.currency.code) },
+    { key: "total", header: translate("col.totalAmount"), render: (row) => (isChoicePending(row) ? translate("t.choixEnAttente") : formatCurrency(row.total_amount, row.currency.code)) },
     { key: "order_date", header: translate("col.orderDate"), render: (row) => formatDate(row.order_date) },
     {
       key: "actions",

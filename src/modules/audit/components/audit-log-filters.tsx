@@ -133,7 +133,7 @@ export function AuditLogFilters({ filters, onChange }: { filters: AuditLogListFi
       </div>
 
       <div className="flex items-start gap-2.5 border-t border-border pt-3">
-        <Info className="mt-px h-[15px] w-[15px] shrink-0 text-accent-hover" />
+        <Info className="mt-px h-[15px] w-[15px] shrink-0 text-link" />
         <p className="text-xs leading-relaxed text-text-tertiary text-pretty">
           Le sélecteur « Module » ne fait que présélectionner la liste des types d&apos;entité ci-dessus : il n&apos;est jamais envoyé tel quel à l&apos;API, seul un type
           d&apos;entité précis peut être filtré à la fois.

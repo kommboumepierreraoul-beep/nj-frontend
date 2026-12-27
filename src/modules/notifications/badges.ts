@@ -38,7 +38,7 @@ export const CATEGORY_ICON_BOX_CLASSES: Record<NotificationCategory, string> = {
   ACHAT: "bg-module-suppliers-bg text-module-suppliers",
   PAIEMENT: "bg-success-bg text-success",
   RELANCE: "bg-destructive-bg text-destructive",
-  FLUX: "bg-accent-bg text-accent-hover",
+  FLUX: "bg-accent-bg text-link",
   SECURITE: "bg-neutral-bg text-neutral",
 };
 

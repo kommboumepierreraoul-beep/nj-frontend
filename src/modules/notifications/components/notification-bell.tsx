@@ -86,7 +86,7 @@ export function NotificationBell({ tone = "onDark", className }: { tone?: "onDar
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <p className="text-sm font-semibold text-foreground">{translate("t.notifications")}</p>
             {count > 0 ? (
-              <button type="button" onClick={() => markAllRead.mutate()} disabled={markAllRead.isPending} className="text-xs font-medium text-accent-hover hover:underline disabled:opacity-50">
+              <button type="button" onClick={() => markAllRead.mutate()} disabled={markAllRead.isPending} className="text-xs font-medium text-link hover:underline disabled:opacity-50">
                 Tout marquer comme lu
               </button>
             ) : null}
@@ -109,7 +109,7 @@ export function NotificationBell({ tone = "onDark", className }: { tone?: "onDar
           </div>
 
           <div className="border-t border-border px-4 py-2.5 text-center">
-            <Link href={routes.notifications.list} onClick={() => setOpen(false)} className="text-xs font-medium text-accent-hover hover:underline">
+            <Link href={routes.notifications.list} onClick={() => setOpen(false)} className="text-xs font-medium text-link hover:underline">
               Voir toutes mes notifications
             </Link>
           </div>

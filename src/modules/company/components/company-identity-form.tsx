@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { companySettingsSchema, type CompanySettingsSchema } from "../schemas";
 import { useCompanySettings, useRemoveCompanyLogo, useUpdateCompanySettings } from "../hooks/use-company";
 import { usePermission } from "@/hooks/use-permission";
+import { isFileTooLarge } from "@/lib/file-size";
 import { translate } from "@/i18n/translate";
 
 /**
@@ -142,7 +143,7 @@ export function CompanyIdentityForm() {
             className="hidden"
             onChange={(event) => {
               const file = event.target.files?.[0];
-              if (file) pickLogo(file);
+              if (file && !isFileTooLarge(file, 5)) pickLogo(file);
               event.target.value = "";
             }}
           />

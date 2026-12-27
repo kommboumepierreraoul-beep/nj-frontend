@@ -20,11 +20,12 @@ import {
 } from "@/modules/attachments/hooks/use-attachments";
 import type { AttachableType, Attachment, AttachmentType } from "@/modules/attachments/types";
 import { formatDateTime } from "@/lib/format";
+import { isFileTooLarge } from "@/lib/file-size";
 import { cn } from "@/lib/utils";
 import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
-const MAX_SIZE_BYTES = 20 * 1024 * 1024;
+const MAX_SIZE_MB = 20;
 
 const MEDIA_TYPE_LABELS: Record<AttachmentType, string> = {
   PRODUCT_IMAGE: "Image produit",
@@ -74,9 +75,7 @@ export function AttachmentDropzone({
   function handleFiles(files: FileList | null) {
     if (!files || files.length === 0) return;
     for (const file of Array.from(files)) {
-      if (file.size > MAX_SIZE_BYTES) {
-        continue;
-      }
+      if (isFileTooLarge(file, MAX_SIZE_MB)) continue;
       createMutation.mutate({ file, media_types: [selectedType] });
     }
   }
@@ -111,7 +110,7 @@ export function AttachmentDropzone({
               className={cn(
                 "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
                 selectedType === type
-                  ? "border-accent bg-accent-bg text-accent-hover"
+                  ? "border-accent bg-accent-bg text-link"
                   : "border-border bg-surface text-muted-foreground hover:text-foreground",
               )}
             >
@@ -185,7 +184,7 @@ export function AttachmentDropzone({
                   href={url}
                   target="_blank"
                   rel="noreferrer"
-                  className="min-w-0 flex-1 truncate text-sm font-medium text-foreground hover:text-accent-hover"
+                  className="min-w-0 flex-1 truncate text-sm font-medium text-foreground hover:text-link"
                 >
                   {attachment.file_name}
                   <span className="block text-xs font-normal text-muted-foreground">
@@ -251,7 +250,7 @@ export function AttachmentDropzone({
                     className={cn(
                       "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
                       editMediaTypes.includes(type)
-                        ? "border-accent bg-accent-bg text-accent-hover"
+                        ? "border-accent bg-accent-bg text-link"
                         : "border-border bg-surface text-muted-foreground hover:text-foreground",
                     )}
                   >

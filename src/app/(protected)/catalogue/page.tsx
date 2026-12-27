@@ -83,7 +83,7 @@ function CataloguePageContent() {
                   )}
                 </div>
                 <div className="space-y-1.5 p-3">
-                  <p className="truncate text-sm font-medium text-foreground group-hover:text-accent-hover">{product.name}</p>
+                  <p className="truncate text-sm font-medium text-foreground group-hover:text-link">{product.name}</p>
                   <div className="flex items-center justify-between gap-2">
                     <p className="truncate font-mono text-xs text-muted-foreground">{product.reference}</p>
                     {product.category ? (

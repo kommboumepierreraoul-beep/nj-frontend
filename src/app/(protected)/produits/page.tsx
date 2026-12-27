@@ -96,7 +96,7 @@ function ProductsPageContent() {
             )}
           </span>
           <div className="flex min-w-0 flex-col gap-0.5">
-            <Link href={routes.products.detail(row.id)} className="truncate font-semibold text-foreground hover:text-accent-hover">
+            <Link href={routes.products.detail(row.id)} className="truncate font-semibold text-foreground hover:text-link">
               {row.name}
             </Link>
             <span className="truncate text-[11px] font-medium text-text-tertiary">{row.reference}</span>

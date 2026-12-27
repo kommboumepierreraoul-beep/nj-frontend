@@ -5,7 +5,7 @@ type RowActionTone = "neutral" | "accent" | "success" | "destructive";
 
 const TONE_CLASSES: Record<RowActionTone, string> = {
   neutral: "bg-surface-subtle text-muted-foreground hover:bg-border hover:text-foreground",
-  accent: "bg-accent-bg text-accent-hover hover:brightness-95",
+  accent: "bg-accent-bg text-link hover:brightness-95",
   success: "bg-success-bg text-success hover:brightness-95",
   destructive: "bg-destructive-bg text-destructive hover:brightness-95",
 };

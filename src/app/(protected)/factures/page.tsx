@@ -98,7 +98,7 @@ function InvoicesRegistryPageContent() {
       key: "order",
       header: translate("col.order"),
       render: (row) => (
-        <Link href={routes.salesOrders.detail(row.sales_order_id)} className="inline-flex items-center gap-1 text-accent-hover hover:underline">
+        <Link href={routes.salesOrders.detail(row.sales_order_id)} className="inline-flex items-center gap-1 text-link hover:underline">
           {translate("t.voirLaCommande")}
           <ExternalLink className="h-3 w-3" />
         </Link>
@@ -107,7 +107,7 @@ function InvoicesRegistryPageContent() {
     {
       key: "amount",
       header: translate("col.amount"),
-      render: (row) => `${row.document_type === "AVOIR" ? "− " : ""}${formatCurrency(row.total_amount, row.currency.code)}`,
+      render: (row) => (row.document_type === "PROFORMA" && Number(row.total_amount) === 0 ? translate("t.choixEnAttente") : `${row.document_type === "AVOIR" ? "− " : ""}${formatCurrency(row.total_amount, row.currency.code)}`),
     },
     { key: "issued_at", header: translate("col.issuedAt"), render: (row) => formatDateTime(row.issued_at) },
     { key: "issued_by", header: translate("col.issuedBy"), render: (row) => row.issued_by?.name ?? "—" },

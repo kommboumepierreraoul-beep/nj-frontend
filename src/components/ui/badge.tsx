@@ -22,7 +22,7 @@ const badgeVariants = cva("inline-flex h-[24px] items-center rounded-full px-[10
       destructive: "bg-destructive-bg text-destructive",
       neutral: "bg-neutral-bg text-neutral",
       /** Doré (§ 2.2) : VIP, mise en avant — même teinte que l'accent d'interface. */
-      accent: "bg-accent-bg text-accent-hover",
+      accent: "bg-accent-bg text-link",
       clients: "bg-module-clients-bg text-module-clients",
       products: "bg-module-products-bg text-module-products",
       suppliers: "bg-module-suppliers-bg text-module-suppliers",

@@ -42,6 +42,7 @@ export function OfferDemo() {
               </span>
               <input
                 type="range"
+                aria-label={t("site.demo.quantity")}
                 min={50}
                 max={500}
                 step={10}

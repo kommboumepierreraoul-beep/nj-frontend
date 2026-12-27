@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useReturnFocus } from "@/components/ui/dialog";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   ChevronDown,
@@ -159,6 +160,7 @@ export function GuidePanel({
   // Groupes propres à la page en premier (ouverts par défaut), puis les groupes transverses.
   const transverse = buildGroups();
   const allGroups = sections && sections.length > 0 ? [...sections, ...transverse] : transverse;
+  const returnFocus = useReturnFocus();
   const [openTitle, setOpenTitle] = useState<string>(allGroups[0].title);
 
   // Rouvre le 1er groupe quand on change d'écran (le guide propre à la page passe devant).
@@ -175,7 +177,7 @@ export function GuidePanel({
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-[66] bg-[#111111]/50" style={{ animation: "njFade 140ms ease" }} />
-        <DialogPrimitive.Content className="fixed inset-y-0 right-0 z-[66] flex h-full w-full max-w-[480px] flex-col bg-surface shadow-[-24px_0_60px_rgba(0,0,0,0.28)]">
+        <DialogPrimitive.Content {...returnFocus} className="fixed inset-y-0 right-0 z-[66] flex h-full w-full max-w-[480px] flex-col bg-surface shadow-[-24px_0_60px_rgba(0,0,0,0.28)]">
           <div className="flex shrink-0 items-start gap-3.5 border-b border-border px-6 pb-[18px] pt-[22px]">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-accent-bg text-link">
               <HelpCircle className="h-[21px] w-[21px]" />

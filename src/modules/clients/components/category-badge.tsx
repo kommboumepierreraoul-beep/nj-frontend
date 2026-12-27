@@ -28,11 +28,12 @@ export function CategoryBadge({ category, className }: { category: ClientCategor
     );
   }
 
+  // Couleur libre : elle teinte le fond et la pastille, pas le texte, pour rester lisible en clair comme en sombre.
   const color = category.badge_color ?? "#666666";
   return (
     <span
-      className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium", className)}
-      style={{ backgroundColor: `${color}1a`, color }}
+      className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium text-foreground", className)}
+      style={{ backgroundColor: `${color}1a` }}
     >
       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
       {category.label}

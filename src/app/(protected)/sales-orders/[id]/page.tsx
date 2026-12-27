@@ -33,7 +33,7 @@ import {
   TRANSPORT_MODE_LABELS,
 } from "@/modules/sales-orders/badges";
 import { BILLING_MODE_LABELS } from "@/modules/clients/badges";
-import { nextStatuses } from "@/modules/sales-orders/utils";
+import { isChoicePending, isPastValidity, isSettledByCreditNote, nextStatuses } from "@/modules/sales-orders/utils";
 import { usePermission } from "@/hooks/use-permission";
 import { routes } from "@/config/routes";
 import { formatCurrency, formatDate, formatDateTime, formatPercent } from "@/lib/format";
@@ -41,11 +41,13 @@ import { exportRows, exportStamp, type ExportFormat } from "@/lib/export";
 import { ApiError } from "@/lib/http/api-error";
 import { cn } from "@/lib/utils";
 import { translate } from "@/i18n/translate";
+import { localDate } from "@/lib/form-values";
 import { isUuid } from "@/lib/uuid";
+import { useSalesOrderInvoices } from "@/modules/invoices/hooks/use-sales-order-invoices";
 
 function daysUntil(dateStr: string | null): number | null {
   if (!dateStr) return null;
-  return Math.ceil((new Date(dateStr).getTime() - Date.now()) / 86_400_000);
+  return Math.round((Date.parse(dateStr.slice(0, 10)) - Date.parse(localDate())) / 86_400_000);
 }
 
 /** Doc/spec_pages_commandes.md § 2 « Fiche commande » — vue à 360°, onglets Lignes/Paiements/Historique de statut/Documents. */
@@ -56,6 +58,7 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
   if (!isUuid(salesOrderId)) notFound();
 
   const query = useSalesOrder(salesOrderId);
+  const invoicesQuery = useSalesOrderInvoices(salesOrderId);
   const canManage = usePermission("sales_orders.manage");
   const canManagePayments = usePermission("sales_orders.manage_payments");
   const [editOpen, setEditOpen] = useState(false);
@@ -79,8 +82,11 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
 
   const salesOrder = query.data;
   const isCancelled = salesOrder.status === "ANNULEE";
-  const isValidityExpired = Boolean(salesOrder.valid_until) && new Date(salesOrder.valid_until as string) < new Date() && salesOrder.payment_status !== "PAYEE";
-  const isSoldedByCreditNote = salesOrder.payment_status === "PAYEE" && salesOrder.credited_amount > 0;
+  const hasProforma = (invoicesQuery.data ?? []).some((invoice) => invoice.document_type === "PROFORMA" && invoice.status !== "ANNULEE");
+  const isValidityExpired = hasProforma && !isCancelled && salesOrder.payment_status !== "PAYEE" && isPastValidity(salesOrder.valid_until, localDate());
+  const choicePending = isChoicePending(salesOrder);
+  const amount = (value: number) => (choicePending ? translate("t.choixEnAttente") : formatCurrency(value, salesOrder.currency.code));
+  const isSoldedByCreditNote = isSettledByCreditNote(salesOrder);
   const daysLeft = daysUntil(salesOrder.valid_until);
 
   /** Doc/spec_pages_commandes.md § « Fiche commande » — un seul bandeau à la fois, priorité annulation > soldée par avoir > proforma expirée (NJ Global Trade Commandes.dc.html lignes 1793-1798). */
@@ -181,7 +187,7 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
             {canManagePayments ? (
               <Button onClick={() => setPaymentOpen(true)}>
                 <CircleDollarSign className="h-4 w-4" />
-                {translate("t.enregistrerUnEncaissementBtn")}
+                {translate(isCancelled ? "payment.recordRefund" : "t.enregistrerUnEncaissementBtn")}
               </Button>
             ) : null}
           </>
@@ -199,12 +205,14 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
           <InfoItem label={translate("field.devise")} value={salesOrder.currency.code} />
           <InfoItem label={translate("field.modeDeFacturation")} value={salesOrder.billing_mode ? BILLING_MODE_LABELS[salesOrder.billing_mode] : null} />
 
-          <InfoItem label={translate("t.sousTotalLabel")} value={formatCurrency(salesOrder.subtotal_amount, salesOrder.currency.code)} />
+          <InfoItem label={translate("t.sousTotalLabel")} value={amount(salesOrder.subtotal_amount)} />
           <InfoItem label={translate("t.remiseGlobaleLabel")} value={formatCurrency(salesOrder.discount_amount, salesOrder.currency.code)} />
           <InfoItem
             label={translate("t.commissionFigee")}
             value={
-              salesOrder.commission_amount !== null
+              choicePending
+                ? amount(0)
+                : salesOrder.commission_amount !== null
                 ? `${formatCurrency(salesOrder.commission_amount, salesOrder.currency.code)}${salesOrder.commission_type ? ` (${COMMISSION_TYPE_LABELS[salesOrder.commission_type]}${salesOrder.commission_rate_applied !== null ? ` — ${salesOrder.commission_type === "POURCENTAGE" ? formatPercent(salesOrder.commission_rate_applied, 4) : formatCurrency(salesOrder.commission_rate_applied, salesOrder.currency.code)}` : ""})` : ""}${salesOrder.commission_rule ? ` — ${salesOrder.commission_rule.label}` : ""}`
                 : null
             }
@@ -213,13 +221,13 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
             label={translate("guide.p.tva")}
             value={
               salesOrder.tax_rate !== null
-                ? `${formatCurrency(salesOrder.tax_amount, salesOrder.currency.code)} (${formatPercent(salesOrder.tax_rate, 2)})`
+                ? `${amount(salesOrder.tax_amount)} (${formatPercent(salesOrder.tax_rate, 2)})`
                 : null
             }
           />
           <InfoItem
             label={salesOrder.tax_rate !== null ? translate("t.totalTtcLabel") : translate("t.totalLabel")}
-            value={formatCurrency(salesOrder.total_amount, salesOrder.currency.code)}
+            value={amount(salesOrder.total_amount)}
           />
 
           <InfoItem

@@ -95,7 +95,7 @@ export function ProductImageGallery({ productId }: { productId: string }) {
               title={autoPlay ? translate("t.arreterLeDefilementAutomatique") : translate("t.relancerLeDefilementAutomatique")}
               className={cn(
                 "flex h-[30px] w-[30px] items-center justify-center rounded-[8px] border-[1.5px] border-border hover:border-foreground",
-                autoPlay ? "bg-accent-bg text-accent-hover" : "bg-surface text-muted-foreground",
+                autoPlay ? "bg-accent-bg text-link" : "bg-surface text-muted-foreground",
               )}
             >
               {autoPlay ? <Pause className="h-[17px] w-[17px]" /> : <Play className="h-[17px] w-[17px]" />}
@@ -185,7 +185,7 @@ export function ProductImageGallery({ productId }: { productId: string }) {
                 {/* eslint-disable-next-line @next/next/no-img-element -- idem visualiseur principal */}
                 <img src={image.url} alt={image.file_name} className="h-full w-full object-cover" />
               </span>
-              <span className={cn("truncate text-[9.5px] font-semibold", i === index ? "text-accent-hover" : "text-text-tertiary")}>
+              <span className={cn("truncate text-[9.5px] font-semibold", i === index ? "text-link" : "text-text-tertiary")}>
                 {image.is_primary ? "Principal" : `Visuel ${i + 1}`}
               </span>
             </button>

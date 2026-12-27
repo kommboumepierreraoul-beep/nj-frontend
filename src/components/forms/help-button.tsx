@@ -3,6 +3,7 @@
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { CircleHelp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { translate } from "@/i18n/translate";
 
 export interface FieldHelpEntry {
   field: string;
@@ -21,13 +22,14 @@ export function HelpButton({ entries, className }: { entries: FieldHelpEntry[]; 
       <PopoverPrimitive.Trigger asChild>
         <button
           type="button"
+          title={translate("t.aideSurLesChamps")}
           className={cn(
             "flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[9px] border-[1.5px] border-accent/30 bg-accent-bg px-3 text-[12.5px] font-semibold text-link hover:bg-accent-bg",
             className,
           )}
         >
           <CircleHelp className="h-[18px] w-[18px]" />
-          Aide sur les champs
+          <span className="sr-only sm:not-sr-only">{translate("t.aideSurLesChamps")}</span>
         </button>
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>
@@ -36,7 +38,7 @@ export function HelpButton({ entries, className }: { entries: FieldHelpEntry[]; 
           sideOffset={8}
           className="z-[75] max-h-[min(70vh,420px)] w-[min(360px,90vw)] overflow-y-auto rounded-[13px] border border-border bg-surface p-4 shadow-[0_18px_48px_rgba(0,0,0,0.18)]"
         >
-          <p className="mb-3 text-[13px] font-bold text-foreground">Aide sur les champs</p>
+          <p className="mb-3 text-[13px] font-bold text-foreground">{translate("t.aideSurLesChamps")}</p>
           <dl className="flex flex-col gap-3">
             {entries.map((entry) => (
               <div key={entry.field}>

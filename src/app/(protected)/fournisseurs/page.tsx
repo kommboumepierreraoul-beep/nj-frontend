@@ -82,7 +82,7 @@ function SuppliersPageContent() {
       key: "company_name",
       header: translate("col.supplier"),
       render: (row) => (
-        <Link href={routes.suppliers.detail(row.id)} className="font-medium text-accent-hover hover:underline">
+        <Link href={routes.suppliers.detail(row.id)} className="font-medium text-link hover:underline">
           {row.company_name}
         </Link>
       ),

@@ -115,14 +115,14 @@ function ClientsPageContent() {
               )}
             </span>
             <span className="flex min-w-0 flex-col gap-1">
-              <span className="truncate font-medium text-foreground group-hover:text-accent-hover">{row.full_name}</span>
+              <span className="truncate font-medium text-foreground group-hover:text-link">{row.full_name}</span>
               <span className="flex min-w-0 items-center gap-2">
                 {row.legal_name ? <span className="truncate text-[11px] font-medium text-text-tertiary">{row.legal_name}</span> : null}
                 <span
                   className="shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-bold tracking-wide whitespace-nowrap"
                   style={{
                     backgroundColor: cat ? (hasLogo ? "var(--color-surface-subtle)" : `${color}1a`) : "var(--color-surface-subtle)",
-                    color: cat ? (hasLogo ? "var(--color-muted-foreground)" : color) : "var(--color-text-tertiary)",
+                    color: cat ? "var(--color-foreground)" : "var(--color-text-tertiary)",
                   }}
                 >
                   {cat ? cat.label.toUpperCase() : translate("t.sansCategorie2")}

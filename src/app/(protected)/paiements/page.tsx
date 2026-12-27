@@ -115,7 +115,7 @@ function PaymentsRegistryPageContent() {
       header: translate("col.order"),
       render: (row) => (
         <span className="flex min-w-0 flex-col">
-          <Link href={routes.salesOrders.detail(row.sales_order.id)} className="truncate font-medium text-accent-hover hover:underline">
+          <Link href={routes.salesOrders.detail(row.sales_order.id)} className="truncate font-medium text-link hover:underline">
             {row.sales_order.reference}
           </Link>
           <span className="truncate text-xs text-muted-foreground">{row.sales_order.client?.full_name ?? "—"}</span>

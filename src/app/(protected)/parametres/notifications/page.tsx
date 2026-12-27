@@ -139,8 +139,8 @@ export default function NotificationPreferencesPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border bg-background px-[18px] py-3.5">
             <div className="flex items-center gap-2">
-              {isDirty ? <Pencil className="h-[15px] w-[15px] shrink-0 text-accent-hover" /> : <CheckCircle2 className="h-[15px] w-[15px] shrink-0 text-success" />}
-              <p className={cn("text-xs font-medium", isDirty ? "text-accent-hover" : "text-success")}>
+              {isDirty ? <Pencil className="h-[15px] w-[15px] shrink-0 text-link" /> : <CheckCircle2 className="h-[15px] w-[15px] shrink-0 text-success" />}
+              <p className={cn("text-xs font-medium", isDirty ? "text-link" : "text-success")}>
                 {isDirty ? `${dirtyCategories.length} ligne${dirtyCategories.length > 1 ? "s" : ""} modifiée${dirtyCategories.length > 1 ? "s" : ""} et pas encore enregistrée(s).` : "Aucune modification en attente — l'état affiché est celui enregistré."}
               </p>
             </div>

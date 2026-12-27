@@ -30,7 +30,7 @@ function PendingInvoicesPageContent() {
       key: "reference",
       header: translate("col.reference"),
       render: (row) => (
-        <Link href={routes.salesOrders.detail(row.id)} className="font-medium text-accent-hover hover:underline">
+        <Link href={routes.salesOrders.detail(row.id)} className="font-medium text-link hover:underline">
           {row.reference}
         </Link>
       ),

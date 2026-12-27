@@ -165,7 +165,7 @@ export interface SalesOrder {
   cancelled_at: string | null;
   cancellation_reason: string | null;
   items?: SalesOrderItem[];
-  payments?: { is_voided: boolean }[];
+  payments?: Pick<SalesOrderPayment, "is_voided" | "direction" | "amount">[];
   created_at: string;
   updated_at: string;
 }

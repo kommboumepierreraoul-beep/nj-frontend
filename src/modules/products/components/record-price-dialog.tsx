@@ -11,6 +11,7 @@ import { FormField } from "@/components/forms/form-section";
 import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-form-chrome";
 import { recordPriceSchema, type RecordPriceSchema } from "../schemas/record-price.schema";
 import { useRecordVariantPrice } from "../hooks/use-variant-price-history";
+import { SupplierPickerField } from "@/modules/suppliers/components/supplier-picker-field";
 import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
 import { PRICE_SOURCE_LABELS } from "../badges";
 import { localDate } from "@/lib/form-values";
@@ -58,8 +59,8 @@ export function RecordPriceDialog({
           <DialogFormHeader title={translate("form.head.nouveauReleveDePrix")} pending={mutation.isPending} />
 
           <div className="space-y-4 px-6 py-5">
-          <FormField label={translate("field.fournisseurOptionnel")} htmlFor="supplier_id">
-            <Input id="supplier_id" type="number" {...register("supplier_id")} placeholder={translate("ph.idFournisseurSiApplicable")} />
+          <FormField label={translate("field.fournisseurOptionnel")} htmlFor="supplier_id" error={errors.supplier_id?.message}>
+            <Controller control={control} name="supplier_id" render={({ field }) => <SupplierPickerField id="supplier_id" value={field.value} onChange={field.onChange} />} />
           </FormField>
           <FormField label={translate("section.prix")} htmlFor="price" required error={errors.price?.message}>
             <Input id="price" type="number" step="0.01" min={0} {...register("price")} />

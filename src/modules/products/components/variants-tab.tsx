@@ -33,7 +33,7 @@ export function VariantsTab({ productId }: { productId: string }) {
       key: "sku",
       header: "SKU",
       render: (row) => (
-        <Link href={routes.products.variantDetail(productId, row.id)} className="font-medium text-accent-hover hover:underline">
+        <Link href={routes.products.variantDetail(productId, row.id)} className="font-medium text-link hover:underline">
           {row.sku}
         </Link>
       ),

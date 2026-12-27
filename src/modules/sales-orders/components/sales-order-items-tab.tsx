@@ -29,7 +29,7 @@ export function SalesOrderItemsTab({ salesOrder }: { salesOrder: SalesOrder }) {
   const items = [...(salesOrder.items ?? [])].sort((a, b) => a.sort_order - b.sort_order || a.id.localeCompare(b.id));
   const isComparison = salesOrder.type === "PRODUIT_UNIQUE_MULTI_CHOIX";
   const isLocked = areAmountsLocked(salesOrder);
-  const canEdit = canManage && !isLocked;
+  const canEdit = canManage && !isLocked && salesOrder.status !== "ANNULEE";
   const currencyCode = salesOrder.currency.code;
   const optionOf = (item: SalesOrderItem) => salesOrder.option_amounts?.find((option) => option.item_id === item.id);
 
@@ -44,7 +44,7 @@ export function SalesOrderItemsTab({ salesOrder }: { salesOrder: SalesOrder }) {
       header: translate(isComparison ? "col.offre" : "field.designation"),
       render: (row) => (
         <div className="flex flex-col gap-0.5">
-          {row.option_level ? <span className="text-[11px] font-semibold text-accent-hover">{VARIANT_LEVEL_LABELS[row.option_level]}</span> : null}
+          {row.option_level ? <span className="text-[11px] font-semibold text-link">{VARIANT_LEVEL_LABELS[row.option_level]}</span> : null}
           <span className="font-medium text-foreground">{row.label || (row.product_variant ? `${row.product_variant.sku} — ${row.product_variant.name}` : "—")}</span>
           {row.supplier ? <span className="text-xs text-muted-foreground">{row.supplier.company_name}</span> : null}
         </div>

@@ -12,6 +12,7 @@ import { navigation, isNavItemVisible, getVisibleChildren } from "@/config/navig
 import { routes } from "@/config/routes";
 import { useAuthStore } from "@/stores/auth.store";
 import { cn } from "@/lib/utils";
+import { useReturnFocus } from "@/components/ui/dialog";
 import { translate } from "@/i18n/translate";
 
 interface SearchRow {
@@ -42,6 +43,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const inputRef = useRef<HTMLInputElement>(null);
+  const returnFocus = useReturnFocus();
   const [query, setQuery] = useState("");
   const q = query.trim();
   const enabled = open && q.length > 0;
@@ -122,7 +124,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
       pageRows.push({
         key: "page-dashboard",
         icon: <ShoppingBag className="h-[18px] w-[18px]" />,
-        iconBg: "bg-accent-bg text-accent-hover",
+        iconBg: "bg-accent-bg text-link",
         title: "Tableau de bord",
         sub: "Ouvrir le module",
         onSelect: () => go(routes.dashboard.home),
@@ -137,7 +139,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
           pageRows.push({
             key: `page-${child.href}`,
             icon: <ShoppingBag className="h-[18px] w-[18px]" />,
-            iconBg: "bg-accent-bg text-accent-hover",
+            iconBg: "bg-accent-bg text-link",
             title: child.label,
             sub: "Ouvrir le module",
             onSelect: () => go(child.href as string),
@@ -151,7 +153,8 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
   }, [enabled, q, clientsQuery.data, productsQuery.data, suppliersQuery.data, user]);
 
   const resultCount = groups.reduce((sum, group) => sum + group.rows.length, 0);
-  const isEmpty = enabled && !isFetchingAny(clientsQuery.isFetching, productsQuery.isFetching, suppliersQuery.isFetching) && resultCount === 0;
+  const isSearching = clientsQuery.isFetching || productsQuery.isFetching || suppliersQuery.isFetching;
+  const isEmpty = enabled && !isSearching && resultCount === 0;
 
   return (
     <DialogPrimitive.Root
@@ -170,7 +173,9 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
           <DialogPrimitive.Content
             className="flex max-h-full w-full max-w-[680px] flex-col overflow-hidden rounded-2xl bg-surface shadow-[0_24px_60px_rgba(0,0,0,0.28)]"
             style={{ animation: "njPop 180ms ease" }}
+            onCloseAutoFocus={returnFocus.onCloseAutoFocus}
             onOpenAutoFocus={(event) => {
+              returnFocus.onOpenAutoFocus();
               event.preventDefault();
               inputRef.current?.focus();
             }}
@@ -184,7 +189,6 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
               <Search className="h-[21px] w-[21px] shrink-0 text-link" />
               <input
                 ref={inputRef}
-                autoFocus
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={(event) => {
@@ -241,7 +245,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
 
             <div className="flex shrink-0 items-center justify-between gap-4 border-t border-border bg-surface-subtle px-[18px] py-[11px]">
               <span className="text-[11.5px] text-text-tertiary">
-                {enabled ? `${resultCount} résultat(s) pour « ${query} »` : "Tapez pour chercher et naviguer entre les pages."}
+                {enabled ? (isSearching ? translate("search.loading") : translate("search.count", { n: resultCount, x: query })) : "Tapez pour chercher et naviguer entre les pages."}
               </span>
               <span className="hidden text-[11.5px] font-medium text-text-quaternary sm:inline">{translate("t.entreePourOuvrirLePremierResultat")}</span>
             </div>
@@ -250,8 +254,4 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
   );
-}
-
-function isFetchingAny(...values: boolean[]): boolean {
-  return values.some(Boolean);
 }

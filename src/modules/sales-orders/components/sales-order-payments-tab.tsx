@@ -12,6 +12,7 @@ import { RecordPaymentDialog } from "./record-payment-dialog";
 import { useSalesOrderPayments, useVoidSalesOrderPayment } from "../hooks/use-sales-order-payments";
 import { PAYMENT_DIRECTION_LABELS, PAYMENT_DIRECTION_TONES, PAYMENT_METHOD_LABELS } from "../badges";
 import { formatCurrency, formatDateTime } from "@/lib/format";
+import { isChoicePending } from "../utils";
 import type { SalesOrder, SalesOrderPayment } from "../types";
 import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
@@ -67,11 +68,15 @@ export function SalesOrderPaymentsTab({ salesOrder }: { salesOrder: SalesOrder }
   const net = grossCollected - refunded;
   const remaining = Math.max(0, Number(salesOrder.total_amount) - net - Number(salesOrder.credited_amount));
   /** Doc/spec_pages_commandes.md § « Onglet Paiements » — même formule de rappel que la maquette (NJ Global Trade Commandes.dc.html lignes 1871-1876). */
-  const hint =
-    (hasRefunds
-      ? `Encaissé brut ${formatCurrency(grossCollected, salesOrder.currency.code)} − remboursé ${formatCurrency(refunded, salesOrder.currency.code)} = net encaissé ${formatCurrency(net, salesOrder.currency.code)} / ${formatCurrency(salesOrder.total_amount, salesOrder.currency.code)}`
-      : `Encaissé ${formatCurrency(net, salesOrder.currency.code)} / ${formatCurrency(salesOrder.total_amount, salesOrder.currency.code)}`) +
-    ` — reste ${formatCurrency(remaining, salesOrder.currency.code)}${Number(salesOrder.credited_amount) > 0 ? ` après ${formatCurrency(salesOrder.credited_amount, salesOrder.currency.code)} d'avoirs` : ""}.`;
+  const money = (value: number) => formatCurrency(value, salesOrder.currency.code);
+  const choicePending = isChoicePending(salesOrder);
+  const total = choicePending ? translate("t.choixEnAttente") : money(salesOrder.total_amount);
+  const collected = hasRefunds
+    ? translate("payment.netCollected", { gross: money(grossCollected), refunded: money(refunded), net: money(net), total })
+    : translate("payment.collected", { x: money(net), total });
+  const hint = choicePending
+    ? collected
+    : `${collected} — ${translate("payment.remaining", { x: money(remaining) })}${Number(salesOrder.credited_amount) > 0 ? ` ${translate("payment.afterCredits", { x: money(salesOrder.credited_amount) })}` : ""}`;
 
   return (
     <div className="space-y-4">

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { ImageOff, Upload, X } from "lucide-react";
+import { isFileTooLarge } from "@/lib/file-size";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -83,8 +84,8 @@ export function ImageUploadField({
         accept="image/*"
         className="hidden"
         onChange={(event) => {
-          const file = event.target.files?.[0] ?? null;
-          onChange(file);
+          const file = event.target.files?.[0];
+          if (file && !isFileTooLarge(file, 5)) onChange(file);
           event.target.value = "";
         }}
       />

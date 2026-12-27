@@ -91,7 +91,7 @@ export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
         </div>
       ),
     },
-    { key: "amount", header: "Montant", render: (row) => `${row.document_type === "AVOIR" ? "− " : ""}${formatCurrency(row.total_amount, row.currency.code)}` },
+    { key: "amount", header: "Montant", render: (row) => (row.document_type === "PROFORMA" && Number(row.total_amount) === 0 ? translate("t.choixEnAttente") : `${row.document_type === "AVOIR" ? "− " : ""}${formatCurrency(row.total_amount, row.currency.code)}`) },
     { key: "issued_at", header: translate("col.issuedAt"), render: (row) => formatDateTime(row.issued_at) },
     { key: "issued_by", header: translate("col.issuedBy"), render: (row) => row.issued_by?.name ?? "—" },
     {

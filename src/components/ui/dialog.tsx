@@ -33,28 +33,47 @@ const DialogOverlay = React.forwardRef<
 ));
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
+/** Rend le focus à l'élément qui a ouvert le dialogue : Radix ne le fait que pour un `DialogTrigger`. */
+function useReturnFocus() {
+  const origin = React.useRef<Element | null>(null);
+  return {
+    onOpenAutoFocus: () => {
+      origin.current = document.activeElement;
+    },
+    onCloseAutoFocus: (event: Event) => {
+      if (!(origin.current instanceof HTMLElement) || !origin.current.isConnected) return;
+      event.preventDefault();
+      origin.current.focus();
+    },
+  };
+}
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
-  <DialogPortal>
-    <DialogOverlay />
-    <div className="fixed inset-0 z-[65] flex overflow-y-auto px-4 py-4 sm:px-6 sm:py-10">
-      <DialogPrimitive.Content
-        ref={ref}
-        className={cn(
-          // `m-auto` centre sans jamais couper le haut ; un formulaire en `min-h-0` défile entre son en-tête et son pied.
-          "m-auto flex w-full max-w-[660px] max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto overflow-x-hidden rounded-[18px] bg-surface shadow-[0_32px_80px_rgba(17,17,17,0.28)] sm:max-h-[calc(100dvh-5rem)]",
-          className,
-        )}
-        style={{ animation: "njPop 220ms cubic-bezier(.2,.7,.2,1)" }}
-        {...props}
-      >
-        {children}
-      </DialogPrimitive.Content>
-    </div>
-  </DialogPortal>
-));
+>(({ className, children, ...props }, ref) => {
+  const returnFocus = useReturnFocus();
+  return (
+    <DialogPortal>
+      <DialogOverlay />
+      <div className="fixed inset-0 z-[65] flex overflow-y-auto px-4 py-4 sm:px-6 sm:py-10">
+        <DialogPrimitive.Content
+          ref={ref}
+          className={cn(
+            // `m-auto` centre sans jamais couper le haut ; un formulaire en `min-h-0` défile entre son en-tête et son pied.
+            "m-auto flex w-full max-w-[660px] max-h-[calc(100dvh-2rem)] flex-col overflow-y-auto overflow-x-hidden rounded-[18px] bg-surface shadow-[0_32px_80px_rgba(17,17,17,0.28)] sm:max-h-[calc(100dvh-5rem)]",
+            className,
+          )}
+          style={{ animation: "njPop 220ms cubic-bezier(.2,.7,.2,1)" }}
+          {...returnFocus}
+          {...props}
+        >
+          {children}
+        </DialogPrimitive.Content>
+      </div>
+    </DialogPortal>
+  );
+});
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 const DialogTitle = React.forwardRef<
@@ -78,4 +97,5 @@ export {
   DialogContent,
   DialogTitle,
   DialogDescription,
+  useReturnFocus,
 };

@@ -24,7 +24,7 @@ export function AuditLogDetailDialog({ open, onOpenChange, log }: { open: boolea
           <div className="flex flex-wrap items-center gap-2 border-b border-border px-6 pb-3 pt-3 text-sm text-muted-foreground">
             <Badge tone={MODULE_TONES[auditModule]}>{MODULE_LABELS[auditModule]}</Badge>
             {href ? (
-              <Link href={href} className="text-accent-hover hover:underline">
+              <Link href={href} className="text-link hover:underline">
                 {ENTITY_TYPE_LABELS[log.entity_type]}
               </Link>
             ) : (

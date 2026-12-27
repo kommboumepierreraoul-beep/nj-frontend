@@ -26,7 +26,7 @@ export interface KpiCardProps {
 }
 
 const TONE_ICON_CLASSES: Record<NonNullable<KpiCardProps["tone"]>, string> = {
-  default: "bg-accent-bg text-accent-hover",
+  default: "bg-accent-bg text-link",
   success: "bg-success-bg text-success",
   warning: "bg-warning-bg text-warning",
   destructive: "bg-destructive-bg text-destructive",
