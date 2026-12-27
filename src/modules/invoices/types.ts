@@ -15,6 +15,8 @@ export type InvoiceStatus = "EMISE" | "ENVOYEE" | "ANNULEE" | "REMPLACEE";
 
 export interface InvoiceItem {
   id: string;
+  /** Null si la ligne de commande a été supprimée depuis. */
+  sales_order_item_id: string | null;
   label: string;
   quantity: number;
   unit_price: number;
