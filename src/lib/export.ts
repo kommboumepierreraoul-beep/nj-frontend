@@ -12,6 +12,8 @@
  * nj-export.js (mockup) et NJ Global Trade Commandes.dc.html, qui ne produisent
  * pas non plus de `.xlsx` : Excel/LibreOffice/Google Sheets l'ouvrent tel quel.
  */
+import { neutralizeFormula } from "@/lib/csv";
+
 export type ExportFormat = "PDF" | "XLSX" | "CSV";
 export type ExportCell = string | number | null | undefined;
 export type ExportRow = ExportCell[];
@@ -23,9 +25,14 @@ function escapeHtml(value: ExportCell): string {
     .replace(/>/g, "&gt;");
 }
 
+/** Un nombre reste un nombre ; un texte ne doit jamais devenir une formule dans le tableur. */
+function sheetCell(value: ExportCell): ExportCell {
+  return typeof value === "string" ? neutralizeFormula(value) : value;
+}
+
 function csvEscape(value: ExportCell): string {
-  const s = String(value === null || value === undefined ? "" : value);
-  return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  const s = String(sheetCell(value) ?? "");
+  return /[";\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 export function downloadBlob(name: string, blob: Blob): void {
@@ -49,7 +56,7 @@ function emitXlsx(name: string, rows: ExportRow[]): void {
     .map(
       (row) =>
         `<tr>${(row && row.length ? row : [""])
-          .map((cell) => `<td${typeof cell === "number" ? " style=\"mso-number-format:'#,##0'\"" : ""}>${escapeHtml(cell)}</td>`)
+          .map((cell) => `<td${typeof cell === "number" ? " style=\"mso-number-format:'#,##0'\"" : ""}>${escapeHtml(sheetCell(cell))}</td>`)
           .join("")}</tr>`,
     )
     .join("");

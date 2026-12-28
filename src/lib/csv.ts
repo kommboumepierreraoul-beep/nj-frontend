@@ -11,6 +11,19 @@
  * l'API existante (aucun endpoint d'import en masse côté backend).
  */
 
+const FORMULA_START = /^(?:\s*[=+\-@＝＋－＠]|[\t\r\n])/;
+const NUMBER_OR_PHONE = /^[+-]?[\d\s().,-]*\d[\d\s().,-]*$/;
+
+/** Texte qu'un tableur exécuterait comme formule : une apostrophe devant le garde en texte. */
+export function neutralizeFormula(text: string): string {
+  return FORMULA_START.test(text) && !NUMBER_OR_PHONE.test(text) ? `'${text}` : text;
+}
+
+/** À la relecture d'un export : retire l'apostrophe posée par `neutralizeFormula`. */
+function restoreFormula(text: string): string {
+  return text.startsWith("'") && FORMULA_START.test(text.slice(1)) ? text.slice(1) : text;
+}
+
 export interface ParsedCsv {
   headers: string[];
   rows: string[][];
@@ -131,7 +144,7 @@ export function toRecords(parsed: ParsedCsv, columns: CsvColumnSpec[]): { record
   const records = parsed.rows.map((row, rowIndex) => {
     const values: Record<string, string> = {};
     headerFields.forEach((fieldKey, colIndex) => {
-      if (fieldKey) values[fieldKey] = (row[colIndex] ?? "").trim();
+      if (fieldKey) values[fieldKey] = restoreFormula(row[colIndex] ?? "").trim();
     });
     const missing = columns.filter((c) => c.required && !values[c.field]).map((c) => c.label);
     return { line: rowIndex + 2, values, missing };
