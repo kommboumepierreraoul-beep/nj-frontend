@@ -13,6 +13,7 @@ import { usePlatformCurrencies } from "../hooks/use-platform-currencies";
 import { newOrganizationSchema, type NewOrganizationSchema } from "../schemas/organization.schema";
 import { useSaveOrganization } from "../hooks/use-organizations";
 import type { Organization } from "../types";
+import { applyApiErrors } from "@/lib/http/form-errors";
 import { translate } from "@/i18n/translate";
 
 export function OrganizationFormDialog({ open, onOpenChange, organization }: { open: boolean; onOpenChange: (open: boolean) => void; organization: Organization | null }) {
@@ -24,6 +25,7 @@ export function OrganizationFormDialog({ open, onOpenChange, organization }: { o
     handleSubmit,
     reset,
     control,
+    setError,
     formState: { errors },
   } = useForm<NewOrganizationSchema>({ resolver: zodResolver(newOrganizationSchema) });
 
@@ -32,14 +34,15 @@ export function OrganizationFormDialog({ open, onOpenChange, organization }: { o
     // En modification, le propriétaire n'est pas affiché : valeurs neutres, jamais envoyées.
     reset(
       organization
-        ? { name: organization.name, document_prefix: organization.document_prefix, default_currency_id: organization.default_currency_id, owner_name: "-", owner_email: "non@utilise.fr" }
-        : { name: "", document_prefix: "", default_currency_id: undefined, owner_name: "", owner_email: "" },
+        ? { name: organization.name, document_prefix: organization.document_prefix, default_currency_id: organization.default_currency_id, whatsapp_sender_number: organization.whatsapp_sender_number ? `+${organization.whatsapp_sender_number}` : "", owner_name: "-", owner_email: "non@utilise.fr" }
+        : { name: "", document_prefix: "", default_currency_id: undefined, whatsapp_sender_number: "", owner_name: "", owner_email: "" },
     );
   }, [open, organization, reset]);
 
   function onSubmit(values: NewOrganizationSchema) {
-    const { name, document_prefix, default_currency_id } = values;
-    mutation.mutate(organization ? { id: organization.id, values: { name, document_prefix, default_currency_id } } : { values }, { onSuccess: () => onOpenChange(false) });
+    const { name, document_prefix, default_currency_id, owner_name, owner_email } = values;
+    const fields = { name, document_prefix, default_currency_id, whatsapp_sender_number: values.whatsapp_sender_number.trim() || null };
+    mutation.mutate(organization ? { id: organization.id, values: fields } : { values: { ...fields, owner_name, owner_email } }, { onSuccess: () => onOpenChange(false), onError: (error) => applyApiErrors(error, setError) });
   }
 
   return (
@@ -74,6 +77,10 @@ export function OrganizationFormDialog({ open, onOpenChange, organization }: { o
                     </Select>
                   )}
                 />
+              </FormField>
+              <FormField label={translate("platform.whatsappSender")} htmlFor="whatsapp_sender_number" error={errors.whatsapp_sender_number?.message} span={2}>
+                <Input id="whatsapp_sender_number" type="tel" placeholder="+237 6 00 00 00 00" aria-describedby="whatsapp_sender_help" {...register("whatsapp_sender_number")} />
+                <p id="whatsapp_sender_help" className="text-xs text-muted-foreground">{translate("platform.whatsappSenderHelp")}</p>
               </FormField>
             </FormSection>
             {organization ? null : (

@@ -2,8 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { organizationsApi, type OrganizationUpdate } from "../api/organizations.api";
-import type { NewOrganizationSchema, OwnerSchema } from "../schemas/organization.schema";
+import { organizationsApi, type NewOrganization, type OrganizationUpdate } from "../api/organizations.api";
+import type { OwnerSchema } from "../schemas/organization.schema";
 import { ApiError } from "@/lib/http/api-error";
 import { translate } from "@/i18n/translate";
 
@@ -33,8 +33,8 @@ export function useAddOwner(id: string) {
 export function useSaveOrganization() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { id: string; values: OrganizationUpdate } | { id?: undefined; values: NewOrganizationSchema }) =>
-      input.id ? organizationsApi.update(input.id, input.values) : organizationsApi.create(input.values as NewOrganizationSchema),
+    mutationFn: (input: { id: string; values: OrganizationUpdate } | { id?: undefined; values: NewOrganization }) =>
+      input.id ? organizationsApi.update(input.id, input.values) : organizationsApi.create(input.values as NewOrganization),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["platform"] });
       toast.success(translate("toast.organisationEnregistree"));

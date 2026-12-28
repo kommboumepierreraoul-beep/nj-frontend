@@ -117,7 +117,8 @@ export function CompanyIdentityForm() {
           <Input id="phone" {...register("phone")} />
         </FormField>
         <FormField label={translate("field.whatsapp")} htmlFor="whatsapp">
-          <Input id="whatsapp" {...register("whatsapp")} />
+          <Input id="whatsapp" aria-describedby="whatsapp_help" {...register("whatsapp")} />
+          <p id="whatsapp_help" className="text-xs text-muted-foreground">{translate("company.whatsappHelp")}</p>
         </FormField>
         <FormField label={translate("field.email")} htmlFor="email" error={errors.email?.message}>
           <Input id="email" type="email" {...register("email")} />
