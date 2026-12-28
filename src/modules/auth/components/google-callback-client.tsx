@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BrandLogoLink } from "@/components/brand-logo";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { CircleCheck, CircleX, Loader2 } from "lucide-react";
+import { AuthPage } from "./auth-page";
 import { RETURN_TO_STORAGE_KEY, useGoogleCallback } from "../hooks/use-google-auth";
-import { routes } from "@/config/routes";
 import { landingRoute } from "@/config/space";
 import { ApiError } from "@/lib/http/api-error";
 import { translate } from "@/i18n/translate";
@@ -16,13 +14,7 @@ type Status = "validating" | "success" | "error";
 const missingParamsMessage = () =>
   translate("t.parametresDeConnexionGoogleManquantsOuIncompletsRe");
 
-/**
- * Reprend l'écran fourni dans Figma_design/Page de connexion google OK.png
- * (logo au-dessus d'une carte blanche centrée, icône + libellé) pour les 3
- * états du callback OAuth : validation en cours, succès (bref avant la
- * redirection), échec. Seul l'état de succès avait une maquette fournie ;
- * les états chargement/erreur en reprennent la structure et la palette.
- */
+/** Retour de Google : vérification, succès (bref, avant la redirection) ou échec, dans le cadre commun des pages de connexion. */
 export function GoogleCallbackClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -60,46 +52,30 @@ export function GoogleCallbackClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-10 bg-background px-4">
-      <BrandLogoLink className="h-16" />
+  const title = { validating: "t.googleChecking", success: "t.connexionReussie", error: "t.googleErrorTitle" }[status];
 
-      <div className="flex w-full max-w-[420px] flex-col items-center gap-5 rounded-[20px] bg-surface px-10 py-14 text-center shadow-[0_8px_32px_rgba(17,17,17,0.08)]">
+  return (
+    <AuthPage eyebrow="t.authEyebrowGoogle" title={title}>
+      <div role={status === "error" ? "alert" : "status"} className="flex items-center gap-3 text-[14px] leading-[1.5] text-muted-foreground text-pretty">
         {status === "validating" && (
           <>
-            <Loader2 className="h-16 w-16 animate-spin text-accent" strokeWidth={1.5} />
-            <div className="flex flex-col gap-1.5">
-              <div className="text-[22px] font-bold text-foreground">{translate("t.googleChecking")}</div>
-              <p className="text-[13px] text-muted-foreground">
-                {translate("t.googleCheckingText")}
-              </p>
-            </div>
+            <Loader2 className="h-6 w-6 shrink-0 animate-spin text-link" />
+            {translate("t.googleCheckingText")}
           </>
         )}
-
         {status === "success" && (
           <>
-            <CircleCheck className="h-16 w-16 text-accent" strokeWidth={1.5} />
-            <div className="text-[22px] font-bold text-accent">{translate("t.connexionReussie")}</div>
+            <CircleCheck className="h-6 w-6 shrink-0 text-link" />
+            {translate("t.googleSuccessText")}
           </>
         )}
-
         {status === "error" && (
           <>
-            <CircleX className="h-16 w-16 text-destructive" strokeWidth={1.5} />
-            <div className="flex flex-col gap-1.5">
-              <div className="text-[22px] font-bold text-destructive">{translate("t.googleErrorTitle")}</div>
-              <p className="text-[13px] text-muted-foreground text-pretty">{errorMessage}</p>
-            </div>
-            <Link
-              href={routes.auth.login}
-              className="mt-2 flex h-11 items-center justify-center rounded-[10px] bg-accent px-6 text-[13.5px] font-bold text-accent-foreground hover:bg-accent-hover"
-            >
-              {translate("t.authBackToLogin")}
-            </Link>
+            <CircleX className="h-6 w-6 shrink-0 text-destructive" />
+            {errorMessage}
           </>
         )}
       </div>
-    </div>
+    </AuthPage>
   );
 }
