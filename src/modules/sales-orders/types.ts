@@ -317,6 +317,12 @@ export interface VoidPaymentPayload {
 }
 
 /** Réponse à l'enregistrement d'un paiement : `missing_documents` liste les documents que l'API n'a pas pu produire. */
+/** `idempotency_key` : un même mouvement renvoyé n'est enregistré qu'une fois. */
+export interface PaymentSafety {
+  idempotency_key: string;
+  confirm_overpayment?: true;
+}
+
 export interface RecordedPayment {
   data: SalesOrderPayment;
   missing_documents?: ("FACTURE" | "RECU")[];

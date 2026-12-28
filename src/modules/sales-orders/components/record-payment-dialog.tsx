@@ -12,6 +12,8 @@ import { FormField, FormSection } from "@/components/forms/form-section";
 import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-form-chrome";
 import { recordPaymentSchema, type RecordPaymentSchema } from "../schemas/record-payment.schema";
 import { useRecordSalesOrderPayment } from "../hooks/use-sales-order-payments";
+import { usePaymentSubmit } from "../hooks/use-payment-submit";
+import { OverpaymentDialog } from "./overpayment-dialog";
 import { useSalesOrderInvoices } from "@/modules/invoices/hooks/use-sales-order-invoices";
 import { PAYMENT_METHOD_LABELS } from "../badges";
 import { proposedPayment } from "../utils";
@@ -53,14 +55,14 @@ export function RecordPaymentDialog({ open, onOpenChange, salesOrder }: { open: 
   }, [open, salesOrder, defaultDirection, reset]);
 
   const direction = watch("direction");
+  const payment = usePaymentSubmit({ open, record: mutation.mutateAsync, onRecorded: () => onOpenChange(false), onError: (error) => applyApiErrors(error, setError) });
 
   function onSubmit(values: RecordPaymentSchema) {
-    const payload = { ...values, paid_at: new Date(values.paid_at).toISOString(), external_reference: values.external_reference || undefined, notes: values.notes || undefined };
-    mutation.mutate(payload, { onSuccess: () => onOpenChange(false), onError: (error) => applyApiErrors(error, setError) });
+    return payment.submit({ ...values, paid_at: new Date(values.paid_at).toISOString(), external_reference: values.external_reference || undefined, notes: values.notes || undefined });
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => !mutation.isPending && onOpenChange(next)}>
       <DialogContent className="max-w-[560px]">
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader title={translate("form.head.enregistrerUnMouvement")} pending={mutation.isPending} />
@@ -141,12 +143,13 @@ export function RecordPaymentDialog({ open, onOpenChange, salesOrder }: { open: 
             </FormField>
           </div>
           <DialogFormFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
+            <Button type="button" variant="outline" disabled={mutation.isPending} onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={mutation.isPending}>
               {translate(direction === "REMBOURSEMENT" ? "payment.recordRefund" : "payment.record")}
             </Button>
           </DialogFormFooter>
         </form>
+        <OverpaymentDialog payment={payment} currency={salesOrder.currency.code} isPending={mutation.isPending} />
       </DialogContent>
     </Dialog>
   );

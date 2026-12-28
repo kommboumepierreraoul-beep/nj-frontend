@@ -12,6 +12,8 @@ import { FormField, FormSection } from "@/components/forms/form-section";
 import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-form-chrome";
 import { invoicePaymentSchema, type InvoicePaymentSchema } from "../schemas/invoice-payment.schema";
 import { useRecordInvoicePayment } from "../hooks/use-invoice-mutations";
+import { usePaymentSubmit } from "@/modules/sales-orders/hooks/use-payment-submit";
+import { OverpaymentDialog } from "@/modules/sales-orders/components/overpayment-dialog";
 import { PAYMENT_METHOD_LABELS } from "@/modules/sales-orders/badges";
 import { proposedPayment } from "@/modules/sales-orders/utils";
 import type { SalesOrder } from "@/modules/sales-orders/types";
@@ -61,17 +63,21 @@ export function RecordInvoicePaymentDialog({
   }, [open, invoice, defaultDirection, reset]);
 
   const direction = watch("direction");
+  const payment = usePaymentSubmit({
+    open,
+    record: (payload) => mutation.mutateAsync({ invoiceId: invoice!.id, payload }),
+    onRecorded: () => onOpenChange(false),
+    onError: (error) => applyApiErrors(error, setError),
+  });
 
   if (!invoice) return null;
 
   function onSubmit(values: InvoicePaymentSchema) {
-    if (!invoice) return;
-    const payload = { ...values, paid_at: new Date(values.paid_at).toISOString(), external_reference: values.external_reference || undefined, notes: values.notes || undefined };
-    mutation.mutate({ invoiceId: invoice.id, payload }, { onSuccess: () => onOpenChange(false), onError: (error) => applyApiErrors(error, setError) });
+    return payment.submit({ ...values, paid_at: new Date(values.paid_at).toISOString(), external_reference: values.external_reference || undefined, notes: values.notes || undefined });
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => !mutation.isPending && onOpenChange(next)}>
       <DialogContent className="max-w-[560px]">
         <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-col">
           <DialogFormHeader title={translate("t.paiementX", { a: invoice.invoice_number })} pending={mutation.isPending} />
@@ -130,12 +136,13 @@ export function RecordInvoicePaymentDialog({
             </FormField>
           </div>
           <DialogFormFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
+            <Button type="button" variant="outline" disabled={mutation.isPending} onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={mutation.isPending}>
               {translate(direction === "REMBOURSEMENT" ? "payment.recordRefund" : "payment.record")}
             </Button>
           </DialogFormFooter>
         </form>
+        <OverpaymentDialog payment={payment} currency={invoice.currency.code} isPending={mutation.isPending} />
       </DialogContent>
     </Dialog>
   );

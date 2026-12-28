@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { invoicesApi } from "../api/invoices.api";
 import { ApiError } from "@/lib/http/api-error";
 import type { CreditNotePayload, InvoicePaymentPayload, ProformaComparativeProposalPayload } from "../types";
-import { notifyPaymentRecorded } from "@/modules/sales-orders/payment-toast";
+import type { PaymentSafety } from "@/modules/sales-orders/types";
+import { notifyPaymentFailed, notifyPaymentRecorded } from "@/modules/sales-orders/payment-toast";
 import { translate } from "@/i18n/translate";
 
 /**
@@ -49,12 +50,15 @@ export function useEmitCreditNote(salesOrderId: string) {
 export function useRecordInvoicePayment(salesOrderId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ invoiceId, payload }: { invoiceId: string; payload: InvoicePaymentPayload }) => invoicesApi.recordPayment(invoiceId, payload),
+    mutationFn: ({ invoiceId, payload }: { invoiceId: string; payload: InvoicePaymentPayload & PaymentSafety }) => invoicesApi.recordPayment(invoiceId, payload),
     onSuccess: (data) => {
       invalidateSalesOrderRelated(queryClient, salesOrderId);
       notifyPaymentRecorded(data, "t.paiementEnregistre");
     },
-    onError: (error) => toast.error(error instanceof ApiError ? error.message : translate("toast.enregistrementImpossible")),
+    onError: (error) => {
+      queryClient.invalidateQueries({ queryKey: ["sales-orders", "payments", salesOrderId] });
+      notifyPaymentFailed(error);
+    },
   });
 }
 

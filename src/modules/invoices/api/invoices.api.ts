@@ -2,7 +2,7 @@ import { apiClient } from "@/lib/http/api-client";
 import { endpoints } from "@/lib/http/endpoints";
 import { toQueryString } from "@/lib/http/query-string";
 import type { ApiCollection } from "@/types/api";
-import type { RecordedPayment, SalesOrderPayment } from "@/modules/sales-orders/types";
+import type { PaymentSafety, RecordedPayment, SalesOrderPayment } from "@/modules/sales-orders/types";
 import type { CreditNotePayload, Invoice, InvoiceListFilters, InvoicePaymentPayload, ProformaComparativeProposalPayload } from "../types";
 
 export const invoicesApi = {
@@ -22,7 +22,7 @@ export const invoicesApi = {
   proformaDefaults: (salesOrderId: string) =>
     apiClient.get<{ data: ProformaComparativeProposalPayload }>(endpoints.salesOrders.proformaDefaults(salesOrderId)),
   emitCreditNote: (invoiceId: string, payload: CreditNotePayload) => apiClient.post<{ data: Invoice }>(endpoints.invoices.creditNotes(invoiceId), payload),
-  recordPayment: (invoiceId: string, payload: InvoicePaymentPayload) => apiClient.post<RecordedPayment>(endpoints.invoices.payments(invoiceId), payload),
+  recordPayment: (invoiceId: string, payload: InvoicePaymentPayload & PaymentSafety) => apiClient.post<RecordedPayment>(endpoints.invoices.payments(invoiceId), payload),
   payments: (invoiceId: string) => apiClient.get<{ data: SalesOrderPayment[] }>(endpoints.invoices.payments(invoiceId)),
   /**
    * Doc/communication_whatsapp_manuelle.md § 6 — envoi manuel, jamais planifié
