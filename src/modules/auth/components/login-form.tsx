@@ -67,7 +67,7 @@ export function LoginForm({ withGoogle }: { withGoogle: boolean }) {
             className={cn(
               "h-12 w-full rounded-[10px] border-[1.5px] border-border bg-surface px-3.5 text-[14px] text-foreground outline-none",
               "transition-[border-color,box-shadow] duration-200 placeholder:text-text-quaternary",
-              "focus:border-accent focus:shadow-[0_0_0_4px_rgba(255,210,31,0.28)]",
+              "focus:border-accent focus:shadow-[0_0_0_4px_rgba(255,207,0,0.28)]",
               "aria-[invalid=true]:border-destructive",
             )}
           />
@@ -97,7 +97,7 @@ export function LoginForm({ withGoogle }: { withGoogle: boolean }) {
               className={cn(
                 "h-12 w-full rounded-[10px] border-[1.5px] border-border bg-surface py-0 pl-3.5 pr-12 text-[14px] text-foreground outline-none",
                 "transition-[border-color,box-shadow] duration-200 placeholder:text-text-quaternary",
-                "focus:border-accent focus:shadow-[0_0_0_4px_rgba(255,210,31,0.28)]",
+                "focus:border-accent focus:shadow-[0_0_0_4px_rgba(255,207,0,0.28)]",
                 "aria-[invalid=true]:border-destructive",
               )}
             />
@@ -122,7 +122,7 @@ export function LoginForm({ withGoogle }: { withGoogle: boolean }) {
         <button
           type="submit"
           disabled={login.isPending}
-          className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-[10px] bg-accent text-[14px] font-bold tracking-[0.02em] text-accent-foreground shadow-[0_6px_18px_rgba(255,210,31,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent-hover hover:shadow-[0_12px_28px_rgba(255,210,31,0.42)] disabled:opacity-60 disabled:hover:translate-y-0"
+          className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-[10px] bg-accent text-[14px] font-bold tracking-[0.02em] text-accent-foreground shadow-[0_6px_18px_rgba(255,207,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent-hover hover:shadow-[0_12px_28px_rgba(255,207,0,0.42)] disabled:opacity-60 disabled:hover:translate-y-0"
         >
           {login.isPending ? translate("login.submitting") : translate("login.submit")}
           {!login.isPending && <ArrowRight className="h-[19px] w-[19px]" />}

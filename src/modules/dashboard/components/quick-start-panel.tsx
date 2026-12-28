@@ -117,7 +117,7 @@ export function QuickStartPanel() {
               href={action.href}
               className="flex items-start gap-3 focus-visible:outline-none"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-background text-muted-foreground transition-colors group-hover:border-accent group-hover:text-accent">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-background text-muted-foreground transition-colors group-hover:border-accent group-hover:text-link">
                 <action.icon className="h-[18px] w-[18px]" />
               </span>
               <div className="flex min-w-0 flex-col gap-0.5">

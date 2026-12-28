@@ -212,7 +212,7 @@ export function AttachmentDropzone({
                     type="button"
                     title={translate("t.imagePrincipale")}
                     onClick={() => updateMutation.mutate({ id: attachment.id, payload: { is_primary: !attachment.is_primary } })}
-                    className={cn("shrink-0", attachment.is_primary ? "text-accent" : "text-text-tertiary hover:text-foreground")}
+                    className={cn("shrink-0", attachment.is_primary ? "text-link" : "text-text-tertiary hover:text-foreground")}
                   >
                     <Star className="h-4 w-4" fill={attachment.is_primary ? "currentColor" : "none"} />
                   </button>

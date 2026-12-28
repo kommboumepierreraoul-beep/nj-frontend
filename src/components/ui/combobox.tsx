@@ -151,7 +151,7 @@ export function Combobox({
                     isSelected && "bg-surface-subtle",
                   )}
                 >
-                  <Check className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", isSelected ? "opacity-100 text-accent" : "opacity-0")} />
+                  <Check className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", isSelected ? "opacity-100 text-link" : "opacity-0")} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-foreground">{option.label}</span>
                     {option.description ? (

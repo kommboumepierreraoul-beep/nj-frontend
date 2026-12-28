@@ -12,7 +12,7 @@ export function AuthBackdrop({ centered = false }: { centered?: boolean }) {
             left: "-4%",
             width: "46%",
             height: "52%",
-            background: "radial-gradient(circle at 40% 40%, rgba(255,210,31,0.55), rgba(255,210,31,0) 70%)",
+            background: "radial-gradient(circle at 40% 40%, rgba(255,207,0,0.55), rgba(255,207,0,0) 70%)",
             animation: "njDrift1 17s ease-in-out infinite",
           }}
         />
