@@ -18,6 +18,8 @@ interface AuthState {
   signedOut: boolean;
   /** Session fermée par l'API (30 jours écoulés, jeton révoqué) : la page de connexion l'explique. */
   sessionExpired: boolean;
+  /** La session fermée était un essai : ni page de connexion, ni retour à la page quittée. */
+  leftDemo: boolean;
 
   setSession: (user: ApiUser, token: string) => void;
   setUser: (user: ApiUser) => void;
@@ -49,14 +51,20 @@ export const useAuthStore = create<AuthState>()(
       hasHydrated: false,
       signedOut: false,
       sessionExpired: false,
+      leftDemo: false,
 
-      setSession: (user, token) => set({ user: withOrganization(user), token, isAuthenticated: true, signedOut: false, sessionExpired: false }),
+      setSession: (user, token) => set({ user: withOrganization(user), token, isAuthenticated: true, signedOut: false, sessionExpired: false, leftDemo: false }),
       setUser: (user) => set({ user: withOrganization(user, get().user?.organization?.id) }),
       selectOrganization: (organizationId) => {
         const user = get().user;
         if (user) set({ user: withOrganization(user, organizationId) });
       },
-      clearSession: (signedOut = false) => set({ user: null, token: null, isAuthenticated: false, signedOut, sessionExpired: !signedOut }),
+      clearSession: (signedOut = false) => {
+        // Une seconde réponse 401 arrive après la fermeture : elle ne fait pas oublier l'essai.
+        const { user, leftDemo: before } = get();
+        const leftDemo = user ? Boolean(user.organization?.demo_expires_at) : before;
+        set({ user: null, token: null, isAuthenticated: false, signedOut, sessionExpired: !signedOut && !leftDemo, leftDemo });
+      },
       setHasHydrated: (value) => set({ hasHydrated: value }),
       hasPermission: (code) => checkPermission(get().user, code),
     }),

@@ -10,7 +10,19 @@ import { archivo } from "@/modules/site/font";
 import { AuthBackdrop } from "./auth-backdrop";
 
 /** Écran centré du parcours « mot de passe » : même langage visuel que la connexion, rendu côté client pour suivre la langue choisie. */
-export function AuthPage({ eyebrow, title, intro, children }: { eyebrow: string; title: string; intro?: string; children: React.ReactNode }) {
+export function AuthPage({
+  eyebrow,
+  title,
+  intro,
+  back = { href: routes.auth.login, label: "t.authBackToLogin" },
+  children,
+}: {
+  eyebrow: string;
+  title: string;
+  intro?: string;
+  back?: { href: string; label: string };
+  children: React.ReactNode;
+}) {
   const t = useT();
   return (
     <div className={cn(archivo.className, "nj-auth nj-motion relative isolate flex min-h-dvh flex-col items-center px-6 pb-14 pt-10")}>
@@ -26,9 +38,9 @@ export function AuthPage({ eyebrow, title, intro, children }: { eyebrow: string;
 
         <div className="w-full">{children}</div>
 
-        <Link href={routes.auth.login} className="flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-link hover:text-foreground">
+        <Link href={back.href} className="flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-link hover:text-foreground">
           <ArrowLeft className="h-3.5 w-3.5" />
-          {t("t.authBackToLogin")}
+          {t(back.label)}
         </Link>
       </div>
 

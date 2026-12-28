@@ -4,6 +4,8 @@ export interface AuthOrganization {
   id: string;
   name: string;
   default_currency_id: string | null;
+  /** Fin de l'essai ; null pour une vraie organisation, absent d'une session enregistrée avant les essais. */
+  demo_expires_at?: string | null;
   role: OrganizationRole;
   /** Codes `module.action`. */
   permissions: string[];

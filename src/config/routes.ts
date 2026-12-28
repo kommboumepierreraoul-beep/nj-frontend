@@ -10,6 +10,7 @@
 export const routes = {
   home: "/",
   privacy: "/politique-confidentialite",
+  demo: { start: "/demo", ended: "/demo/terminee" },
 
   auth: {
     login: "/login",

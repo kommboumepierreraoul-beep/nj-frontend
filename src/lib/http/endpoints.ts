@@ -12,6 +12,7 @@
 export const endpoints = {
   auth: {
     login: "/auth/login",
+    demo: "/auth/demo",
     googleRedirect: "/auth/google/redirect",
     googleCallback: "/auth/google/callback",
     forgotPassword: "/auth/forgot-password",

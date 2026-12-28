@@ -36,8 +36,13 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     if (!hasHydrated) return;
 
     if (!isAuthenticated) {
+      const { leftDemo, signedOut } = useAuthStore.getState();
+      if (leftDemo) {
+        router.replace(signedOut ? routes.home : routes.demo.ended);
+        return;
+      }
       const returnTo = encodeURIComponent(pathname + window.location.search);
-      router.replace(useAuthStore.getState().signedOut ? routes.auth.login : `${routes.auth.login}?returnTo=${returnTo}`);
+      router.replace(signedOut ? routes.auth.login : `${routes.auth.login}?returnTo=${returnTo}`);
       return;
     }
 

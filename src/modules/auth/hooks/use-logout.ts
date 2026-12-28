@@ -17,7 +17,7 @@ export function useLogout() {
       // expiré côté serveur, par exemple) : l'utilisateur doit toujours pouvoir
       // se déconnecter localement.
       clearSession(true);
-      router.replace(routes.auth.login);
+      router.replace(useAuthStore.getState().leftDemo ? routes.home : routes.auth.login);
     },
   });
 }

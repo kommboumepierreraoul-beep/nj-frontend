@@ -26,6 +26,9 @@ export const authApi = {
       skipAuth: true,
     }),
 
+  /** Ouvre une agence d'essai : ses données sont créées à la demande, d'où l'attente permise. */
+  startDemo: () => apiClient.post<AuthSessionResponse>(endpoints.auth.demo, undefined, { skipAuth: true, timeoutMs: 60_000 }),
+
   googleRedirect: () =>
     apiClient.get<GoogleRedirectResponse>(endpoints.auth.googleRedirect, {
       skipAuth: true,
