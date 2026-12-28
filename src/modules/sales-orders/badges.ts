@@ -1,5 +1,6 @@
 import type { BadgeProps } from "@/components/ui/badge";
 import type {
+  OfferRank,
   CommissionType,
   PaymentDirection,
   SalesOrderItemType,
@@ -63,6 +64,14 @@ export const SALES_ORDER_TYPE_LABELS: Record<SalesOrderType, string> = {
   get PRODUIT_UNIQUE_MULTI_CHOIX() { return translate("badge.salesorders.salesOrderType.PRODUIT_UNIQUE_MULTI_CHOIX"); },
   get MULTI_PRODUITS() { return translate("badge.salesorders.salesOrderType.MULTI_PRODUITS"); },
   get PRESTATION_SERVICE() { return translate("badge.salesorders.salesOrderType.PRESTATION_SERVICE"); },
+};
+
+export const OFFER_RANK_LABELS: Record<OfferRank, string> = {
+  get PREMIER_CHOIX() { return translate("badge.salesorders.offerRank.PREMIER_CHOIX"); },
+  get DEUXIEME_CHOIX() { return translate("badge.salesorders.offerRank.DEUXIEME_CHOIX"); },
+  get TROISIEME_CHOIX() { return translate("badge.salesorders.offerRank.TROISIEME_CHOIX"); },
+  get QUATRIEME_CHOIX() { return translate("badge.salesorders.offerRank.QUATRIEME_CHOIX"); },
+  get CINQUIEME_CHOIX() { return translate("badge.salesorders.offerRank.CINQUIEME_CHOIX"); },
 };
 
 export const TRANSPORT_MODE_LABELS: Record<TransportMode, string> = {

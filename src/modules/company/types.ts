@@ -21,6 +21,8 @@ export interface CompanySettings {
   default_proforma_validity_days: number;
   /** Taux de TVA par défaut appliqué aux nouvelles commandes (Doc/tva_addendum.md). */
   default_tax_rate: number;
+  /** Nombre d'offres accepté dans un comparatif. */
+  max_comparison_offers: number;
   default_proforma_conditions: string | null;
   default_proforma_production_delay: string | null;
   default_proforma_payment_terms: string | null;

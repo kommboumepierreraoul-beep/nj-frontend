@@ -26,8 +26,6 @@ import { localDate } from "@/lib/form-values";
 import { amountStep } from "@/lib/money";
 import { translate } from "@/i18n/translate";
 
-const MAX_OFFERS = 3;
-
 const helpEntries = () => [
   {
     field: translate("field.typeDeCommande"),
@@ -61,6 +59,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
   const currencies = useCurrencies();
   const companySettings = useCompanySettings();
   const defaultTaxRate = companySettings.data?.default_tax_rate ?? 0;
+  const maxOffers = companySettings.data?.max_comparison_offers;
   const defaultCurrencyId = useAuthStore((state) => state.user?.organization?.default_currency_id) ?? undefined;
   const createMutation = useCreateSalesOrder();
   const form = useForm<SalesOrderSchema>({
@@ -228,7 +227,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
               </FormField>
             </FormSection>
 
-            <FormSection title={translate(isComparison ? "section.offres" : "section.lignes")} description={isComparison ? translate("t.troisOffresMaximumLeClientEnChoisitUne") : undefined}>
+            <FormSection title={translate(isComparison ? "section.offres" : "section.lignes")} description={isComparison && maxOffers ? translate("offers.max", { max: maxOffers }) : undefined}>
               <div className="space-y-3">
                 {fields.map((field, index) => (
                   <div key={field.id} className="space-y-3 rounded-[14px] border border-border-2 bg-background/40 p-4">
@@ -242,7 +241,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
                   </div>
                 ))}
                 {errors.items?.message ? <p className="text-xs text-destructive">{translate(errors.items.message)}</p> : null}
-                {isComparison && fields.length >= MAX_OFFERS ? null : (
+                {isComparison && maxOffers && fields.length >= maxOffers ? null : (
                   <Button type="button" variant="outline" size="sm" onClick={() => append(blankItem(orderType))}>
                     <Plus className="h-4 w-4" />
                     {translate(isComparison ? "t.ajouterUneOffre" : "form.head.ajouterUneLigne")}

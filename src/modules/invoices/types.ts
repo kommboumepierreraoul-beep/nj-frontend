@@ -1,5 +1,5 @@
 import type { Currency } from "@/modules/reference-data/types";
-import type { PaymentDirection, SalesOrderPaymentMethod } from "@/modules/sales-orders/types";
+import type { OfferRank, PaymentDirection, SalesOrderPaymentMethod } from "@/modules/sales-orders/types";
 
 /**
  * Types du module Factures (Doc/spec_pages_factures.md) : onglet « Documents »
@@ -86,10 +86,7 @@ export interface ProformaComparativeNotes {
   douane_livraison?: string;
 }
 
-export interface ProformaComparativeProposalPayload {
-  PREMIER_CHOIX?: ProformaComparativeLevelDetails;
-  DEUXIEME_CHOIX?: ProformaComparativeLevelDetails;
-  TROISIEME_CHOIX?: ProformaComparativeLevelDetails;
+export interface ProformaComparativeProposalPayload extends Partial<Record<OfferRank, ProformaComparativeLevelDetails>> {
   notes?: ProformaComparativeNotes;
 }
 

@@ -8,15 +8,14 @@ import { DataTable, type DataTableColumn } from "@/components/data-display/data-
 import { InfoBanner } from "@/components/data-display/info-banner";
 import { ConfirmDialog } from "@/components/forms/confirm-dialog";
 import { usePermission } from "@/hooks/use-permission";
-import { VARIANT_LEVEL_LABELS } from "@/modules/products/badges";
+import { useCompanySettings } from "@/modules/company/hooks/use-company";
 import { formatCurrency, formatNumber } from "@/lib/format";
 import { SalesOrderItemDialog } from "./sales-order-item-dialog";
 import { useDeleteSalesOrderItem, useUpdateSalesOrderItem } from "../hooks/use-sales-order-items";
+import { OFFER_RANK_LABELS } from "../badges";
 import { areAmountsLocked, lineMargin } from "../utils";
 import type { SalesOrder, SalesOrderItem } from "../types";
 import { translate } from "@/i18n/translate";
-
-const MAX_OFFERS = 3;
 
 export function SalesOrderItemsTab({ salesOrder }: { salesOrder: SalesOrder }) {
   const deleteMutation = useDeleteSalesOrderItem(salesOrder.id);
@@ -28,6 +27,7 @@ export function SalesOrderItemsTab({ salesOrder }: { salesOrder: SalesOrder }) {
 
   const items = [...(salesOrder.items ?? [])].sort((a, b) => a.sort_order - b.sort_order || a.id.localeCompare(b.id));
   const isComparison = salesOrder.type === "PRODUIT_UNIQUE_MULTI_CHOIX";
+  const maxOffers = useCompanySettings().data?.max_comparison_offers;
   const isLocked = areAmountsLocked(salesOrder);
   const canEdit = canManage && !isLocked && salesOrder.status !== "ANNULEE";
   const currencyCode = salesOrder.currency.code;
@@ -44,7 +44,7 @@ export function SalesOrderItemsTab({ salesOrder }: { salesOrder: SalesOrder }) {
       header: translate(isComparison ? "col.offre" : "field.designation"),
       render: (row) => (
         <div className="flex flex-col gap-0.5">
-          {row.option_level ? <span className="text-[11px] font-semibold text-link">{VARIANT_LEVEL_LABELS[row.option_level]}</span> : null}
+          {row.option_level ? <span className="text-[11px] font-semibold text-link">{OFFER_RANK_LABELS[row.option_level]}</span> : null}
           <span className="font-medium text-foreground">{row.label || (row.product_variant ? `${row.product_variant.sku} — ${row.product_variant.name}` : "—")}</span>
           {row.supplier ? <span className="text-xs text-muted-foreground">{row.supplier.company_name}</span> : null}
         </div>
@@ -113,13 +113,17 @@ export function SalesOrderItemsTab({ salesOrder }: { salesOrder: SalesOrder }) {
     },
   ];
 
-  const hint = isLocked ? "t.montantsFigesUnPaiementEstEnregistre" : isComparison ? "t.troisOffresMaximumLeClientEnChoisitUne" : "t.touteModificationRecalculeLesTotaux";
+  const hint = isLocked
+    ? translate("t.montantsFigesUnPaiementEstEnregistre")
+    : isComparison
+      ? maxOffers && translate("offers.max", { max: maxOffers })
+      : translate("t.touteModificationRecalculeLesTotaux");
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[12.5px] text-muted-foreground">{translate(hint)}</p>
-        {canEdit && !(isComparison && items.length >= MAX_OFFERS) ? (
+        <p className="text-[12.5px] text-muted-foreground">{hint}</p>
+        {canEdit && !(isComparison && maxOffers && items.length >= maxOffers) ? (
           <Button size="sm" onClick={() => openForm(null)}>
             <Plus className="h-4 w-4" />
             {translate(isComparison ? "t.ajouterUneOffre" : "form.head.ajouterUneLigne")}

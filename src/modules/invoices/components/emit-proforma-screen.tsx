@@ -16,25 +16,20 @@ import { routes } from "@/config/routes";
 import { endpoints } from "@/lib/http/endpoints";
 import { formatCurrency, formatNumber } from "@/lib/format";
 import { translate } from "@/i18n/translate";
-import type { SalesOrder } from "@/modules/sales-orders/types";
+import { OFFER_RANK_LABELS } from "@/modules/sales-orders/badges";
+import type { OfferRank, SalesOrder, SalesOrderItem } from "@/modules/sales-orders/types";
 import { proformaComparativeSchema, type ProformaComparativeSchema } from "../schemas/proforma-comparative.schema";
 import { useEmitProforma } from "../hooks/use-invoice-mutations";
 import { useProformaDefaults } from "../hooks/use-proforma-defaults";
 import type { ProformaComparativeLevelDetails, ProformaComparativeProposalPayload } from "../types";
 import { DocumentLanguageSelect, type DocumentLanguageChoice } from "./document-language-select";
 
-const LEVEL_LABELS: Record<string, string> = {
-  get PREMIER_CHOIX() { return translate("dashboard.variantLevel.PREMIER_CHOIX"); },
-  get DEUXIEME_CHOIX() { return translate("dashboard.variantLevel.DEUXIEME_CHOIX"); },
-  get TROISIEME_CHOIX() { return translate("dashboard.variantLevel.TROISIEME_CHOIX"); },
-  get STANDARD() { return translate("dashboard.variantLevel.STANDARD"); },
-};
+const RANKS = Object.keys(OFFER_RANK_LABELS) as OfferRank[];
 
-const LEVELS = [
-  { formKey: "premier_choix", apiKey: "PREMIER_CHOIX", get title() { return translate("t.premierChoixPremium"); } },
-  { formKey: "deuxieme_choix", apiKey: "DEUXIEME_CHOIX", get title() { return translate("t.deuxiemeChoixMeilleurCompromis"); } },
-  { formKey: "troisieme_choix", apiKey: "TROISIEME_CHOIX", get title() { return translate("t.troisiemeChoixVolumeNegocie"); } },
-] as const;
+/** Place de l'offre. Les anciennes lignes la tirent du niveau de leur variante, comme dans l'API. */
+function rankOf(item: SalesOrderItem): OfferRank | undefined {
+  return item.option_level ?? RANKS.find((rank) => rank === item.product_variant?.level);
+}
 
 function linesToArray(text?: string): string[] | undefined {
   const lines = (text ?? "")
@@ -46,23 +41,30 @@ function linesToArray(text?: string): string[] | undefined {
 
 /**
  * Valeurs par défaut renvoyées par `GET /sales-orders/{id}/proforma-defaults`
- * (arguments par variante + notes société) -> valeurs initiales du formulaire
+ * (arguments par offre + notes société) -> valeurs initiales du formulaire
  * (listes jointes « une par ligne »). L'émetteur part de ce pré-remplissage et
  * l'ajuste avant d'émettre.
  */
 function defaultsToForm(defaults: ProformaComparativeProposalPayload): Partial<ProformaComparativeSchema> {
-  const values: Record<string, string> = {};
-  for (const level of LEVELS) {
-    const details = defaults[level.apiKey];
-    values[`${level.formKey}_points_forts`] = (details?.points_forts ?? []).join("\n");
-    values[`${level.formKey}_points_attention`] = (details?.points_attention ?? []).join("\n");
-    values[`${level.formKey}_recommandation`] = details?.recommandation ?? "";
-  }
-  values.conditions_commerciales = defaults.notes?.conditions_commerciales ?? "";
-  values.delai_production = defaults.notes?.delai_production ?? "";
-  values.paiement = defaults.notes?.paiement ?? "";
-  values.douane_livraison = defaults.notes?.douane_livraison ?? "";
-  return values as Partial<ProformaComparativeSchema>;
+  return {
+    offers: Object.fromEntries(
+      RANKS.map((rank) => {
+        const details = defaults[rank];
+        return [
+          rank,
+          {
+            points_forts: (details?.points_forts ?? []).join("\n"),
+            points_attention: (details?.points_attention ?? []).join("\n"),
+            recommandation: details?.recommandation ?? "",
+          },
+        ];
+      }),
+    ),
+    conditions_commerciales: defaults.notes?.conditions_commerciales ?? "",
+    delai_production: defaults.notes?.delai_production ?? "",
+    paiement: defaults.notes?.paiement ?? "",
+    douane_livraison: defaults.notes?.douane_livraison ?? "",
+  };
 }
 
 /** Une seule offre retenue : le serveur émet la proforma simple de cette offre. */
@@ -182,6 +184,7 @@ function ComparativeProforma({ salesOrder }: { salesOrder: SalesOrder }) {
   const [draft, setDraft] = useState<ProformaComparativeProposalPayload>();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const options = (salesOrder.items ?? []).filter((item) => item.is_proposed_option || item.is_selected);
+  const ranks = RANKS.filter((rank) => options.some((item) => rankOf(item) === rank));
   const { register, handleSubmit, reset, getValues } = useForm<ProformaComparativeSchema>({ resolver: zodResolver(proformaComparativeSchema), defaultValues: {} });
 
   // Une seule fois : un rechargement en arrière-plan n'écrase pas la saisie.
@@ -198,15 +201,16 @@ function ComparativeProforma({ salesOrder }: { salesOrder: SalesOrder }) {
   function toPayload(values: ProformaComparativeSchema, filled = defaultsQuery.isSuccess) {
     const proposal_details: ProformaComparativeProposalPayload = {};
 
-    for (const level of LEVELS) {
+    for (const rank of ranks) {
       const details: ProformaComparativeLevelDetails = {};
-      const pointsForts = linesToArray(values[`${level.formKey}_points_forts` as keyof ProformaComparativeSchema] as string | undefined);
-      const pointsAttention = linesToArray(values[`${level.formKey}_points_attention` as keyof ProformaComparativeSchema] as string | undefined);
-      const recommandation = (values[`${level.formKey}_recommandation` as keyof ProformaComparativeSchema] as string | undefined)?.trim();
+      const offer = values.offers?.[rank];
+      const pointsForts = linesToArray(offer?.points_forts);
+      const pointsAttention = linesToArray(offer?.points_attention);
+      const recommandation = offer?.recommandation?.trim();
       if (pointsForts || filled) details.points_forts = pointsForts ?? [];
       if (pointsAttention || filled) details.points_attention = pointsAttention ?? [];
       if (recommandation || filled) details.recommandation = recommandation ?? "";
-      if (Object.keys(details).length > 0) proposal_details[level.apiKey] = details;
+      if (Object.keys(details).length > 0) proposal_details[rank] = details;
     }
 
     const empty = filled ? "" : undefined;
@@ -244,11 +248,13 @@ function ComparativeProforma({ salesOrder }: { salesOrder: SalesOrder }) {
           <div className="rounded-[10px] border border-border bg-background/40 p-3">
             <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{translate("misc.optionsProposeesAuClient")}</p>
             <div className="space-y-1.5 text-xs">
-              {options.map((item) => (
+              {options.map((item) => {
+                const rank = rankOf(item);
+                return (
                 <div key={item.id} className="flex items-center justify-between gap-3">
                   <span className="flex min-w-0 items-center gap-2">
                     <span className="shrink-0 rounded-full bg-surface-subtle px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
-                      {LEVEL_LABELS[item.option_level ?? item.product_variant?.level ?? ""] ?? "—"}
+                      {rank ? OFFER_RANK_LABELS[rank] : "—"}
                     </span>
                     <span className="truncate">{item.product_variant ? `${item.product_variant.sku} — ${item.product_variant.name}` : item.label}</span>
                   </span>
@@ -256,7 +262,8 @@ function ComparativeProforma({ salesOrder }: { salesOrder: SalesOrder }) {
                     {formatNumber(item.quantity)} × {formatCurrency(item.unit_price, salesOrder.currency.code)}
                   </span>
                 </div>
-              ))}
+                );
+              })}
             </div>
             <p className="mt-2 text-[11px] text-text-quaternary">
               {translate("t.renseignezCiDessousLesArgumentsParNiveauIlsApparaiss")}
@@ -264,16 +271,16 @@ function ComparativeProforma({ salesOrder }: { salesOrder: SalesOrder }) {
           </div>
         ) : null}
 
-        {LEVELS.map((level) => (
-          <FormSection key={level.formKey} title={level.title} cols={1}>
-            <FormField label={translate("field.pointsForts")} htmlFor={`${level.formKey}_points_forts`}>
-              <Textarea id={`${level.formKey}_points_forts`} {...register(`${level.formKey}_points_forts` as keyof ProformaComparativeSchema)} rows={2} placeholder={translate("ph.pointsFortsExemple")} />
+        {ranks.map((rank) => (
+          <FormSection key={rank} title={OFFER_RANK_LABELS[rank]} cols={1}>
+            <FormField label={translate("field.pointsForts")} htmlFor={`${rank}_points_forts`}>
+              <Textarea id={`${rank}_points_forts`} {...register(`offers.${rank}.points_forts`)} rows={2} placeholder={translate("ph.pointsFortsExemple")} />
             </FormField>
-            <FormField label={translate("field.pointsDAttention")} htmlFor={`${level.formKey}_points_attention`}>
-              <Textarea id={`${level.formKey}_points_attention`} {...register(`${level.formKey}_points_attention` as keyof ProformaComparativeSchema)} rows={2} placeholder={translate("ph.unPointParLigne")} />
+            <FormField label={translate("field.pointsDAttention")} htmlFor={`${rank}_points_attention`}>
+              <Textarea id={`${rank}_points_attention`} {...register(`offers.${rank}.points_attention`)} rows={2} placeholder={translate("ph.unPointParLigne")} />
             </FormField>
-            <FormField label={translate("field.recommandation")} htmlFor={`${level.formKey}_recommandation`}>
-              <Input id={`${level.formKey}_recommandation`} {...register(`${level.formKey}_recommandation` as keyof ProformaComparativeSchema)} placeholder={translate("ph.exRecommandePourUnPremierEssai")} />
+            <FormField label={translate("field.recommandation")} htmlFor={`${rank}_recommandation`}>
+              <Input id={`${rank}_recommandation`} {...register(`offers.${rank}.recommandation`)} placeholder={translate("ph.exRecommandePourUnPremierEssai")} />
             </FormField>
           </FormSection>
         ))}

@@ -1,6 +1,5 @@
 import type { Currency } from "@/modules/reference-data/types";
 import type { BillingMode } from "@/modules/clients/types";
-import type { VariantLevel } from "@/modules/products/types";
 
 /**
  * Types du module Commandes clients (Doc/spec_pages_commandes.md). Amorcé
@@ -52,6 +51,9 @@ export interface CommissionRuleSummary {
   label: string;
 }
 
+/** Place d'une offre dans un comparatif, sans lien avec le niveau de sa variante au catalogue. */
+export type OfferRank = "PREMIER_CHOIX" | "DEUXIEME_CHOIX" | "TROISIEME_CHOIX" | "QUATRIEME_CHOIX" | "CINQUIEME_CHOIX";
+
 export interface SalesOrderItem {
   id: string;
   item_type: SalesOrderItemType;
@@ -63,8 +65,8 @@ export interface SalesOrderItem {
   discount_amount: number;
   is_proposed_option: boolean;
   is_selected: boolean;
-  /** Rang de l'offre dans un comparatif, attribué par l'API. */
-  option_level: VariantLevel | null;
+  /** Attribué par l'API. */
+  option_level: OfferRank | null;
   /** Coût d'achat : interne, jamais imprimé sur un document client. */
   supplier_id: string | null;
   supplier?: { id: string; company_name: string } | null;
@@ -111,7 +113,7 @@ export type SalesOrderItemUpdatePayload = {
 /** Montants d'une offre comme si elle était choisie ; null quand la commission ne peut pas être calculée. */
 export interface OptionAmount {
   item_id: string;
-  option_level: VariantLevel | null;
+  option_level: OfferRank | null;
   commission_amount: number | null;
   tax_amount: number | null;
   total_amount: number | null;
