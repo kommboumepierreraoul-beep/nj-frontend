@@ -1,7 +1,7 @@
 // Lancer : npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { areAmountsLocked, isChoicePending, isPastValidity, lineMargin, netCollected, nextStatuses, proposedPayment } from "./utils.ts";
+import { areAmountsLocked, isChoicePending, isPastValidity, lineMargin, netCollected, nextStatuses, nextStep, proposedPayment } from "./utils.ts";
 
 test("marge d'une ligne", () => {
   // 100 x 5000 - 10000 de remise - 100 x 20 x 85
@@ -48,4 +48,26 @@ test("mouvement proposé selon ce qui est dû et encaissé", () => {
   assert.equal(proposedPayment({ ...order, payment_status: "PAYEE", payments: paid }), "REMBOURSEMENT");
   assert.equal(proposedPayment({ ...order, status: "ANNULEE" }), null);
   assert.equal(proposedPayment({ ...order, status: "ANNULEE", payments: paid }), "REMBOURSEMENT");
+});
+
+test("étape suivante selon l'état, les droits et ce qui est dû", () => {
+  const order = { status: "BROUILLON" as const, payment_status: "NON_PAYEE" as const, type: "MULTI_PRODUITS" as const, total_amount: 1000, payments: [] };
+  const all = { manage: true, managePayments: true, issue: true };
+  const paid = { payment_status: "PAYEE" as const, payments: [{ direction: "ENCAISSEMENT" as const, amount: 1000, is_voided: false }] };
+  const comparison = { ...order, type: "PRODUIT_UNIQUE_MULTI_CHOIX" as const, total_amount: 0 };
+
+  assert.equal(nextStep(order, false, all), "PROFORMA");
+  assert.equal(nextStep(order, true, all), "STATUT");
+  assert.equal(nextStep(comparison, false, all), "PROFORMA");
+  assert.equal(nextStep({ ...comparison, status: "PROFORMA_ENVOYEE" }, true, all), "CHOIX");
+  assert.equal(nextStep({ ...order, status: "PROFORMA_ENVOYEE" }, true, all), "STATUT");
+  assert.equal(nextStep({ ...order, status: "CONFIRMEE" }, true, all), "ENCAISSEMENT");
+  assert.equal(nextStep({ ...order, status: "CONFIRMEE" }, true, { ...all, managePayments: false }), "STATUT");
+  assert.equal(nextStep({ ...order, status: "CONFIRMEE", payment_status: "PARTIELLEMENT_PAYEE" }, true, all), "STATUT");
+  assert.equal(nextStep({ ...order, ...paid, status: "EXPEDIEE" }, true, all), "STATUT");
+  assert.equal(nextStep({ ...order, status: "LIVREE", payment_status: "PARTIELLEMENT_PAYEE" }, true, all), "ENCAISSEMENT");
+  assert.equal(nextStep({ ...order, ...paid, status: "LIVREE" }, true, all), null);
+  assert.equal(nextStep({ ...order, ...paid, status: "ANNULEE" }, true, all), "REMBOURSEMENT");
+  assert.equal(nextStep({ ...order, status: "ANNULEE" }, true, all), null);
+  assert.equal(nextStep(order, false, { manage: false, managePayments: false, issue: false }), null);
 });

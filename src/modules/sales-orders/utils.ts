@@ -42,6 +42,31 @@ export function proposedPayment(order: Pick<SalesOrder, "status" | "payment_stat
   return netCollected(order.payments) > 0 ? "REMBOURSEMENT" : null;
 }
 
+export type NextStep = "PROFORMA" | "CHOIX" | "STATUT" | "ENCAISSEMENT" | "REMBOURSEMENT";
+
+/** Étape à mettre en avant sur la fiche : la première, dans l'ordre logique, que la personne a le droit de faire. */
+export function nextStep(
+  order: Parameters<typeof proposedPayment>[0],
+  hasProforma: boolean,
+  can: { manage: boolean; managePayments: boolean; issue: boolean },
+): NextStep | null {
+  const proforma = can.issue && !hasProforma && "PROFORMA";
+  const advance = can.manage && (isChoicePending(order) ? "CHOIX" : "STATUT");
+  const payment = can.managePayments && proposedPayment(order);
+  const collect = payment === "ENCAISSEMENT" && payment;
+  const steps: Record<SalesOrderStatus, (NextStep | false | null)[]> = {
+    // Un comparatif part en proforma avant le choix du client.
+    BROUILLON: [proforma, can.manage && "STATUT"],
+    PROFORMA_ENVOYEE: [advance, collect],
+    // Un acompte suffit pour expédier ; le solde se demande ensuite.
+    CONFIRMEE: [order.payment_status === "NON_PAYEE" && collect, advance, collect],
+    EXPEDIEE: [collect, advance],
+    LIVREE: [collect],
+    ANNULEE: [payment],
+  };
+  return steps[order.status].find(Boolean) || null;
+}
+
 interface LineAmounts {
   quantity?: number | string | null;
   unit_price?: number | string | null;

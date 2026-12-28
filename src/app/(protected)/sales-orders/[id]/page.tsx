@@ -1,12 +1,12 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useRef, useState } from "react";
 import { notFound } from "next/navigation";
 import { toast } from "sonner";
-import { Ban, CircleDollarSign, Download, FolderOpen, History, ListChecks, Pencil, Receipt, RefreshCw, TriangleAlert, Undo2 } from "lucide-react";
+import { Ban, CircleDollarSign, Download, FilePlus, FolderOpen, History, ListChecks, Pencil, Receipt, RefreshCw, TriangleAlert, Undo2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { HeaderActions } from "@/components/data-display/header-actions";
+import { HeaderActions, type HeaderAction } from "@/components/data-display/header-actions";
 import { PageHeader } from "@/components/data-display/page-header";
 import { ErrorState } from "@/components/data-display/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,7 +31,7 @@ import {
   SALES_ORDER_TYPE_LABELS,
 } from "@/modules/sales-orders/badges";
 import { BILLING_MODE_LABELS } from "@/modules/clients/badges";
-import { isPastValidity, netCollected, nextStatuses, proposedPayment } from "@/modules/sales-orders/utils";
+import { isPastValidity, netCollected, nextStatuses, nextStep, proposedPayment, type NextStep } from "@/modules/sales-orders/utils";
 import { usePermission } from "@/hooks/use-permission";
 import { routes } from "@/config/routes";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -58,6 +58,9 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
   const [editOpen, setEditOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
+  const canIssue = usePermission("invoices.manage");
+  const [activeTab, setActiveTab] = useState(tab ?? "items");
+  const tabsRef = useRef<HTMLDivElement>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -80,7 +83,29 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
   const isValidityExpired = hasProforma && !isCancelled && salesOrder.payment_status !== "PAYEE" && isPastValidity(salesOrder.valid_until, localDate());
   // L'encaissé ne couvre pas à lui seul le total : un avoir a soldé la commande.
   const isSoldedByCreditNote = salesOrder.payment_status === "PAYEE" && Number(salesOrder.credited_amount) > 0 && remainingDue(Number(salesOrder.total_amount), netCollected(salesOrder.payments), 0, salesOrder.currency.code) > 0;
-  const paymentDirection = proposedPayment(salesOrder);
+  const paymentDirection = canManagePayments ? proposedPayment(salesOrder) : null;
+  const step = nextStep(salesOrder, hasProforma, { manage: canManage, managePayments: canManagePayments, issue: canIssue });
+  const nextStatus = nextStatuses(salesOrder)[0];
+
+  const recordPayment: HeaderAction = {
+    label: translate(paymentDirection === "REMBOURSEMENT" ? "payment.recordRefund" : "t.enregistrerUnEncaissementBtn"),
+    icon: CircleDollarSign,
+    onClick: () => setPaymentOpen(true),
+  };
+  const stepActions: Record<NextStep, HeaderAction> = {
+    PROFORMA: { label: translate("t.emettreUneProforma"), icon: FilePlus, href: routes.salesOrders.proforma(salesOrder.id) },
+    CHOIX: {
+      label: translate("order.chooseOffer"),
+      icon: ListChecks,
+      onClick: () => {
+        setActiveTab("items");
+        tabsRef.current?.scrollIntoView();
+      },
+    },
+    STATUT: { label: translate("order.nextStatus", { x: nextStatus ? SALES_ORDER_STATUS_LABELS[nextStatus] : "" }), icon: RefreshCw, onClick: () => setStatusOpen(true) },
+    ENCAISSEMENT: recordPayment,
+    REMBOURSEMENT: recordPayment,
+  };
 
   /** Doc/spec_pages_commandes.md § « Fiche commande » — un seul bandeau à la fois, priorité annulation > soldée par avoir > proforma expirée (NJ Global Trade Commandes.dc.html lignes 1793-1798). */
   const alert = isCancelled
@@ -161,15 +186,13 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
         description={`${salesOrder.client.full_name} · ${translate("t.commandeDuX", { x: formatDate(salesOrder.order_date) })}${salesOrder.billing_mode ? ` · ${BILLING_MODE_LABELS[salesOrder.billing_mode]}` : ""}`}
         actions={
           <HeaderActions
-            primary={
-              canManagePayments && paymentDirection
-                ? { label: translate(paymentDirection === "REMBOURSEMENT" ? "payment.recordRefund" : "t.enregistrerUnEncaissementBtn"), icon: CircleDollarSign, onClick: () => setPaymentOpen(true) }
-                : undefined
-            }
+            // La liste des documents décide de l'étape : pas de bouton qui change sous le doigt.
+            primary={step && !invoicesQuery.isLoading ? stepActions[step] : undefined}
             others={[
               { label: translate("action.export"), icon: Download, onClick: () => setExportOpen(true) },
               ...(canManage ? [{ label: translate("action.edit"), icon: Pencil, onClick: () => setEditOpen(true) }] : []),
-              ...(canManage && nextStatuses(salesOrder).length > 0 ? [{ label: translate("t.changerLeStatut"), icon: RefreshCw, onClick: () => setStatusOpen(true) }] : []),
+              ...(canManage && nextStatus ? [{ label: translate("t.changerLeStatut"), icon: RefreshCw, onClick: () => setStatusOpen(true) }] : []),
+              ...(paymentDirection && step !== paymentDirection ? [recordPayment] : []),
             ]}
           />
         }
@@ -192,7 +215,7 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
         ) : null}
       </OrderSummary>
 
-      <Tabs defaultValue={tab ?? "items"}>
+      <Tabs ref={tabsRef} value={activeTab} onValueChange={setActiveTab} className="scroll-mt-32">
         <TabsList>
           <TabsTrigger value="items">
             <ListChecks className="h-[18px] w-[18px]" />
