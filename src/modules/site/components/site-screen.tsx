@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Banknote, FileText, Landmark, LayoutGrid, Menu, Plus, Route, Smartphone, type LucideIcon } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
+import { CONTACT, demoRequestUrl } from "@/config/demo";
+import { env } from "@/config/env";
 import { routes } from "@/config/routes";
 import { homeRoute, usePlatformHost } from "@/config/space";
 import { useAuthStore } from "@/stores/auth.store";
@@ -16,7 +18,6 @@ import { PocketSection } from "./pocket-section";
 import { SystemTour } from "./system-tour";
 import { ThemeButton } from "./theme-button";
 
-const CONTACT = "contact@njglobaltrade.com";
 const LINKS = [
   { href: "#systeme", label: "site.nav.system" },
   { href: "#proforma", label: "site.nav.proforma" },
@@ -53,7 +54,7 @@ export function SiteScreen() {
   const onPlatform = usePlatformHost();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isPlatformAdmin = useAuthStore((state) => state.user?.is_platform_admin ?? false);
-  const demoLink = `mailto:${CONTACT}?subject=${encodeURIComponent(t("site.demoSubject"))}`;
+  const demoLink = demoRequestUrl();
 
   const otherLanguage = locale === "fr" ? "English" : "Français";
   const switchLocale = () => setLocale(locale === "fr" ? "en" : "fr");
@@ -127,6 +128,11 @@ export function SiteScreen() {
                       {t("site.askDemo")}
                       <ArrowRight aria-hidden className="h-4.5 w-4.5" />
                     </a>
+                    {env.NEXT_PUBLIC_DEMO_ENABLED ? (
+                      <Link href={routes.demo.start} className={`${BUTTON} site-card !rounded-xl hover:bg-[var(--pale)]`}>
+                        {t("demo.start")}
+                      </Link>
+                    ) : null}
                     <a href="#systeme" className={`${BUTTON} site-card !rounded-xl hover:bg-[var(--pale)]`}>
                       {t("site.seeSystem")}
                     </a>
