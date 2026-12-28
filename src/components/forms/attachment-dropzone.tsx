@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { FileText, Pencil, Star, Trash2, Upload } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -20,6 +21,7 @@ import {
 } from "@/modules/attachments/hooks/use-attachments";
 import type { AttachableType, Attachment, AttachmentType } from "@/modules/attachments/types";
 import { formatDateTime } from "@/lib/format";
+import { ATTACHMENT_ACCEPT, isAcceptedAttachment } from "@/lib/attachment-formats";
 import { isFileTooLarge } from "@/lib/file-size";
 import { cn } from "@/lib/utils";
 import { usePermission } from "@/hooks/use-permission";
@@ -58,7 +60,9 @@ export function AttachmentDropzone({
   allowPrimary?: boolean;
   className?: string;
 }) {
-  const canManage = usePermission("attachments.manage");
+  const hasPermission = usePermission("attachments.manage");
+  // Fichiers d'un document émis : figés, l'API refuse aussi toute modification.
+  const canManage = hasPermission && attachableType !== "invoice";
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [selectedType, setSelectedType] = useState<AttachmentType>(mediaTypes[0] ?? "OTHER");
@@ -75,6 +79,10 @@ export function AttachmentDropzone({
   function handleFiles(files: FileList | null) {
     if (!files || files.length === 0) return;
     for (const file of Array.from(files)) {
+      if (!isAcceptedAttachment(file.name)) {
+        toast.error(translate("attachment.formatRefused", { x: file.name }), { description: translate("attachment.formats") });
+        continue;
+      }
       if (isFileTooLarge(file, MAX_SIZE_MB)) continue;
       createMutation.mutate({ file, media_types: [selectedType] });
     }
@@ -142,10 +150,12 @@ export function AttachmentDropzone({
           <Button type="button" variant="outline" size="sm" onClick={() => inputRef.current?.click()} disabled={createMutation.isPending}>
             {translate("t.choisirUnFichier")}
           </Button>
+          <p className="text-xs text-text-tertiary">{translate("attachment.formats")}</p>
           <p className="text-xs text-text-tertiary">{translate("t.20MoMaximum")}</p>
           <input
             ref={inputRef}
             type="file"
+            accept={ATTACHMENT_ACCEPT}
             className="hidden"
             onChange={(event) => {
               handleFiles(event.target.files);
@@ -165,7 +175,8 @@ export function AttachmentDropzone({
           <EmptyState title={translate("t.aucunePieceJointe")} className="py-8" />
         ) : (
           attachmentsQuery.data.map((attachment) => {
-            const isImage = attachment.mime_type?.startsWith("image/");
+            // HEIC et HEIF : la plupart des navigateurs ne savent pas les afficher.
+            const isImage = attachment.mime_type?.startsWith("image/") && !/hei[cf]/.test(attachment.mime_type);
             const url = attachment.url;
             return (
               <div
