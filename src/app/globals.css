@@ -260,7 +260,7 @@ body {
 
 /*
  * Animations reprises telles quelles du template projet (NJ Global Trade
- * Login.dc.html pour njDrift1/2/3, njSweep, njRise, njPulse ; NJ Global Trade
+ * Login.dc.html pour njDrift1, njSweep, njRise, njPulse ; NJ Global Trade
  * Dashboard.dc.html pour njFade/njPop). Utilisées par la page de connexion et
  * par les panneaux modaux (profil, guide, recherche) du shell applicatif.
  */
@@ -273,28 +273,6 @@ body {
   }
   100% {
     transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-@keyframes njDrift2 {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1.06);
-  }
-  50% {
-    transform: translate3d(-11%, 8%, 0) scale(0.94);
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(1.06);
-  }
-}
-@keyframes njDrift3 {
-  0% {
-    transform: translate3d(0, 0, 0) scale(0.96);
-  }
-  50% {
-    transform: translate3d(7%, 10%, 0) scale(1.18);
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(0.96);
   }
 }
 @keyframes njSweep {
@@ -325,7 +303,7 @@ body {
 }
 @keyframes njPulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(229, 168, 23, 0.55);
+    box-shadow: 0 0 0 0 var(--nj-pulse, rgba(229, 168, 23, 0.55));
   }
   70% {
     box-shadow: 0 0 0 12px rgba(229, 168, 23, 0);
@@ -511,6 +489,10 @@ section.watermark::before {
   position: absolute;
   width: 250px;
   bottom: 72px;
+  background-image: url("/logo-400.webp");
+}
+.dark section.watermark::before {
+  background-image: url("/logo-dark-400.webp");
 }
 
 /* Sur mobile, il passerait sous le texte de la connexion. */
@@ -518,6 +500,30 @@ section.watermark::before {
   section.watermark::before {
     display: none;
   }
+}
+
+/* Pages de connexion : jaune du site public et textes à 4,5:1 au moins, sans toucher à l'application. */
+.nj-auth {
+  --nj-accent: #ffd21f;
+  --nj-accent-hover: #ffdc4d;
+  --nj-pulse: rgb(255 210 31 / 0.55);
+  --nj-link: #6b5200;
+  --nj-muted-foreground: #55554d;
+  --nj-text-tertiary: #55554d;
+  --nj-text-quaternary: #55554d;
+  --nj-destructive: #b42318;
+}
+.dark .nj-auth {
+  --nj-link: #ffd21f;
+  --nj-muted-foreground: #b8b8b8;
+  --nj-text-tertiary: #b8b8b8;
+  --nj-text-quaternary: #b8b8b8;
+  --nj-destructive: #f08a8a;
+}
+/* Le jaune seul ne se voit pas assez autour d'un champ blanc. */
+.nj-auth :focus-visible {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 2px;
 }
 
 /* Connexion : titre mot à mot et courbes de Bézier (bezier-flow.tsx). */

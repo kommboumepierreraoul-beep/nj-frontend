@@ -12,30 +12,8 @@ export function AuthBackdrop({ centered = false }: { centered?: boolean }) {
             left: "-4%",
             width: "46%",
             height: "52%",
-            background: "radial-gradient(circle at 40% 40%, rgba(229,168,23,0.55), rgba(229,168,23,0) 70%)",
+            background: "radial-gradient(circle at 40% 40%, rgba(255,210,31,0.55), rgba(255,210,31,0) 70%)",
             animation: "njDrift1 17s ease-in-out infinite",
-          }}
-        />
-        <div
-          className="absolute rounded-full"
-          style={{
-            top: "32%",
-            left: "34%",
-            width: "52%",
-            height: "56%",
-            background: "radial-gradient(circle at 50% 50%, rgba(122,110,255,0.30), rgba(122,110,255,0) 70%)",
-            animation: "njDrift2 21s ease-in-out infinite",
-          }}
-        />
-        <div
-          className="absolute rounded-full"
-          style={{
-            top: "54%",
-            left: "2%",
-            width: "44%",
-            height: "46%",
-            background: "radial-gradient(circle at 50% 50%, rgba(64,208,196,0.26), rgba(64,208,196,0) 70%)",
-            animation: "njDrift3 25s ease-in-out infinite",
           }}
         />
       </div>

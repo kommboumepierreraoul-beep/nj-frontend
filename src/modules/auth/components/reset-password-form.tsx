@@ -17,7 +17,7 @@ function NewLink({ message }: { message: string }) {
   return (
     <p role="alert" className="text-sm text-destructive">
       {message}{" "}
-      <Link href={routes.auth.forgotPassword} className="font-semibold text-link underline underline-offset-4">
+      <Link href={routes.auth.forgotPassword} className="inline-flex min-h-11 items-center font-semibold text-link underline underline-offset-4">
         {translate("t.requestNewLink")}
       </Link>
     </p>
@@ -59,7 +59,7 @@ export function ResetPasswordForm() {
         )}
       </div>
       {resetPassword.isError ? <NewLink message={resetPassword.error.message} /> : null}
-      <Button type="submit" className="w-full" loading={resetPassword.isPending}>
+      <Button type="submit" className="h-12 w-full" loading={resetPassword.isPending}>
         {resetPassword.isPending ? translate("t.reinitialisation") : translate("t.reinitialiserLeMotDePasse")}
       </Button>
     </form>

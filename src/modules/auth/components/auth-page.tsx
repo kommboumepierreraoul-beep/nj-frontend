@@ -5,20 +5,22 @@ import { ArrowLeft } from "lucide-react";
 import { BrandLogoLink } from "@/components/brand-logo";
 import { routes } from "@/config/routes";
 import { useT } from "@/i18n";
+import { cn } from "@/lib/utils";
+import { archivo } from "@/modules/site/font";
 import { AuthBackdrop } from "./auth-backdrop";
 
 /** Écran centré du parcours « mot de passe » : même langage visuel que la connexion, rendu côté client pour suivre la langue choisie. */
 export function AuthPage({ eyebrow, title, intro, children }: { eyebrow: string; title: string; intro?: string; children: React.ReactNode }) {
   const t = useT();
   return (
-    <div className="nj-motion relative isolate flex min-h-dvh flex-col items-center px-6 pb-14 pt-10">
+    <div className={cn(archivo.className, "nj-auth nj-motion relative isolate flex min-h-dvh flex-col items-center px-6 pb-14 pt-10")}>
       <AuthBackdrop centered />
       <BrandLogoLink className="h-12" />
 
       <div className="flex w-full max-w-[420px] flex-1 flex-col items-start justify-center gap-[26px] py-10">
         <div className="flex flex-col gap-2.5">
-          <div className="text-[10px] font-semibold tracking-[0.18em] text-accent">{t(eyebrow)}</div>
-          <h1 className="m-0 text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-foreground">{t(title)}</h1>
+          <div className="text-[12px] font-semibold tracking-[0.18em] text-link">{t(eyebrow)}</div>
+          <h1 className="m-0 text-[28px] font-medium leading-[1.1] tracking-[-0.04em] text-foreground">{t(title)}</h1>
           {intro ? <p className="m-0 text-[14px] leading-[1.5] text-muted-foreground text-pretty">{t(intro)}</p> : null}
         </div>
 
@@ -30,7 +32,7 @@ export function AuthPage({ eyebrow, title, intro, children }: { eyebrow: string;
         </Link>
       </div>
 
-      <div className="text-[10px] font-semibold tracking-[0.12em] text-text-quaternary">© {new Date().getFullYear()} NJ GLOBAL TRADE CO. LTD</div>
+      <div className="text-[12px] font-semibold tracking-[0.12em] text-text-quaternary">© {new Date().getFullYear()} NJ GLOBAL TRADE CO. LTD</div>
     </div>
   );
 }

@@ -38,7 +38,7 @@ export function ForgotPasswordForm() {
           {translate("t.forgotFailed")}
         </p>
       )}
-      <Button type="submit" className="w-full" disabled={forgotPassword.isPending}>
+      <Button type="submit" className="h-12 w-full" disabled={forgotPassword.isPending}>
         {forgotPassword.isPending ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />

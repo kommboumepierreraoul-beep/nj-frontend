@@ -26,7 +26,7 @@ export function LoginBrandPanel() {
         <div
           className="flex max-w-[520px] flex-col gap-[18px]"
         >
-          <h1 className="m-0 text-[46px] font-extrabold leading-[1.08] tracking-[-0.035em] text-foreground text-pretty">
+          <h1 className="m-0 text-[46px] font-medium leading-[1.08] tracking-[-0.04em] text-foreground text-pretty">
             {translate("login.brandTitle")
               .split(" ")
               .map((word, index) => (
@@ -53,7 +53,7 @@ export function LoginBrandPanel() {
                 <div
                   className="mt-[5px] h-[14px] w-[14px] shrink-0 rounded-full border-[2.5px] border-accent"
                   style={{
-                    background: index ? "var(--color-surface)" : "var(--color-accent)",
+                    background: index ? "var(--color-surface)" : "var(--nj-accent)",
                     animation: index === 0 ? "njPulse 2.8s ease-out infinite" : undefined,
                   }}
                 />

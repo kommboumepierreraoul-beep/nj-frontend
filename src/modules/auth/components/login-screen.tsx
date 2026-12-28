@@ -11,6 +11,8 @@ import { routes } from "@/config/routes";
 import { usePlatformHost } from "@/config/space";
 import { useUiStore } from "@/stores/ui.store";
 import { useLocale, useT } from "@/i18n";
+import { cn } from "@/lib/utils";
+import { archivo } from "@/modules/site/font";
 
 /**
  * Colonne droite de la page de connexion, rendue côté client pour que le
@@ -26,7 +28,7 @@ export function LoginScreen() {
 
   return (
     <ViewTransition enter="auto" exit="auto" default="none">
-    <div className="nj-motion relative isolate grid min-h-dvh grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+    <div className={cn(archivo.className, "nj-auth nj-motion relative isolate grid min-h-dvh grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]")}>
       <AuthBackdrop />
       <LoginBrandPanel />
 
@@ -39,7 +41,7 @@ export function LoginScreen() {
             type="button"
             onClick={() => setLocale(locale === "fr" ? "en" : "fr")}
             lang={locale === "fr" ? "en" : "fr"}
-            className="h-10 cursor-pointer rounded-full px-3.5 text-[13px] font-medium text-muted-foreground transition-colors duration-300 ease-out hover:bg-foreground/[0.06] hover:text-foreground"
+            className="h-11 cursor-pointer rounded-full px-3.5 text-[13px] font-medium text-muted-foreground transition-colors duration-300 ease-out hover:bg-foreground/[0.06] hover:text-foreground"
           >
             {locale === "fr" ? "English" : "Français"}
           </button>
@@ -48,7 +50,7 @@ export function LoginScreen() {
             onClick={toggleTheme}
             title={t("header.theme")}
             aria-label={t("header.theme")}
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors duration-300 ease-out hover:bg-foreground/[0.06] hover:text-foreground"
+            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors duration-300 ease-out hover:bg-foreground/[0.06] hover:text-foreground"
           >
             <Moon className="h-[18px] w-[18px] dark:hidden" />
             <Sun className="hidden h-[18px] w-[18px] dark:block" />
@@ -57,8 +59,8 @@ export function LoginScreen() {
 
         <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col items-start justify-center gap-[30px] py-8">
           <div className="flex flex-col gap-2.5" style={{ animation: "njRise 700ms cubic-bezier(.2,.7,.2,1) 120ms both" }}>
-            <div className="text-[10px] font-semibold tracking-[0.18em] text-link">{t(onPlatform ? "platform.space" : "login.eyebrow")}</div>
-            <h2 className="m-0 text-[26px] font-extrabold leading-[1.1] tracking-[-0.03em] text-foreground sm:text-[32px]">
+            <div className="text-[12px] font-semibold tracking-[0.18em] text-link">{t(onPlatform ? "platform.space" : "login.eyebrow")}</div>
+            <h2 className="m-0 text-[26px] font-medium leading-[1.1] tracking-[-0.04em] text-foreground sm:text-[32px]">
               {t("login.heading")}
             </h2>
             <p className="m-0 text-[14px] leading-[1.5] text-muted-foreground text-pretty">
@@ -75,17 +77,17 @@ export function LoginScreen() {
           {onPlatform ? null : (
             <p className="text-[12.5px] text-text-tertiary">
               {t("login.noAccount")}{" "}
-              <Link href={routes.home} className="font-semibold text-link underline-offset-4 hover:underline">
+              <Link href={routes.home} className="inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 hover:underline">
                 {t("login.discover")}
               </Link>
             </p>
           )}
         </div>
 
-        <div className="flex flex-none flex-wrap items-center justify-between gap-4 text-[10px] font-semibold tracking-[0.12em] text-text-quaternary">
+        <div className="flex flex-none flex-wrap items-center justify-between gap-4 text-[12px] font-semibold tracking-[0.12em] text-text-quaternary">
           <div>© {new Date().getFullYear()} NJ GLOBAL TRADE CO. LTD</div>
           <div className="flex gap-5">
-            <Link href={routes.privacy} className="hover:text-foreground">{t("login.footerPrivacy")}</Link>
+            <Link href={routes.privacy} className="inline-flex min-h-11 items-center hover:text-foreground">{t("login.footerPrivacy")}</Link>
           </div>
         </div>
       </section>

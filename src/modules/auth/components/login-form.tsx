@@ -48,20 +48,20 @@ export function LoginForm({ withGoogle }: { withGoogle: boolean }) {
     <div className="flex w-full flex-col gap-[18px]">
       <form className="flex flex-col gap-[18px]" onSubmit={handleSubmit((values) => login.mutate(values))} noValidate>
         <div className="flex flex-col gap-2">
-          <label htmlFor="email" className="text-[11px] font-semibold tracking-[0.1em] text-muted-foreground">
+          <label htmlFor="email" className="text-[12px] font-semibold tracking-[0.1em] text-muted-foreground">
             {translate("login.email")}
           </label>
           <input
             id="email"
             type="email"
             autoComplete="email"
-            placeholder="manager@njglobaltrade.cm"
+            placeholder={translate("login.emailExample")}
             aria-invalid={Boolean(errors.email)}
             {...register("email")}
             className={cn(
               "h-12 w-full rounded-[10px] border-[1.5px] border-border bg-surface px-3.5 text-[14px] text-foreground outline-none",
               "transition-[border-color,box-shadow] duration-200 placeholder:text-text-quaternary",
-              "focus:border-accent focus:shadow-[0_0_0_4px_rgba(229,168,23,0.16)]",
+              "focus:border-accent focus:shadow-[0_0_0_4px_rgba(255,210,31,0.28)]",
               "aria-[invalid=true]:border-destructive",
             )}
           />
@@ -73,10 +73,10 @@ export function LoginForm({ withGoogle }: { withGoogle: boolean }) {
 
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">
-            <label htmlFor="password" className="text-[11px] font-semibold tracking-[0.1em] text-muted-foreground">
+            <label htmlFor="password" className="text-[12px] font-semibold tracking-[0.1em] text-muted-foreground">
               {translate("login.password")}
             </label>
-            <Link href={routes.auth.forgotPassword} className="text-[12.5px] text-link hover:text-foreground">
+            <Link href={routes.auth.forgotPassword} className="-mb-2 -mt-3 inline-flex min-h-11 items-center text-[13px] text-link hover:text-foreground">
               {translate("login.forgot")}
             </Link>
           </div>
@@ -89,9 +89,9 @@ export function LoginForm({ withGoogle }: { withGoogle: boolean }) {
               aria-invalid={Boolean(errors.password)}
               {...register("password")}
               className={cn(
-                "h-12 w-full rounded-[10px] border-[1.5px] border-border bg-surface py-0 pl-3.5 pr-[46px] text-[14px] text-foreground outline-none",
+                "h-12 w-full rounded-[10px] border-[1.5px] border-border bg-surface py-0 pl-3.5 pr-12 text-[14px] text-foreground outline-none",
                 "transition-[border-color,box-shadow] duration-200 placeholder:text-text-quaternary",
-                "focus:border-accent focus:shadow-[0_0_0_4px_rgba(229,168,23,0.16)]",
+                "focus:border-accent focus:shadow-[0_0_0_4px_rgba(255,210,31,0.28)]",
                 "aria-[invalid=true]:border-destructive",
               )}
             />
@@ -99,7 +99,7 @@ export function LoginForm({ withGoogle }: { withGoogle: boolean }) {
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               title={showPassword ? translate("login.hidePassword") : translate("login.showPassword")}
-              className="absolute right-1.5 flex h-9 w-9 items-center justify-center rounded-lg text-text-tertiary hover:bg-hover hover:text-foreground"
+              className="absolute right-0.5 flex h-11 w-11 items-center justify-center rounded-lg text-text-tertiary hover:bg-hover hover:text-foreground"
             >
               {showPassword ? <EyeOff className="h-[19px] w-[19px]" /> : <Eye className="h-[19px] w-[19px]" />}
             </button>
@@ -110,7 +110,7 @@ export function LoginForm({ withGoogle }: { withGoogle: boolean }) {
         <button
           type="submit"
           disabled={login.isPending}
-          className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-[10px] bg-accent text-[14px] font-bold tracking-[0.02em] text-accent-foreground shadow-[0_6px_18px_rgba(229,168,23,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent-hover hover:shadow-[0_12px_28px_rgba(229,168,23,0.42)] disabled:opacity-60 disabled:hover:translate-y-0"
+          className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-[10px] bg-accent text-[14px] font-bold tracking-[0.02em] text-accent-foreground shadow-[0_6px_18px_rgba(255,210,31,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent-hover hover:shadow-[0_12px_28px_rgba(255,210,31,0.42)] disabled:opacity-60 disabled:hover:translate-y-0"
         >
           {login.isPending ? translate("login.submitting") : translate("login.submit")}
           {!login.isPending && <ArrowRight className="h-[19px] w-[19px]" />}
@@ -122,7 +122,7 @@ export function LoginForm({ withGoogle }: { withGoogle: boolean }) {
       <div className="flex flex-col gap-[18px] pt-1">
         <div className="flex items-center gap-3.5">
           <div className="h-px flex-1 bg-border" />
-          <div className="whitespace-nowrap text-[10px] font-semibold tracking-[0.14em] text-text-tertiary">
+          <div className="whitespace-nowrap text-[12px] font-semibold tracking-[0.14em] text-text-tertiary">
             {translate("login.divider")}
           </div>
           <div className="h-px flex-1 bg-border" />
