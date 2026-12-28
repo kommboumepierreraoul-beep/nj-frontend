@@ -5,6 +5,7 @@ import { formatNumber } from "@/lib/format";
 import { useLocale, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { MovingNumber } from "./moving-number";
+import { SampleLogo } from "./sample-logo";
 
 export type DemoOffer = { name: string; minimum: number; days: number; price: number; yuan: number; weight: number };
 
@@ -44,8 +45,7 @@ export function ProformaSheet({ offers, quantity, selected, commission }: { offe
   return (
     <article aria-label={t("site.sheet.label")} className="site-paper rounded-[14px] bg-white p-5 text-[14px] leading-snug shadow-[0_24px_50px_-30px_rgb(0_0_0/0.45)] ring-1 ring-black/10 sm:p-9">
       <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
-        {/* Papier toujours blanc : version à texte noir, même en thème sombre. */}
-        <img src="/logo.png" alt="NJ Global Trade Co. Ltd" className="h-14 w-auto" />
+        <SampleLogo className="text-[24px]" />
         <div className="sm:text-right">
           <p className="site-wide text-[clamp(1.2rem,2vw,1.5rem)]">{t("site.sheet.title")}</p>
           <p className={cn("mt-1.5", term)}>{t("site.sheet.notice")}</p>

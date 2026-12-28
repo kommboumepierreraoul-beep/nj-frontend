@@ -1,9 +1,9 @@
 "use client";
 
 import { BellRing, FileText, ShoppingCart, Users, Wallet, type LucideIcon } from "lucide-react";
-import { BrandLogo } from "@/components/brand-logo";
 import { formatNumber } from "@/lib/format";
 import { useT } from "@/i18n";
+import { SampleLogo } from "./sample-logo";
 
 const TABS: { key: string; icon: LucideIcon }[] = [
   { key: "orders", icon: ShoppingCart },
@@ -31,7 +31,7 @@ export function PocketSection() {
           <div className="site-phone">
             <div className="flex h-full flex-col rounded-[34px] bg-white px-4 pb-3 pt-5">
               <div className="flex items-center justify-between">
-                <BrandLogo className="h-7" />
+                <SampleLogo className="text-[14px]" />
                 <BellRing className="h-4 w-4" />
               </div>
               <p className="mt-5 text-[22px] font-medium leading-tight tracking-tight">{t("site.pocket.hello")}</p>
@@ -52,7 +52,7 @@ export function PocketSection() {
               </ul>
               <div className="mt-4 rounded-xl bg-[var(--y)] p-3 text-[12px] text-[#000]">
                 <p>{t("site.system.orders.row1").split(" | ")[0]}</p>
-                <p className="mt-0.5 text-[17px] font-semibold tabular-nums">{t("site.journey.payment.card", { a: formatNumber(100000), b: formatNumber(220000) })}</p>
+                <p className="mt-0.5 text-[17px] font-semibold tabular-nums">{t("site.pocket.payment", { a: formatNumber(100000), b: formatNumber(220000) })}</p>
               </div>
               <div className="mt-auto flex justify-between px-2 pt-3">
                 {TABS.map(({ key, icon: Icon }, index) => (

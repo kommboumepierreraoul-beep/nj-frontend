@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { formatNumber } from "@/lib/format";
 import { useT } from "@/i18n";
 
 const STEPS = ["need", "offers", "proforma", "choice", "payment", "delivery"];
@@ -61,7 +60,7 @@ export function OrderJourney() {
                         <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors duration-500", index === active ? "bg-[var(--y)] text-[#000]" : "bg-[var(--ink)] text-[var(--tint)]")}>
                           <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />
                         </span>
-                        <span className={cn(index === active && "font-semibold")}>{t(`site.journey.${step}.card`, { a: formatNumber(100000), b: formatNumber(220000) })}</span>
+                        <span className={cn(index === active && "font-semibold")}>{t(`site.journey.${step}.card`)}</span>
                       </span>
                     </div>
                   </li>
@@ -82,7 +81,7 @@ export function OrderJourney() {
 
           <ol ref={track} className="order-1 mt-2 lg:mt-0">
             {STEPS.map((step, index) => (
-              <li key={step} className={cn("flex min-h-[34svh] flex-col justify-center transition-opacity duration-700 lg:min-h-[56vh]", index === active ? "opacity-100" : "opacity-55")}>
+              <li key={step} className={cn("flex min-h-[34svh] flex-col justify-center transition-opacity duration-700 lg:min-h-[36vh]", index === active ? "opacity-100" : "opacity-55")}>
                 <h3 className="site-wide text-[clamp(1.5rem,3.2vw,2.5rem)]">
                   {index + 1}. {t(`site.journey.${step}.title`)}
                 </h3>
