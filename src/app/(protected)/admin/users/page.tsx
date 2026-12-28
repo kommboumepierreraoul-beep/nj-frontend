@@ -16,6 +16,8 @@ import { InvitationsSection } from "@/modules/users/components/invitations-secti
 import { usePendingInvitations, useUsersList } from "@/modules/users/hooks/use-users-list";
 import { useCancelInvitation, useRemoveMember, useResendInvitation, useUpdateMemberRole, useUpdateMemberStatus } from "@/modules/users/hooks/use-user-mutations";
 import { useListExport } from "@/hooks/use-list-export";
+import { InfoBanner } from "@/components/data-display/info-banner";
+import { useIsDemo } from "@/hooks/use-is-demo";
 import { usePermission } from "@/hooks/use-permission";
 import { usersApi } from "@/modules/users/api/users.api";
 import { buildUsersListRows } from "@/modules/users/export";
@@ -40,6 +42,7 @@ export default function MembersPage() {
 function MembersPageContent() {
   const currentUserId = useAuthStore((state) => state.user?.id);
   const canManage = usePermission("users.manage");
+  const isDemo = useIsDemo();
   const [filters, setFilters] = useState<MemberListFilters>({ page: 1 });
   const [toToggle, setToToggle] = useState<Member | null>(null);
   const [toRemove, setToRemove] = useState<Member | null>(null);
@@ -123,11 +126,13 @@ function MembersPageContent() {
           <ListPageActions
             onExport={() => exportState.setOpen(true)}
             newLabel={canManage ? translate("page.userInvite.title") : undefined}
-            newHref={canManage ? routes.users.invite : undefined}
+            newHref={canManage && !isDemo ? routes.users.invite : undefined}
             busy={exportState.isExporting}
           />
         }
       />
+
+      {isDemo ? <InfoBanner>{translate("demo.noInvite")}</InfoBanner> : null}
 
       <InvitationsSection
         invitations={invitations.data}

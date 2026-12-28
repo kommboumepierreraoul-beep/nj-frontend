@@ -17,7 +17,7 @@ const BACK = { href: routes.home, label: "demo.backHome" };
 function errorText(error: unknown): string {
   if (!(error instanceof ApiError)) return translate("demo.failed");
   if (error.kind === "not_found") return translate("demo.closed");
-  if (error.kind === "rate_limited") return translate("demo.tooMany");
+  if (error.kind === "rate_limited") return error.retryAfterSeconds ? translate("demo.tooManyWait", { m: Math.ceil(error.retryAfterSeconds / 60) }) : translate("demo.tooMany");
   if (error.code === "demo_full") return translate("demo.full");
   return error.message;
 }

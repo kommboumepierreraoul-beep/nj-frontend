@@ -16,7 +16,8 @@ import { translate } from "@/i18n/translate";
  *   rendus en `outline` avant les actions communes.
  * - `onImport` / `onExport` : affichent les boutons correspondants seulement
  *   s'ils sont fournis (une liste sans import n'a pas le bouton).
- * - action « Nouveau » : `onNew` (dialogue) ou `newHref` (page dédiée).
+ * - action « Nouveau » : `onNew` (dialogue) ou `newHref` (page dédiée) ; sans
+ *   l'un ni l'autre, le bouton `newLabel` reste visible mais désactivé.
  *
  * À passer dans `actions={<ListPageActions … />}` de `<PageHeader>`.
  */
@@ -59,8 +60,8 @@ export function ListPageActions({
             <span className="hidden sm:inline">{newLabel}</span>
           </Link>
         </Button>
-      ) : newLabel && onNew ? (
-        <Button type="button" onClick={onNew} data-tour="list-new" title={newLabel} aria-label={newLabel} className="sm:px-4">
+      ) : newLabel ? (
+        <Button type="button" onClick={onNew} disabled={!onNew} data-tour="list-new" title={newLabel} aria-label={newLabel} className="sm:px-4">
           <Plus className="h-4 w-4" />
           <span className="hidden sm:inline">{newLabel}</span>
         </Button>

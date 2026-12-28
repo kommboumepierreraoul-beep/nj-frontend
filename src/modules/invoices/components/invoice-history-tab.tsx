@@ -21,6 +21,8 @@ import { formatCurrency, formatDateTime } from "@/lib/format";
 import type { Invoice } from "../types";
 import { proposedPayment } from "@/modules/sales-orders/utils";
 import type { SalesOrder } from "@/modules/sales-orders/types";
+import { InfoBanner } from "@/components/data-display/info-banner";
+import { useIsDemo } from "@/hooks/use-is-demo";
 import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
@@ -43,6 +45,7 @@ import { translate } from "@/i18n/translate";
  */
 export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
   const canManage = usePermission("invoices.manage");
+  const isDemo = useIsDemo();
   const query = useSalesOrderInvoices(salesOrder.id);
   const [creditNoteTarget, setCreditNoteTarget] = useState<Invoice | null>(null);
   const [paymentTarget, setPaymentTarget] = useState<Invoice | null>(null);
@@ -112,7 +115,7 @@ export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
               variant="ghost"
               size="icon"
               title={translate("t.envoyerParWhatsapp")}
-              disabled={sendWhatsappMutation.isPending}
+              disabled={isDemo || sendWhatsappMutation.isPending}
               onClick={() => sendWhatsappMutation.mutate(row.id)}
             >
               <MessageCircle className="h-4 w-4" />
@@ -123,7 +126,7 @@ export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
               variant="ghost"
               size="icon"
               title={translate("t.relancerParWhatsapp")}
-              disabled={relanceWhatsappMutation.isPending}
+              disabled={isDemo || relanceWhatsappMutation.isPending}
               onClick={() => relanceWhatsappMutation.mutate(row.id)}
             >
               <Bell className="h-4 w-4" />
@@ -161,6 +164,8 @@ export function InvoiceHistoryTab({ salesOrder }: { salesOrder: SalesOrder }) {
           </Button>
         ) : null}
       </div>
+
+      {isDemo && invoices.some(canSendWhatsapp) ? <InfoBanner>{translate("demo.noWhatsapp")}</InfoBanner> : null}
 
       {query.isLoading ? (
         <Skeleton className="h-40 w-full" />

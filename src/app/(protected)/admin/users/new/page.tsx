@@ -12,6 +12,7 @@ import { InfoBanner } from "@/components/data-display/info-banner";
 import { inviteUserSchema, type InviteUserSchema } from "@/modules/users/schemas/invite-user.schema";
 import { useInviteUser } from "@/modules/users/hooks/use-user-mutations";
 import { ROLE_LABELS } from "@/modules/users/badges";
+import { useIsDemo } from "@/hooks/use-is-demo";
 import { routes } from "@/config/routes";
 import { ORGANIZATION_ROLES } from "@/types/permissions";
 import { RequirePermission } from "@/components/auth/require-permission";
@@ -29,6 +30,7 @@ export default function InviteUserPage() {
 
 function InviteUserPageContent() {
   const router = useRouter();
+  const isDemo = useIsDemo();
 
   const mutation = useInviteUser();
   const {
@@ -78,13 +80,13 @@ function InviteUserPageContent() {
           />
         </FormField>
 
-        <InfoBanner>{translate("t.aucunMotDePasseNEstTransmisParEmailLUtilisateurDef")}</InfoBanner>
+        <InfoBanner>{translate(isDemo ? "demo.noInvite" : "t.aucunMotDePasseNEstTransmisParEmailLUtilisateurDef")}</InfoBanner>
 
         <div className="flex justify-end gap-2 border-t border-border pt-4">
           <Button type="button" variant="outline" onClick={() => router.back()}>
             {translate("action.cancel")}
           </Button>
-          <Button type="submit" loading={mutation.isPending}>
+          <Button type="submit" loading={mutation.isPending} disabled={isDemo}>
             {mutation.isPending ? translate("t.envoiEnCours") : translate("t.envoyerLInvitation")}
           </Button>
         </div>
