@@ -18,6 +18,8 @@ export function usePaymentSubmit({
   onError: (error: unknown) => void;
 }) {
   const attempt = useRef<PaymentAttempt | null>(null);
+  // Un double clic arrive avant que le bouton soit désactivé.
+  const sending = useRef(false);
   const [overpayment, setOverpayment] = useState<{ payload: RecordPaymentPayload; balance: number } | null>(null);
 
   useEffect(() => {
@@ -25,6 +27,8 @@ export function usePaymentSubmit({
   }, [open]);
 
   async function submit(payload: RecordPaymentPayload, confirmed?: true) {
+    if (sending.current) return;
+    sending.current = true;
     attempt.current = nextAttempt(attempt.current, payload);
     try {
       await record({ ...payload, idempotency_key: attempt.current.key, confirm_overpayment: confirmed });
@@ -38,6 +42,8 @@ export function usePaymentSubmit({
       }
       setOverpayment(null);
       onError(error);
+    } finally {
+      sending.current = false;
     }
   }
 
