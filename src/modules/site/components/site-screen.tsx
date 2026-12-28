@@ -135,7 +135,7 @@ export function SiteScreen() {
               </div>
               <div className="relative flex justify-center lg:justify-start">
                 <span aria-hidden className="site-beam" />
-                <GlassPanels className="shrink-0 text-[clamp(7.2px,2.15vw,14px)] lg:text-[clamp(11.5px,1.03vw,15px)]" />
+                <GlassPanels className="shrink-0 text-[clamp(11px,3.4vw,14px)] sm:text-[clamp(7.2px,2.15vw,14px)] lg:text-[clamp(11.5px,1.03vw,15px)]" />
               </div>
             </div>
           </section>
@@ -189,6 +189,15 @@ export function SiteScreen() {
           </section>
 
           <OfferDemo />
+          <section className="site-section px-5 py-10 sm:px-10 lg:px-16">
+            <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-10 gap-y-5">
+              <h2 className="text-[21px] font-semibold tracking-tight">{t("site.demo.next")}</h2>
+              <a href={demoLink} className={`${BUTTON} site-primary`}>
+                {t("site.askDemo")}
+                <ArrowRight aria-hidden className="h-4.5 w-4.5" />
+              </a>
+            </div>
+          </section>
           <PocketSection />
           <OrderJourney />
 
@@ -220,7 +229,7 @@ export function SiteScreen() {
                 </a>
               </div>
               <div className="-mb-16 flex justify-center">
-                <GlassPanels className="shrink-0 text-[clamp(7.2px,2.15vw,11px)] lg:text-[11px]" />
+                <GlassPanels className="shrink-0 text-[clamp(11px,3.4vw,14px)] sm:text-[clamp(7.2px,2.15vw,11px)] lg:text-[11px]" />
               </div>
             </div>
           </section>

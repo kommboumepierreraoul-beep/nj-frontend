@@ -44,8 +44,8 @@ export function GlassPanels({ className }: { className?: string }) {
             <div className="flex h-full flex-col p-[1.5em]">
               <Icon className="h-[2.4em] w-[2.4em]" strokeWidth={1.5} />
               <p className="mt-[1.1em] text-[1.35em] font-semibold leading-tight tracking-tight">{t("site.sheet.title")}</p>
-              <p className="mt-[0.3em] text-[0.85em] opacity-70">{t("site.sheet.referenceValue")}</p>
-              <dl className="mt-auto text-[0.9em] tabular-nums">
+              <p className="mt-[0.3em] text-[0.85em] opacity-70 max-sm:text-[1em]">{t("site.sheet.referenceValue")}</p>
+              <dl className="mt-auto text-[0.9em] tabular-nums max-sm:text-[1em]">
                 {OFFERS.map(({ name, total }) => (
                   <div key={name} className={cn("flex justify-between rounded-[0.6em] px-[0.7em] py-[0.65em]", total === 220000 && "bg-[var(--y)] font-semibold text-[#000]")}>
                     <dt>{t(`site.sheet.short${name}`)}</dt>

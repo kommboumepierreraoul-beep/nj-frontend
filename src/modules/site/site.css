@@ -168,6 +168,19 @@
   background: linear-gradient(160deg, rgb(74 70 58 / 0.94), rgb(26 25 22 / 0.94) 60%, rgb(80 62 8 / 0.94));
   box-shadow: 0 2.4em 3em -1.8em #000, inset 0 0 1.6em rgb(255 255 255 / 0.08);
 }
+/* Sur mobile, trois panneaux seulement, assez grands pour être lus. */
+@media (max-width: 639px) {
+  .site-stage {
+    width: 26em;
+    height: 33em;
+  }
+  .site-pane {
+    left: calc(1.4em + var(--i) * 4.6em);
+  }
+  .site-pane:nth-child(n + 4) {
+    display: none;
+  }
+}
 /* Au chargement, les panneaux partent d'une même pile et se déploient. */
 @keyframes site-deal {
   from {
