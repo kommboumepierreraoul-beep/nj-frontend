@@ -1709,6 +1709,10 @@ export const messages: Record<Locale, Record<string, string>> = {
     "tooltip.newEvaluation": "Nouvelle évaluation",
 
     "export.subtitle": "Le fichier reprend exactement les filtres actifs de la liste.",
+    "export.issuedOn": "Édité le {x}",
+    "export.generated": "document généré automatiquement.",
+    "export.clientsTitle": "Portefeuille clients",
+    "export.orderTitle": "Bon de commande {x}",
     "common.adjustFilters": "Ajustez vos filtres.",
 
     // ===== Pages =====
@@ -4599,6 +4603,10 @@ export const messages: Record<Locale, Record<string, string>> = {
     "tooltip.newEvaluation": "New evaluation",
 
     "export.subtitle": "The file reflects exactly the list's active filters.",
+    "export.issuedOn": "Issued on {x}",
+    "export.generated": "document generated automatically.",
+    "export.clientsTitle": "Client portfolio",
+    "export.orderTitle": "Purchase order {x}",
     "common.adjustFilters": "Adjust your filters.",
 
     // ===== Pages =====

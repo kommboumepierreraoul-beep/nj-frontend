@@ -12,7 +12,11 @@
  * nj-export.js (mockup) et NJ Global Trade Commandes.dc.html, qui ne produisent
  * pas non plus de `.xlsx` : Excel/LibreOffice/Google Sheets l'ouvrent tel quel.
  */
+import { getActiveLocale } from "@/i18n/locale";
+import { translate } from "@/i18n/translate";
 import { neutralizeFormula } from "@/lib/csv";
+import { formatDate } from "@/lib/format";
+import { useAuthStore } from "@/stores/auth.store";
 
 export type ExportFormat = "PDF" | "XLSX" | "CSV";
 export type ExportCell = string | number | null | undefined;
@@ -64,30 +68,32 @@ function emitXlsx(name: string, rows: ExportRow[]): void {
   downloadBlob(`${name}.xls`, new Blob([html], { type: "application/vnd.ms-excel" }));
 }
 
-function emitPdf(name: string, title: string, rows: ExportRow[]): boolean {
+function emitPdf(title: string, rows: ExportRow[]): boolean {
+  const locale = getActiveLocale();
+  const organization = escapeHtml(useAuthStore.getState().user?.organization?.name);
   const width = rows.reduce((max, row) => Math.max(max, (row ?? []).length), 1);
   const body = rows
     .map((row) => {
       if (!row || row.length === 0) return `<tr class="sp"><td colspan="${width}"></td></tr>`;
       const isHeading = row.length === 1 || (row.length <= 3 && /^[A-Z0-9ÉÈÀÇÙÊÎÔÛ' \-]+$/.test(String(row[0])));
       return `<tr${isHeading ? ' class="h"' : ""}>${row
-        .map((cell) => `<td${typeof cell === "number" ? ' class="n"' : ""}>${escapeHtml(typeof cell === "number" ? cell.toLocaleString("fr-FR") : cell)}</td>`)
+        .map((cell) => `<td${typeof cell === "number" ? ' class="n"' : ""}>${escapeHtml(typeof cell === "number" ? cell.toLocaleString(locale === "en" ? "en-US" : "fr-FR") : cell)}</td>`)
         .join("")}</tr>`;
     })
     .join("");
   const html =
-    `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>` +
+    `<!DOCTYPE html><html lang="${locale}"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>` +
     "@page{size:A4 landscape;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0}" +
     ".hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #E5A817;padding-bottom:10px;margin-bottom:18px}" +
-    ".br{font-size:15px;font-weight:800;letter-spacing:-.02em}.sb{font-size:8px;font-weight:600;letter-spacing:.14em;color:#999}" +
+    ".br{font-size:15px;font-weight:800;letter-spacing:-.02em}" +
     "h1{font-size:18px;margin:0 0 2px;letter-spacing:-.02em}.mt{font-size:10px;color:#666}" +
     "table{width:100%;border-collapse:collapse;font-size:9.5px}td{padding:5px 7px;border-bottom:1px solid #EEE;vertical-align:top}" +
     "td.n{text-align:right;font-variant-numeric:tabular-nums}tr.h td{background:#F4F4F4;font-weight:700;font-size:9px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #DDD}" +
     "tr.sp td{border:0;height:10px}.ft{margin-top:18px;border-top:1px solid #E6E6E6;padding-top:8px;font-size:8.5px;color:#999}" +
-    `</style></head><body><div class="hd"><div><div class="br">NJ GLOBAL TRADE</div><div class="sb">YOUR PRESENCE IN CHINA</div></div>` +
-    `<div style="text-align:right"><h1>${escapeHtml(title)}</h1><div class="mt">Édité le ${new Intl.DateTimeFormat("fr-FR").format(new Date())}</div></div></div>` +
+    `</style></head><body><div class="hd"><div class="br">${organization}</div>` +
+    `<div style="text-align:right"><h1>${escapeHtml(title)}</h1><div class="mt">${escapeHtml(translate("export.issuedOn", { x: formatDate(new Date()) }))}</div></div></div>` +
     `<table>${body}</table>` +
-    `<div class="ft">NJ Global Trade Co. Ltd — document généré automatiquement depuis le back-office.</div>` +
+    `<div class="ft">${organization} — ${escapeHtml(translate("export.generated"))}</div>` +
     "<script>window.onload=function(){window.print()}</script></body></html>";
   const win = window.open("", "_blank");
   if (!win) return false;
@@ -110,7 +116,7 @@ export function exportRows(format: ExportFormat, name: string, title: string, ro
     emitXlsx(name, rows);
     return true;
   }
-  return emitPdf(name, title, rows);
+  return emitPdf(title, rows);
 }
 
 /** Horodatage court pour les noms de fichiers (`commandes-2026-08-31`). */

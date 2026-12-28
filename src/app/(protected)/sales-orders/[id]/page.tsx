@@ -139,7 +139,7 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
         scope_commission: values.scope_commission ?? false,
         only_selected: values.only_selected ?? false,
       });
-      const ok = exportRows(format, `bon-de-commande-${salesOrder.reference}-${exportStamp()}`, `Bon de commande ${salesOrder.reference}`, rows);
+      const ok = exportRows(format, `bon-de-commande-${salesOrder.reference}-${exportStamp()}`, translate("export.orderTitle", { x: salesOrder.reference }), rows);
       if (!ok) {
         toast.error(translate("t.leNavigateurABloqueLaFenetreAutorisezLesPopUps"));
         return;

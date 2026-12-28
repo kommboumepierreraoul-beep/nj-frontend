@@ -72,7 +72,7 @@ function ClientsPageContent() {
     setIsExporting(true);
     try {
       const response = await fetchAllPages((page) => clientsApi.list({ ...filters, ...page }));
-      const ok = exportRows(format, `clients-${exportStamp()}`, "Portefeuille clients", buildClientsListRows(response.data));
+      const ok = exportRows(format, `clients-${exportStamp()}`, translate("export.clientsTitle"), buildClientsListRows(response.data));
       if (!ok) {
         toast.error(translate("t.leNavigateurABloqueLaFenetreAutorisezLesPopUps"));
         return;
