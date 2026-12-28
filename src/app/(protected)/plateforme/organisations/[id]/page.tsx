@@ -15,6 +15,7 @@ import { DataTable, type DataTableColumn } from "@/components/data-display/data-
 import { OrganizationFormDialog } from "@/modules/platform/components/organization-form-dialog";
 import { InviteDialog } from "@/modules/platform/components/invite-dialog";
 import { useAddOwner, useOrganization } from "@/modules/platform/hooks/use-organizations";
+import { InvitationsSection } from "@/modules/users/components/invitations-section";
 import { ROLE_LABELS, ROLE_TONES, statusLabel, statusTone } from "@/modules/users/badges";
 import type { Member } from "@/modules/users/types";
 import { formatDate, formatDateTime, formatNumber } from "@/lib/format";
@@ -48,6 +49,7 @@ export default function PlatformOrganizationPage() {
 
   if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
   if (!organization) return <Skeleton className="h-72 w-full rounded-[14px]" />;
+  const ownerInvited = organization.invitations.some((invitation) => invitation.role === "PROPRIETAIRE");
 
   return (
     <div className="space-y-6">
@@ -63,7 +65,7 @@ export default function PlatformOrganizationPage() {
         }
       />
 
-      {organization.owners_count === 0 ? <InfoBanner>{translate("platform.noOwnerHelp")}</InfoBanner> : null}
+      {organization.owners_count === 0 ? <InfoBanner>{translate(ownerInvited ? "platform.ownerInvitedHelp" : "platform.noOwnerHelp")}</InfoBanner> : null}
 
       <section className="grid grid-cols-2 gap-x-6 gap-y-5 rounded-[14px] border border-border bg-surface p-5 md:grid-cols-4">
         <InfoItem label={translate("nav.clients")} value={formatNumber(organization.usage.clients)} />
@@ -88,6 +90,8 @@ export default function PlatformOrganizationPage() {
       >
         <DataTable className="rounded-t-none border-0" columns={columns()} data={organization.members} rowKey={(row) => row.id} emptyTitle={translate("platform.noMembers")} />
       </TableSection>
+
+      <InvitationsSection invitations={organization.invitations} hint={translate("invitations.pendingHint")} />
 
       <OrganizationFormDialog open={editing} onOpenChange={setEditing} organization={organization} />
       <InviteDialog

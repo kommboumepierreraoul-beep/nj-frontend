@@ -15,6 +15,7 @@ import { ROLE_LABELS } from "@/modules/users/badges";
 import { routes } from "@/config/routes";
 import { ORGANIZATION_ROLES } from "@/types/permissions";
 import { RequirePermission } from "@/components/auth/require-permission";
+import { applyApiErrors } from "@/lib/http/form-errors";
 import { translate } from "@/i18n/translate";
 
 /** Doc/spec_pages_utilisateurs.md § C3 « Inviter un utilisateur » — page dédiée (route `/admin/users/new`, pas une modale, conformément au plan de routes fourni). */
@@ -34,12 +35,14 @@ function InviteUserPageContent() {
     register,
     handleSubmit,
     control,
+    setError,
     formState: { errors },
   } = useForm<InviteUserSchema>({ resolver: zodResolver(inviteUserSchema), defaultValues: { role: "GESTIONNAIRE" } });
 
   function onSubmit(values: InviteUserSchema) {
     mutation.mutate(values, {
       onSuccess: () => router.push(routes.users.list),
+      onError: (error) => applyApiErrors(error, setError),
     });
   }
 

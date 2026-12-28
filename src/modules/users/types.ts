@@ -13,6 +13,16 @@ export interface Member {
   joined_at: string | null;
 }
 
+/** Invitation encore sans réponse (`InvitationResource` côté backend) : aucun accès avant l'accord. */
+export interface Invitation {
+  id: string;
+  full_name: string;
+  email: string;
+  role: OrganizationRole;
+  status: "PENDING";
+  invited_at: string;
+}
+
 export interface MemberListFilters {
   search?: string;
   role?: OrganizationRole;

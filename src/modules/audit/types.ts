@@ -5,6 +5,7 @@
  */
 export type AuditEntityType =
   | "User"
+  | "OrganizationInvitation"
   | "SalesOrder"
   | "CommissionRule"
   | "ExchangeSetting"

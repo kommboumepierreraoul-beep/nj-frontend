@@ -11,16 +11,19 @@ function useMemberMutation<T>(mutationFn: (variables: T) => Promise<unknown>, su
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-      toast.success(success(variables));
-    },
+    onSuccess: (_data, variables) => toast.success(success(variables)),
     onError: (error) => toast.error(error instanceof ApiError ? error.message : translate(failureKey)),
+    // Après un échec aussi : l'invitation a pu être acceptée ou annulée entre-temps.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["users"] }),
   });
 }
 
 export function useInviteUser() {
   return useMemberMutation(usersApi.invite, () => translate("toast.invitationEnvoyee"), "toast.invitationImpossible");
+}
+
+export function useCancelInvitation() {
+  return useMemberMutation((id: string) => usersApi.cancelInvitation(id), () => translate("toast.invitationAnnulee"), "toast.actionImpossible");
 }
 
 export function useUpdateMemberRole() {

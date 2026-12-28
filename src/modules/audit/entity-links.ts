@@ -14,6 +14,7 @@ import type { AuditEntityType } from "./types";
 export function resolveEntityHref(entityType: AuditEntityType, entityId: string): string | null {
   switch (entityType) {
     case "User":
+    case "OrganizationInvitation":
       return routes.users.list;
     case "SalesOrder":
       return routes.salesOrders.detail(entityId);

@@ -1,4 +1,4 @@
-import type { Member } from "@/modules/users/types";
+import type { Invitation, Member } from "@/modules/users/types";
 import type { OrganizationRole } from "@/types/permissions";
 
 export type OrganizationStatus = "ACTIVE" | "SUSPENDUE";
@@ -21,6 +21,7 @@ export interface Organization {
 
 export interface OrganizationDetail extends Organization {
   members: Member[];
+  invitations: Invitation[];
   usage: Record<"clients" | "suppliers" | "products" | "sales_orders", number>;
 }
 

@@ -18,6 +18,7 @@ import { usePendingSalesOrders } from "@/modules/dashboard/hooks/use-pending-sal
 import { PeriodFilter } from "@/modules/dashboard/components/period-filter";
 import { ActivityPanel, CurrencyFigures, TopClients } from "@/modules/dashboard/components/activity-panel";
 import { QuickStartPanel } from "@/modules/dashboard/components/quick-start-panel";
+import { ReceivedInvitations } from "@/modules/auth/components/received-invitations";
 import type { DashboardPeriod } from "@/modules/dashboard/types";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { routes } from "@/config/routes";
@@ -53,6 +54,8 @@ function DashboardPageContent() {
           </Button>
         }
       />
+
+      <ReceivedInvitations />
 
       <QuickStartPanel />
 

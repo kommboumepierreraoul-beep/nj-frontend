@@ -2,12 +2,14 @@ import { apiClient } from "@/lib/http/api-client";
 import { endpoints } from "@/lib/http/endpoints";
 import type { ApiMessage } from "@/types/api";
 import type {
+  ApiUser,
   AuthSessionResponse,
   AuthUser,
   ChangePasswordPayload,
   GoogleCallbackPayload,
   GoogleRedirectResponse,
   LoginPayload,
+  ReceivedInvitation,
   ResetPasswordPayload,
   SessionItem,
 } from "../types";
@@ -62,4 +64,15 @@ export const authApi = {
 
   revokeSession: (tokenId: string) =>
     apiClient.delete<ApiMessage>(endpoints.auth.revokeSession(tokenId)),
+
+  invitations: () =>
+    apiClient.get<{ data: ReceivedInvitation[] }>(endpoints.auth.invitations),
+
+  acceptInvitation: (id: string) =>
+    apiClient.post<ApiMessage & { user: ApiUser }>(
+      endpoints.auth.acceptInvitation(id),
+    ),
+
+  declineInvitation: (id: string) =>
+    apiClient.post<ApiMessage>(endpoints.auth.declineInvitation(id)),
 };

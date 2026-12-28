@@ -22,6 +22,9 @@ export const endpoints = {
     changePassword: "/auth/change-password",
     sessions: "/auth/sessions",
     revokeSession: (tokenId: string) => `/auth/sessions/${tokenId}`,
+    invitations: "/auth/invitations",
+    acceptInvitation: (id: string) => `/auth/invitations/${id}/accept`,
+    declineInvitation: (id: string) => `/auth/invitations/${id}/decline`,
   },
 
   /** Composant transverse « Pièces jointes » (Doc/spec_pages_produits.md § Composant transverse). */
@@ -157,6 +160,8 @@ export const endpoints = {
     base: "/users",
     detail: (id: string) => `/users/${id}`,
     status: (id: string) => `/users/${id}/status`,
+    invitations: "/invitations",
+    invitationDetail: (id: string) => `/invitations/${id}`,
   },
 
   /** Doc/spec_pages_audit.md § 1 — journal d'activité transversal, lecture seule. */

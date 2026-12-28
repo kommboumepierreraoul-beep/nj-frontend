@@ -5,7 +5,7 @@ import { translate } from "@/i18n/translate";
 
 /** Doc/spec_pages_audit.md § 1.1 — un module ne part jamais dans la requête API (`entity_type` seul le fait) : sert uniquement à présélectionner la liste des `entity_type` du sélecteur suivant (option (a) recommandée par la spec). */
 export const MODULE_ENTITY_TYPES: Record<AuditModule, AuditEntityType[]> = {
-  users: ["User"],
+  users: ["User", "OrganizationInvitation"],
   sales_orders: ["SalesOrder", "CommissionRule", "ExchangeSetting", "ShippingRate"],
   invoices: ["Invoice"],
   products: ["ProductCategory", "Product", "ProductAttribute", "ProductAttributeValue", "ProductVariant", "ProductVariantAttributeValue", "ProductSupplier", "ProductPriceHistory", "Tag"],
@@ -48,6 +48,7 @@ export const MODULE_ICONS: Record<AuditModule, LucideIcon> = {
 /** Libellés FR singuliers (§ note sous le tableau 1.2 : sert à générer « <Entité> créé(e)/modifié(e)/supprimé(e) » pour les ~70 combinaisons génériques non listées à la main). */
 export const ENTITY_TYPE_LABELS: Record<AuditEntityType, string> = {
   get User() { return translate("badge.audit.entityType.User"); },
+  get OrganizationInvitation() { return translate("badge.audit.entityType.OrganizationInvitation"); },
   get SalesOrder() { return translate("badge.audit.entityType.SalesOrder"); },
   get CommissionRule() { return translate("badge.audit.entityType.CommissionRule"); },
   get ExchangeSetting() { return translate("badge.audit.entityType.ExchangeSetting"); },
@@ -88,6 +89,10 @@ export function entityTypeToModule(entityType: AuditEntityType): AuditModule {
 
 /** Doc/spec_pages_audit.md § 1.2 — actions « métier » au-delà de created/updated/deleted, à écrire à la main. */
 const NAMED_ACTION_LABELS: Record<string, string> = {
+  get "user.invited"() { return translate("badge.audit.action.user.invited"); },
+  get "user.invitation_cancelled"() { return translate("badge.audit.action.user.invitation_cancelled"); },
+  get "user.joined"() { return translate("badge.audit.action.user.joined"); },
+  get "user.removed"() { return translate("badge.audit.action.user.removed"); },
   get "user.status_changed"() { return translate("badge.audit.action.user.status_changed"); },
   get "user.permissions_updated"() { return translate("badge.audit.action.user.permissions_updated"); },
   get "user.sessions_revoked"() { return translate("badge.audit.action.user.sessions_revoked"); },
@@ -110,6 +115,9 @@ const NAMED_ACTION_LABELS: Record<string, string> = {
   get "client.tags_synced"() { return translate("badge.audit.action.client.tags_synced"); },
 };
 
+/** Actions « user.* » portées par l'invitation, pas par le compte. */
+const INVITATION_ACTIONS = ["user.invited", "user.invitation_cancelled"];
+
 /** `PascalCase` → `snake_case`, pour reconstruire la clé technique `<entité>.<verbe>` (convention backend systématique). */
 export function toSnakeCase(pascal: string): string {
   return pascal.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
@@ -117,11 +125,12 @@ export function toSnakeCase(pascal: string): string {
 
 /** Toutes les actions possibles pour un `entity_type` donné : générique (created/updated/deleted) + spécifiques trouvées dans le dictionnaire. `ProductPriceHistory` n'a que `.recorded` (historique immuable), traité comme cas particulier. */
 export function actionsForEntityType(entityType: AuditEntityType): { value: string; label: string }[] {
+  if (entityType === "OrganizationInvitation") return INVITATION_ACTIONS.map((value) => ({ value, label: NAMED_ACTION_LABELS[value] }));
   const prefix = toSnakeCase(entityType);
   const isImmutableHistory = entityType === "ProductPriceHistory";
   const generic = isImmutableHistory ? [] : ["created", "updated", "deleted"].map((verb) => ({ value: `${prefix}.${verb}`, label: resolveActionLabel(entityType, `${prefix}.${verb}`) }));
   const named = Object.keys(NAMED_ACTION_LABELS)
-    .filter((key) => key.startsWith(`${prefix}.`) && !generic.some((g) => g.value === key))
+    .filter((key) => key.startsWith(`${prefix}.`) && !INVITATION_ACTIONS.includes(key) && !generic.some((g) => g.value === key))
     .map((key) => ({ value: key, label: NAMED_ACTION_LABELS[key] }));
   return [...generic, ...named];
 }

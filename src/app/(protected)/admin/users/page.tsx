@@ -12,8 +12,9 @@ import { RowActionButton, RowActions } from "@/components/data-display/row-actio
 import { ConfirmDialog } from "@/components/forms/confirm-dialog";
 import { ExportDialog } from "@/components/forms/export-dialog";
 import { UserFilters } from "@/modules/users/components/user-filters";
-import { useUsersList } from "@/modules/users/hooks/use-users-list";
-import { useRemoveMember, useResendInvitation, useUpdateMemberRole, useUpdateMemberStatus } from "@/modules/users/hooks/use-user-mutations";
+import { InvitationsSection } from "@/modules/users/components/invitations-section";
+import { usePendingInvitations, useUsersList } from "@/modules/users/hooks/use-users-list";
+import { useCancelInvitation, useRemoveMember, useResendInvitation, useUpdateMemberRole, useUpdateMemberStatus } from "@/modules/users/hooks/use-user-mutations";
 import { useListExport } from "@/hooks/use-list-export";
 import { usePermission } from "@/hooks/use-permission";
 import { usersApi } from "@/modules/users/api/users.api";
@@ -23,7 +24,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { formatDateTime } from "@/lib/format";
 import { routes } from "@/config/routes";
 import { ORGANIZATION_ROLES, type OrganizationRole } from "@/types/permissions";
-import type { Member, MemberListFilters } from "@/modules/users/types";
+import type { Invitation, Member, MemberListFilters } from "@/modules/users/types";
 import { fetchAllPages } from "@/lib/fetch-all-pages";
 import { RequirePermission } from "@/components/auth/require-permission";
 import { translate } from "@/i18n/translate";
@@ -42,8 +43,11 @@ function MembersPageContent() {
   const [filters, setFilters] = useState<MemberListFilters>({ page: 1 });
   const [toToggle, setToToggle] = useState<Member | null>(null);
   const [toRemove, setToRemove] = useState<Member | null>(null);
+  const [toCancel, setToCancel] = useState<Invitation | null>(null);
 
   const query = useUsersList(filters);
+  const invitations = usePendingInvitations();
+  const cancelMutation = useCancelInvitation();
   const roleMutation = useUpdateMemberRole();
   const statusMutation = useUpdateMemberStatus();
   const removeMutation = useRemoveMember();
@@ -98,7 +102,8 @@ function MembersPageContent() {
       render: (row) =>
         canManage && row.id !== currentUserId ? (
           <RowActions>
-            {!row.last_login_at ? <RowActionButton icon={Mail} title={translate("t.renvoyerLInvitation")} onClick={() => resendMutation.mutate(row.email)} /> : null}
+            {/* Compte jamais activé : membre ajouté avant les invitations à accepter. */}
+            {row.must_change_password && !row.last_login_at ? <RowActionButton icon={Mail} title={translate("t.renvoyerLInvitation")} onClick={() => resendMutation.mutate(row.email)} /> : null}
             <RowActionButton icon={Power} title={translate(row.is_active ? "t.desactiver" : "t.reactiver")} onClick={() => setToToggle(row)} />
             <RowActionButton icon={UserMinus} title={translate("t.retirerDeLOrganisation")} onClick={() => setToRemove(row)} />
           </RowActions>
@@ -122,6 +127,12 @@ function MembersPageContent() {
             busy={exportState.isExporting}
           />
         }
+      />
+
+      <InvitationsSection
+        invitations={invitations.data}
+        hint={translate(canManage ? "invitations.pendingHintManage" : "invitations.pendingHint")}
+        onCancel={canManage ? setToCancel : undefined}
       />
 
       <UserFilters filters={filters} onChange={(patch) => setFilters((prev) => ({ ...prev, ...patch, page: 1 }))} />
@@ -158,6 +169,17 @@ function MembersPageContent() {
         isPending={statusMutation.isPending}
         onConfirm={() => {
           if (toToggle) statusMutation.mutate({ id: toToggle.id, isActive: !toToggle.is_active }, { onSuccess: () => setToToggle(null) });
+        }}
+      />
+      <ConfirmDialog
+        open={Boolean(toCancel)}
+        onOpenChange={(open) => !open && setToCancel(null)}
+        title={translate("invitations.cancelTitle", { x: toCancel?.full_name ?? "" })}
+        description={translate("invitations.cancelText")}
+        confirmLabel={translate("invitations.cancel")}
+        isPending={cancelMutation.isPending}
+        onConfirm={() => {
+          if (toCancel) cancelMutation.mutate(toCancel.id, { onSettled: () => setToCancel(null) });
         }}
       />
       <ConfirmDialog

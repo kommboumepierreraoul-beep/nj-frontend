@@ -5,6 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth.store";
 import { useCurrentUser } from "../hooks/use-current-user";
 import { useLogout } from "../hooks/use-logout";
+import { useReceivedInvitations } from "../hooks/use-received-invitations";
+import { ReceivedInvitations } from "./received-invitations";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/routes";
 import { homeRoute, isRouteInSpace, otherSpaceUrl } from "@/config/space";
@@ -81,10 +83,16 @@ function OtherSpace({ url }: { url: string }) {
 
 function NoOrganization() {
   const logout = useLogout();
+  const invitations = useReceivedInvitations();
+  if (invitations.isLoading) return <FullScreenSpinner />;
+  const invited = Boolean(invitations.data?.length);
   return (
-    <main className="flex h-dvh flex-col items-center justify-center gap-4 bg-background px-6 text-center">
-      <h1 className="text-lg font-bold text-foreground">{translate("t.aucuneOrganisationActive")}</h1>
-      <p className="max-w-md text-sm text-muted-foreground">{translate("t.demandezUneInvitationOuLaReactivation")}</p>
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background px-6 py-10 text-center">
+      <h1 className="text-lg font-bold text-foreground">{translate(invited ? "invitations.received" : "t.aucuneOrganisationActive")}</h1>
+      <p className="max-w-md text-sm text-muted-foreground">{translate(invited ? "invitations.receivedText" : "t.demandezUneInvitationOuLaReactivation")}</p>
+      <div className="w-full max-w-xl empty:hidden">
+        <ReceivedInvitations />
+      </div>
       <Button variant="outline" onClick={() => logout.mutate()} disabled={logout.isPending}>
         {translate("header.logout")}
       </Button>

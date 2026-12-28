@@ -56,6 +56,14 @@ export interface GoogleCallbackPayload {
   device_name?: string;
 }
 
+/** Une entrée de GET /auth/invitations. */
+export interface ReceivedInvitation {
+  id: string;
+  organization: { id: string; name: string };
+  role: OrganizationRole;
+  invited_at: string;
+}
+
 export interface ResetPasswordPayload {
   email: string;
   token: string;
