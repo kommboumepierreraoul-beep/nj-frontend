@@ -7,11 +7,11 @@ import { Ban, CircleDollarSign, Download, FolderOpen, History, ListChecks, Penci
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { InfoItem } from "@/components/data-display/summary-card";
 import { PageHeader } from "@/components/data-display/page-header";
 import { ErrorState } from "@/components/data-display/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ExportDialog } from "@/components/forms/export-dialog";
+import { OrderSummary } from "@/modules/sales-orders/components/order-summary";
 import { SalesOrderEditDialog } from "@/modules/sales-orders/components/sales-order-edit-dialog";
 import { ChangeStatusDialog } from "@/modules/sales-orders/components/change-status-dialog";
 import { RecordPaymentDialog } from "@/modules/sales-orders/components/record-payment-dialog";
@@ -24,19 +24,17 @@ import { useSalesOrder } from "@/modules/sales-orders/hooks/use-sales-order";
 import { salesOrdersApi } from "@/modules/sales-orders/api/sales-orders.api";
 import { buildSalesOrderExportRows } from "@/modules/sales-orders/export";
 import {
-  COMMISSION_TYPE_LABELS,
   PAYMENT_STATUS_LABELS,
   PAYMENT_STATUS_TONES,
   SALES_ORDER_STATUS_LABELS,
   SALES_ORDER_STATUS_TONES,
   SALES_ORDER_TYPE_LABELS,
-  TRANSPORT_MODE_LABELS,
 } from "@/modules/sales-orders/badges";
 import { BILLING_MODE_LABELS } from "@/modules/clients/badges";
-import { isChoicePending, isPastValidity, netCollected, nextStatuses, proposedPayment } from "@/modules/sales-orders/utils";
+import { isPastValidity, netCollected, nextStatuses, proposedPayment } from "@/modules/sales-orders/utils";
 import { usePermission } from "@/hooks/use-permission";
 import { routes } from "@/config/routes";
-import { formatCurrency, formatDate, formatDateTime, formatPercent } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { exportRows, exportStamp, type ExportFormat } from "@/lib/export";
 import { ApiError } from "@/lib/http/api-error";
 import { cn } from "@/lib/utils";
@@ -45,11 +43,6 @@ import { translate } from "@/i18n/translate";
 import { localDate } from "@/lib/form-values";
 import { isUuid } from "@/lib/uuid";
 import { useSalesOrderInvoices } from "@/modules/invoices/hooks/use-sales-order-invoices";
-
-function daysUntil(dateStr: string | null): number | null {
-  if (!dateStr) return null;
-  return Math.round((Date.parse(dateStr.slice(0, 10)) - Date.parse(localDate())) / 86_400_000);
-}
 
 /** Doc/spec_pages_commandes.md § 2 « Fiche commande » — vue à 360°, onglets Lignes/Paiements/Historique de statut/Documents. */
 export default function SalesOrderDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
@@ -85,13 +78,9 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
   const isCancelled = salesOrder.status === "ANNULEE";
   const hasProforma = (invoicesQuery.data ?? []).some((invoice) => invoice.document_type === "PROFORMA" && invoice.status !== "ANNULEE");
   const isValidityExpired = hasProforma && !isCancelled && salesOrder.payment_status !== "PAYEE" && isPastValidity(salesOrder.valid_until, localDate());
-  const choicePending = isChoicePending(salesOrder);
-  const amount = (value: number) => (choicePending ? translate("t.choixEnAttente") : formatCurrency(value, salesOrder.currency.code));
   // L'encaissé ne couvre pas à lui seul le total : un avoir a soldé la commande.
   const isSoldedByCreditNote = salesOrder.payment_status === "PAYEE" && Number(salesOrder.credited_amount) > 0 && remainingDue(Number(salesOrder.total_amount), netCollected(salesOrder.payments), 0, salesOrder.currency.code) > 0;
-  const daysLeft = daysUntil(salesOrder.valid_until);
   const paymentDirection = proposedPayment(salesOrder);
-  const estimatedAndActual = (estimated: number | null, actual: number | null, unit: string) => (estimated === null && actual === null ? null : `${estimated ?? "—"} / ${actual ?? "—"} ${unit}`);
 
   /** Doc/spec_pages_commandes.md § « Fiche commande » — un seul bandeau à la fois, priorité annulation > soldée par avoir > proforma expirée (NJ Global Trade Commandes.dc.html lignes 1793-1798). */
   const alert = isCancelled
@@ -198,73 +187,7 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
         }
       />
 
-      {/* Carte « Informations générales » — NJ Global Trade Commandes.dc.html lignes 371-418 (title + grille 4 colonnes + bandeau d'alerte). */}
-      <div className="flex flex-col gap-5 rounded-[14px] border border-border bg-surface px-6 py-[22px]">
-        <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">{translate("t.informationsGenerales")}</p>
-
-        <div className="grid grid-cols-2 gap-x-[26px] gap-y-[18px] border-t border-border pt-[18px] sm:grid-cols-4">
-          {salesOrder.need ? <InfoItem label={translate("field.besoinDuClient")} value={salesOrder.need} className="col-span-2 sm:col-span-4" /> : null}
-          <InfoItem label={translate("field.client")} value={salesOrder.client.full_name} />
-          <InfoItem label={translate("field.type")} value={SALES_ORDER_TYPE_LABELS[salesOrder.type]} />
-          <InfoItem label={translate("field.devise")} value={salesOrder.currency.code} />
-          <InfoItem label={translate("field.modeDeFacturation")} value={salesOrder.billing_mode ? BILLING_MODE_LABELS[salesOrder.billing_mode] : null} />
-
-          <InfoItem label={translate("t.sousTotalLabel")} value={amount(salesOrder.subtotal_amount)} />
-          <InfoItem label={translate("t.remiseGlobaleLabel")} value={formatCurrency(salesOrder.discount_amount, salesOrder.currency.code)} />
-          <InfoItem
-            label={translate("t.commissionFigee")}
-            value={
-              choicePending
-                ? amount(0)
-                : salesOrder.commission_amount !== null
-                ? `${formatCurrency(salesOrder.commission_amount, salesOrder.currency.code)}${salesOrder.commission_type ? ` (${COMMISSION_TYPE_LABELS[salesOrder.commission_type]}${salesOrder.commission_rate_applied !== null ? ` — ${salesOrder.commission_type === "POURCENTAGE" ? formatPercent(salesOrder.commission_rate_applied, 4) : formatCurrency(salesOrder.commission_rate_applied, salesOrder.currency.code)}` : ""})` : ""}${salesOrder.commission_rule ? ` — ${salesOrder.commission_rule.label}` : ""}`
-                : null
-            }
-          />
-          <InfoItem
-            label={translate("guide.p.tva")}
-            value={
-              salesOrder.tax_rate !== null
-                ? `${amount(salesOrder.tax_amount)} (${formatPercent(salesOrder.tax_rate, 2)})`
-                : null
-            }
-          />
-          <InfoItem
-            label={salesOrder.tax_rate !== null ? translate("t.totalTtcLabel") : translate("t.totalLabel")}
-            value={amount(salesOrder.total_amount)}
-          />
-
-          <InfoItem
-            label={translate("t.margeBruteHorsTransport")}
-            value={salesOrder.gross_margin === null || salesOrder.gross_margin === undefined ? null : formatCurrency(salesOrder.gross_margin, salesOrder.currency.code)}
-          />
-
-          <InfoItem label={translate("field.dateDeCommande")} value={formatDate(salesOrder.order_date)} />
-          <InfoItem
-            label={translate("t.validite")}
-            value={
-              salesOrder.valid_until
-                ? `${formatDate(salesOrder.valid_until)}${daysLeft === null || (daysLeft < 0 && !isValidityExpired) ? "" : daysLeft < 0 ? ` (${translate("t.expireeDepuisXJ", { x: Math.abs(daysLeft) })})` : ` (${translate("t.xJRestants", { x: daysLeft })})`}`
-                : null
-            }
-            tone={isValidityExpired ? "warning" : "default"}
-          />
-          <InfoItem label={translate("t.transportLabel")} value={salesOrder.transport_mode ? TRANSPORT_MODE_LABELS[salesOrder.transport_mode] : null} />
-          <InfoItem label={translate("field.transporteur")} value={salesOrder.carrier_name} />
-
-          <InfoItem label={translate("t.noDeSuivi")} value={salesOrder.tracking_number} />
-          <InfoItem label={translate("t.poidsEstReel")} value={estimatedAndActual(salesOrder.estimated_weight_kg, salesOrder.actual_weight_kg, "kg")} />
-          <InfoItem label={translate("t.volumeEstReel")} value={estimatedAndActual(salesOrder.estimated_volume_cbm, salesOrder.actual_volume_cbm, "cbm")} />
-          <InfoItem label={translate("t.confirmeeLe")} value={salesOrder.confirmed_at ? formatDateTime(salesOrder.confirmed_at) : null} />
-
-          <InfoItem label={translate("t.expedieeLe")} value={salesOrder.shipped_at ? formatDateTime(salesOrder.shipped_at) : null} />
-          <InfoItem label={translate("t.livreeLe")} value={salesOrder.delivered_at ? formatDateTime(salesOrder.delivered_at) : null} />
-          <InfoItem label={translate("t.annuleeLe")} value={salesOrder.cancelled_at ? formatDateTime(salesOrder.cancelled_at) : null} />
-
-          <InfoItem label={translate("t.notesProforma")} value={salesOrder.notes} className="col-span-2" />
-          <InfoItem label={translate("field.notesInternes")} value={salesOrder.internal_notes} className="col-span-2" />
-        </div>
-
+      <OrderSummary order={salesOrder} isValidityExpired={isValidityExpired}>
         {alert ? (
           <div
             className={cn(
@@ -279,7 +202,7 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
             </div>
           </div>
         ) : null}
-      </div>
+      </OrderSummary>
 
       <Tabs defaultValue={tab ?? "items"}>
         <TabsList>
@@ -348,5 +271,3 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
     </div>
   );
 }
-
-/** Champ de la carte « Informations générales » — libellé 9.5px/600/tracking large gris tertiaire, valeur 13.5px/500 (NJ Global Trade Commandes.dc.html lignes 390-395), tiret gris quaternaire quand la valeur est absente. */
