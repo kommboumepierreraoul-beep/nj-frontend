@@ -6,7 +6,6 @@ import { AppSidebar } from "./app-sidebar";
 import { AppHeader } from "./app-header";
 import { DemoBanner } from "./demo-banner";
 import { GlobalSearchDialog } from "./global-search-dialog";
-import { LightCurrents } from "./light-currents";
 import { GuidePanel } from "./guide-panel";
 import { WhatsNewModal } from "@/components/onboarding/whats-new-modal";
 import { TourHost } from "@/components/onboarding/tour-host";
@@ -88,7 +87,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           />
         </div>
         <main className="watermark relative isolate min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6">
-          <LightCurrents />
           {children}
         </main>
       </div>
