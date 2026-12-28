@@ -88,7 +88,7 @@ function emitPdf(name: string, title: string, rows: ExportRow[]): boolean {
     `<div style="text-align:right"><h1>${escapeHtml(title)}</h1><div class="mt">Édité le ${new Intl.DateTimeFormat("fr-FR").format(new Date())}</div></div></div>` +
     `<table>${body}</table>` +
     `<div class="ft">NJ Global Trade Co. Ltd — document généré automatiquement depuis le back-office.</div>` +
-    "<script>window.onload=function(){window.print()}<\\/script></body></html>";
+    "<script>window.onload=function(){window.print()}</script></body></html>";
   const win = window.open("", "_blank");
   if (!win) return false;
   win.document.write(html);

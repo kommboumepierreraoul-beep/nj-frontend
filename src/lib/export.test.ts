@@ -34,3 +34,11 @@ test("export Excel : mêmes protections, nombres négatifs intacts", async () =>
   assert.match(html, /<td>'=1\+1<\/td>/);
   assert.match(html, />-5<\/td><td>\+237 699 00 11 22<\/td>/);
 });
+
+test("export PDF : le script d'impression est bien fermé", async () => {
+  const { exportRows } = await import("./export.ts");
+  let html = "";
+  Object.assign(globalThis, { window: { open: () => ({ document: { open() {}, write: (text: string) => (html += text), close() {} } }) } });
+  exportRows("PDF", "test", "Test", [["Nom"], ["Awa"]]);
+  assert.match(html, /<script>[^<]*<\/script>/);
+});
