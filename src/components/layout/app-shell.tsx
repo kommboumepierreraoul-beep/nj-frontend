@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { AppSidebar } from "./app-sidebar";
 import { AppHeader } from "./app-header";
+import { DemoBanner } from "./demo-banner";
 import { GlobalSearchDialog } from "./global-search-dialog";
 import { LightCurrents } from "./light-currents";
 import { GuidePanel } from "./guide-panel";
@@ -77,12 +78,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             : "flex min-h-dvh flex-col md:ml-[252px] md:transition-[margin-left] md:duration-200"
         }
       >
-        <AppHeader
-          onOpenMobileMenu={() => setMobileOpen(true)}
-          onOpenSearch={() => setSearchOpen(true)}
-          onOpenGuide={() => setGuideOpen(true)}
-          onOpenWhatsNew={() => setWhatsNewSignal((n) => n + 1)}
-        />
+        <div className="sticky top-0 z-20">
+          <DemoBanner />
+          <AppHeader
+            onOpenMobileMenu={() => setMobileOpen(true)}
+            onOpenSearch={() => setSearchOpen(true)}
+            onOpenGuide={() => setGuideOpen(true)}
+            onOpenWhatsNew={() => setWhatsNewSignal((n) => n + 1)}
+          />
+        </div>
         <main className="watermark relative isolate min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6">
           <LightCurrents />
           {children}

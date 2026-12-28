@@ -75,7 +75,7 @@ export function AppHeader({ onOpenMobileMenu, onOpenSearch, onOpenGuide, onOpenW
 
   return (
     <>
-      <header className="sticky top-0 z-20 flex h-[68px] min-w-0 shrink-0 items-center gap-3 overflow-hidden border-b border-border bg-surface px-4 md:gap-6 md:px-6">
+      <header className="flex h-[68px] min-w-0 shrink-0 items-center gap-3 overflow-hidden border-b border-border bg-surface px-4 md:gap-6 md:px-6">
         <button
           type="button"
           onClick={onOpenMobileMenu}
