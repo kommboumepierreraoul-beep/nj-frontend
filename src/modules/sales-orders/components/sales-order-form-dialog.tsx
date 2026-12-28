@@ -17,6 +17,7 @@ import { useCurrencies, useCurrencyCode } from "@/modules/reference-data/hooks/u
 import { useCompanySettings } from "@/modules/company/hooks/use-company";
 import { salesOrderSchema, type SalesOrderSchema } from "../schemas/sales-order.schema";
 import { useCreateSalesOrder } from "../hooks/use-sales-order-mutations";
+import { OrderEstimateBar } from "./order-estimate-bar";
 import { SalesOrderItemFields } from "./sales-order-item-fields";
 import { SALES_ORDER_TYPE_LABELS, TRANSPORT_MODE_LABELS } from "../badges";
 import type { SalesOrderItemType, SalesOrderType } from "../types";
@@ -260,6 +261,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
             </FormSection>
           </div>
 
+          <OrderEstimateBar />
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={createMutation.isPending}>

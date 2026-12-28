@@ -33,3 +33,9 @@ export function remainingDue(total: number, collected: number, credited: number,
 export function amountStep(currency: string | null | undefined, saved?: number | string | null): number {
   return currencyDecimals(currency) === 0 && Number.isInteger(Number(saved ?? 0)) ? 1 : 0.01;
 }
+
+/** Arrondi d'un montant à sa devise, comme dans l'API ; quinze chiffres d'abord, car 1,005 × 100 donne 100,49999… */
+export function roundMoney(value: number, currency: string | null | undefined): number {
+  const unit = 10 ** currencyDecimals(currency);
+  return (Math.sign(value) * Math.round(Number((Math.abs(value) * unit).toPrecision(15)))) / unit;
+}
