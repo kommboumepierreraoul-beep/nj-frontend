@@ -24,7 +24,7 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex min-w-0 flex-wrap items-start justify-between gap-x-6 gap-y-4", className)}>
+    <div className={cn("flex min-w-0 flex-wrap items-start justify-between gap-x-6 gap-y-3 sm:gap-y-4", className)}>
       <div className="min-w-0 flex-[1_1_340px] space-y-1">
         {breadcrumbs && breadcrumbs.length > 0 ? (
           <nav className="flex min-w-0 items-center gap-1 overflow-x-auto text-xs text-muted-foreground">
@@ -50,15 +50,15 @@ export function PageHeader({
             })}
           </nav>
         ) : null}
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="min-w-0 text-[28px] font-extrabold leading-tight tracking-[-0.03em] text-foreground sm:text-[34px]">{title}</h1>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <h1 className="min-w-0 text-[22px] font-extrabold leading-tight tracking-[-0.03em] text-foreground sm:text-[34px]">{title}</h1>
           {badges}
         </div>
         {description ? (
           <p className="max-w-[780px] text-[13.5px] leading-[1.55] text-muted-foreground text-pretty">{description}</p>
         ) : null}
       </div>
-      {actions ? <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="flex max-w-full min-w-0 flex-wrap max-sm:w-full items-center gap-2">{actions}</div> : null}
     </div>
   );
 }

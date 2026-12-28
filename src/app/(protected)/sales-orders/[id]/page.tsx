@@ -4,9 +4,9 @@ import { use, useState } from "react";
 import { notFound } from "next/navigation";
 import { toast } from "sonner";
 import { Ban, CircleDollarSign, Download, FolderOpen, History, ListChecks, Pencil, Receipt, RefreshCw, TriangleAlert, Undo2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { HeaderActions } from "@/components/data-display/header-actions";
 import { PageHeader } from "@/components/data-display/page-header";
 import { ErrorState } from "@/components/data-display/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -160,30 +160,18 @@ export default function SalesOrderDetailPage({ params, searchParams }: { params:
         }
         description={`${salesOrder.client.full_name} · ${translate("t.commandeDuX", { x: formatDate(salesOrder.order_date) })}${salesOrder.billing_mode ? ` · ${BILLING_MODE_LABELS[salesOrder.billing_mode]}` : ""}`}
         actions={
-          <>
-            <Button variant="outline" onClick={() => setExportOpen(true)}>
-              <Download className="h-4 w-4" />
-              {translate("action.export")}
-            </Button>
-            {canManage ? (
-              <Button variant="outline" onClick={() => setEditOpen(true)}>
-                <Pencil className="h-4 w-4" />
-                {translate("action.edit")}
-              </Button>
-            ) : null}
-            {canManage && nextStatuses(salesOrder).length > 0 ? (
-              <Button variant="outline" onClick={() => setStatusOpen(true)}>
-                <RefreshCw className="h-4 w-4" />
-                {translate("t.changerLeStatut")}
-              </Button>
-            ) : null}
-            {canManagePayments && paymentDirection ? (
-              <Button onClick={() => setPaymentOpen(true)}>
-                <CircleDollarSign className="h-4 w-4" />
-                {translate(paymentDirection === "REMBOURSEMENT" ? "payment.recordRefund" : "t.enregistrerUnEncaissementBtn")}
-              </Button>
-            ) : null}
-          </>
+          <HeaderActions
+            primary={
+              canManagePayments && paymentDirection
+                ? { label: translate(paymentDirection === "REMBOURSEMENT" ? "payment.recordRefund" : "t.enregistrerUnEncaissementBtn"), icon: CircleDollarSign, onClick: () => setPaymentOpen(true) }
+                : undefined
+            }
+            others={[
+              { label: translate("action.export"), icon: Download, onClick: () => setExportOpen(true) },
+              ...(canManage ? [{ label: translate("action.edit"), icon: Pencil, onClick: () => setEditOpen(true) }] : []),
+              ...(canManage && nextStatuses(salesOrder).length > 0 ? [{ label: translate("t.changerLeStatut"), icon: RefreshCw, onClick: () => setStatusOpen(true) }] : []),
+            ]}
+          />
         }
       />
 

@@ -3,8 +3,8 @@
 import { use, useState } from "react";
 import { notFound } from "next/navigation";
 import { Ban, BadgeCheck, Pencil } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { HeaderActions } from "@/components/data-display/header-actions";
 import { PageHeader } from "@/components/data-display/page-header";
 import { SummaryCard } from "@/components/data-display/summary-card";
 import { ErrorState } from "@/components/data-display/error-state";
@@ -68,24 +68,15 @@ export default function SupplierDetailPage({ params }: { params: Promise<{ id: s
         }
         description={supplier.contact_name ? translate("t.contactPrefix", { x: supplier.contact_name }) : undefined}
         actions={
-          <>
-            {canManage ? (
-              <>
-                <Button variant="outline" onClick={() => setVerifyOpen(true)}>
-                  <BadgeCheck className="h-4 w-4" />
-                  {translate("t.verifierBtn")}
-                </Button>
-                <Button variant="outline" onClick={() => setBlacklistOpen(true)}>
-                  <Ban className="h-4 w-4" />
-                  {translate("field.listeNoire")}
-                </Button>
-                <Button onClick={() => setEditOpen(true)}>
-                  <Pencil className="h-4 w-4" />
-                  {translate("action.edit")}
-                </Button>
-              </>
-            ) : null}
-          </>
+          canManage ? (
+            <HeaderActions
+              primary={{ label: translate("action.edit"), icon: Pencil, onClick: () => setEditOpen(true) }}
+              others={[
+                { label: translate("t.verifierBtn"), icon: BadgeCheck, onClick: () => setVerifyOpen(true) },
+                { label: translate("field.listeNoire"), icon: Ban, onClick: () => setBlacklistOpen(true) },
+              ]}
+            />
+          ) : null
         }
       />
 

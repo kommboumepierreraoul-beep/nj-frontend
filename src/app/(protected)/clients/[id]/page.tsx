@@ -3,10 +3,10 @@
 import { use, useState } from "react";
 import { notFound } from "next/navigation";
 import { Pencil, ShieldAlert, UserCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { InfoItem } from "@/components/data-display/summary-card";
+import { HeaderActions } from "@/components/data-display/header-actions";
 import { PageHeader } from "@/components/data-display/page-header";
 import { ErrorState } from "@/components/data-display/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -74,24 +74,15 @@ export default function ClientDetailPage({ params }: { params: Promise<{ id: str
         }
         description={client.preferred_contact ? `${client.preferred_contact.channel_type.label} · ${client.preferred_contact.value}` : translate("t.aucunContactPrefereDefini")}
         actions={
-          <>
-            {canManage ? (
-              <>
-                <Button variant="outline" onClick={() => setStatusOpen(true)}>
-                  <ShieldAlert className="h-4 w-4" />
-                  {translate("t.changerLeStatut")}
-                </Button>
-                <Button variant="outline" onClick={() => setSegmentOpen(true)}>
-                  <UserCheck className="h-4 w-4" />
-                  {translate("t.ajusterLeSegmentBtn")}
-                </Button>
-                <Button onClick={() => setEditOpen(true)}>
-                  <Pencil className="h-4 w-4" />
-                  {translate("action.edit")}
-                </Button>
-              </>
-            ) : null}
-          </>
+          canManage ? (
+            <HeaderActions
+              primary={{ label: translate("action.edit"), icon: Pencil, onClick: () => setEditOpen(true) }}
+              others={[
+                { label: translate("t.changerLeStatut"), icon: ShieldAlert, onClick: () => setStatusOpen(true) },
+                { label: translate("t.ajusterLeSegmentBtn"), icon: UserCheck, onClick: () => setSegmentOpen(true) },
+              ]}
+            />
+          ) : null
         }
       />
 
