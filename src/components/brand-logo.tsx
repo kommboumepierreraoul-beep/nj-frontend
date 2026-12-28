@@ -15,8 +15,8 @@ export function BrandLogoLink({ className }: { className: string }) {
 export function BrandLogo({ className, onDark = false }: { className?: string; onDark?: boolean }) {
   return (
     <>
-      {onDark ? null : <img src="/logo.png" alt="NJ Global Trade Co. Ltd" className={cn("w-auto shrink-0 dark:hidden", className)} />}
-      <img src="/logo-dark.png" alt="NJ Global Trade Co. Ltd" className={cn("w-auto shrink-0", !onDark && "hidden dark:block", className)} />
+      {onDark ? null : <img src="/logo-400.webp" alt="NJ Global Trade Co. Ltd" className={cn("w-auto shrink-0 dark:hidden", className)} />}
+      <img src="/logo-dark-400.webp" alt="NJ Global Trade Co. Ltd" className={cn("w-auto shrink-0", !onDark && "hidden dark:block", className)} />
     </>
   );
 }
