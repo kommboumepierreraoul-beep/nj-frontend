@@ -32,8 +32,12 @@ export interface ApiResource<T> {
   data: T;
 }
 
-/** Corps JSON d'une erreur API (422 avec `errors`, ou simple `{message}` pour 401/403/423/429/5xx). */
+/** Corps JSON d'une erreur API (422 avec `errors`, ou simple `{message}` pour 401/403/429/5xx). */
 export interface ApiErrorBody {
   message: string;
   errors?: Record<string, string[]>;
+  /** 429 de la connexion : secondes à attendre. */
+  retry_after?: number;
+  code?: string;
+  balance_due?: number;
 }

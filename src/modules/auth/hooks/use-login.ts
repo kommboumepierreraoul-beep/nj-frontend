@@ -16,8 +16,9 @@ export function useLogin() {
     // LoginForm quitte la page dès que la session existe.
     onSuccess: (data) => setSession(data.user, data.access_token),
     onError: (error) => {
-      // Les erreurs de champ (422) sont lues via `login.error` dans LoginForm ;
-      // ce toast couvre les cas globaux (401 identifiants invalides, 423 verrouillé, 403 désactivé, réseau).
+      // Les erreurs de champ (422) et l'attente imposée (429) restent affichées dans LoginForm ;
+      // ce toast couvre les cas globaux (401 identifiants invalides, 403 désactivé, réseau).
+      if (error instanceof ApiError && error.kind === "rate_limited") return;
       toast.error(error instanceof ApiError ? error.message : translate("toast.connexionImpossible"));
     },
   });

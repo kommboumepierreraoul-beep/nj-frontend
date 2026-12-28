@@ -19,7 +19,8 @@ export function useGoogleRedirect(returnTo: string | null) {
       window.sessionStorage.setItem(RETURN_TO_STORAGE_KEY, returnTo ?? "");
       window.location.href = url;
     },
-    onError: () => toast.error(translate("toast.connexionGoogleIndisponiblePourLeMoment")),
+    onError: (error) =>
+      toast.error(error instanceof ApiError && error.kind === "rate_limited" ? error.message : translate("toast.connexionGoogleIndisponiblePourLeMoment")),
   });
 }
 

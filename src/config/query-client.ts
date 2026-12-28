@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/lib/http/api-error";
 
-const NON_RETRYABLE_KINDS: ApiError["kind"][] = ["unauthenticated", "forbidden", "validation", "not_found", "locked"];
+const NON_RETRYABLE_KINDS: ApiError["kind"][] = ["unauthenticated", "forbidden", "validation", "not_found", "rate_limited"];
 
 /**
  * Défauts partagés par toute l'application. `refetchOnWindowFocus: false` est

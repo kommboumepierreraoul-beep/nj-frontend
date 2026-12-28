@@ -4,10 +4,9 @@ import { translate } from "@/i18n/translate";
 export type ApiErrorKind =
   | "validation" // 422 — voir errors[field]
   | "unauthenticated" // 401 — jeton absent/invalide/expiré (AuthenticateApiToken)
-  | "locked" // 423 — compte verrouillé après échecs répétés (AuthController::login)
   | "forbidden" // 403 — compte désactivé, permission/rôle insuffisant, mdp à changer
   | "not_found" // 404
-  | "rate_limited" // 429 — throttle Laravel
+  | "rate_limited" // 429 — limite de route, limite générale, ou attente après trop d'échecs de connexion
   | "server" // 5xx
   | "network" // fetch a levé (hors-ligne, timeout, CORS...)
   | "unknown";
@@ -18,13 +17,15 @@ interface ApiErrorParams {
   kind: ApiErrorKind;
   errors?: Record<string, string[]>;
   retryAfterSeconds?: number;
+  code?: string;
+  balanceDue?: number;
 }
 
 /**
  * Erreur normalisée pour TOUT appel API : plus jamais de `catch` qui inspecte
  * `error.response.status` à la main dans un composant. Les contrats exacts
- * (401 "Jeton invalide ou expire.", 423 "Compte temporairement verrouille...",
- * 422 {message, errors}) viennent d'une lecture directe d'AuthController.php /
+ * (401 "Jeton invalide ou expire.", 422 {message, errors}) viennent d'une
+ * lecture directe d'AuthController.php /
  * AuthenticateApiToken.php le 2026-08-28 — voir Doc/frontend_architecture_structure.md.
  */
 export class ApiError extends Error {
@@ -32,6 +33,10 @@ export class ApiError extends Error {
   readonly kind: ApiErrorKind;
   readonly errors?: Record<string, string[]>;
   readonly retryAfterSeconds?: number;
+  /** Cas que l'écran traite à part, ex. `payment_exceeds_balance`. */
+  readonly code?: string;
+  /** Solde de la commande, avec le code `payment_exceeds_balance`. */
+  readonly balanceDue?: number;
 
   constructor(params: ApiErrorParams) {
     super(params.message);
@@ -40,6 +45,8 @@ export class ApiError extends Error {
     this.kind = params.kind;
     this.errors = params.errors;
     this.retryAfterSeconds = params.retryAfterSeconds;
+    this.code = params.code;
+    this.balanceDue = params.balanceDue;
   }
 
   /** Premier message de validation (422) pour un champ de formulaire donné. */
@@ -55,26 +62,27 @@ export class ApiError extends Error {
     const kind: ApiErrorKind =
       status === 401
         ? "unauthenticated"
-        : status === 423
-          ? "locked"
-          : status === 403
-            ? "forbidden"
-            : status === 404
-              ? "not_found"
-              : status === 422
-                ? "validation"
-                : status === 429
-                  ? "rate_limited"
-                  : status >= 500
-                    ? "server"
-                    : "unknown";
+        : status === 403
+          ? "forbidden"
+          : status === 404
+            ? "not_found"
+            : status === 422
+              ? "validation"
+              : status === 429
+                ? "rate_limited"
+                : status >= 500
+                  ? "server"
+                  : "unknown";
 
     return new ApiError({
       status,
       message,
       kind,
       errors: parsed.errors,
-      retryAfterSeconds: retryAfterHeader ? Number(retryAfterHeader) : undefined,
+      // Le corps d'abord : le navigateur cache l'en-tête d'un autre domaine que l'API n'expose pas.
+      retryAfterSeconds: parsed.retry_after ?? (retryAfterHeader ? Number(retryAfterHeader) : undefined),
+      code: parsed.code,
+      balanceDue: parsed.balance_due,
     });
   }
 

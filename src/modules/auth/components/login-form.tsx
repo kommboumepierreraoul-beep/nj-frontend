@@ -28,6 +28,7 @@ export function LoginForm({ withGoogle }: { withGoogle: boolean }) {
   const returnTo = useSearchParams().get("returnTo");
   const googleRedirect = useGoogleRedirect(returnTo);
   const user = useAuthStore((state) => state.user);
+  const sessionExpired = useAuthStore((state) => state.sessionExpired);
 
   // Vaut aussi pour un compte déjà connecté qui rouvre cette page.
   useEffect(() => {
@@ -46,6 +47,11 @@ export function LoginForm({ withGoogle }: { withGoogle: boolean }) {
 
   return (
     <div className="flex w-full flex-col gap-[18px]">
+      {sessionExpired && !login.error ? (
+        <p role="status" className="text-[13px] leading-[1.5] text-muted-foreground text-pretty">
+          {translate("login.sessionExpired")}
+        </p>
+      ) : null}
       <form className="flex flex-col gap-[18px]" onSubmit={handleSubmit((values) => login.mutate(values))} noValidate>
         <div className="flex flex-col gap-2">
           <label htmlFor="email" className="text-[12px] font-semibold tracking-[0.1em] text-muted-foreground">
@@ -106,6 +112,12 @@ export function LoginForm({ withGoogle }: { withGoogle: boolean }) {
           </div>
           {errors.password && <p className="text-[12.5px] text-destructive">{errors.password.message}</p>}
         </div>
+
+        {serverError?.kind === "rate_limited" ? (
+          <p role="alert" className="text-[12.5px] leading-[1.5] text-destructive text-pretty">
+            {serverError.message}
+          </p>
+        ) : null}
 
         <button
           type="submit"

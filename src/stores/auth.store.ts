@@ -16,6 +16,8 @@ interface AuthState {
   hasHydrated: boolean;
   /** Déconnexion demandée (et non session expirée) : on ne revient pas à la page quittée. */
   signedOut: boolean;
+  /** Session fermée par l'API (30 jours écoulés, jeton révoqué) : la page de connexion l'explique. */
+  sessionExpired: boolean;
 
   setSession: (user: ApiUser, token: string) => void;
   setUser: (user: ApiUser) => void;
@@ -46,14 +48,15 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       hasHydrated: false,
       signedOut: false,
+      sessionExpired: false,
 
-      setSession: (user, token) => set({ user: withOrganization(user), token, isAuthenticated: true, signedOut: false }),
+      setSession: (user, token) => set({ user: withOrganization(user), token, isAuthenticated: true, signedOut: false, sessionExpired: false }),
       setUser: (user) => set({ user: withOrganization(user, get().user?.organization?.id) }),
       selectOrganization: (organizationId) => {
         const user = get().user;
         if (user) set({ user: withOrganization(user, organizationId) });
       },
-      clearSession: (signedOut = false) => set({ user: null, token: null, isAuthenticated: false, signedOut }),
+      clearSession: (signedOut = false) => set({ user: null, token: null, isAuthenticated: false, signedOut, sessionExpired: !signedOut }),
       setHasHydrated: (value) => set({ hasHydrated: value }),
       hasPermission: (code) => checkPermission(get().user, code),
     }),
