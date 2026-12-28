@@ -271,6 +271,8 @@ function ComparativeProforma({ salesOrder }: { salesOrder: SalesOrder }) {
           </div>
         ) : null}
 
+        {/* Le pré-remplissage remplace tout le formulaire : rien ne se saisit avant son arrivée. */}
+        <fieldset disabled={defaultsQuery.isLoading} className="min-w-0 space-y-5">
         {ranks.map((rank) => (
           <FormSection key={rank} title={OFFER_RANK_LABELS[rank]} cols={1}>
             <FormField label={translate("field.pointsForts")} htmlFor={`${rank}_points_forts`}>
@@ -299,6 +301,7 @@ function ComparativeProforma({ salesOrder }: { salesOrder: SalesOrder }) {
             <Textarea id="douane_livraison" {...register("douane_livraison")} rows={2} />
           </FormField>
         </FormSection>
+        </fieldset>
     </Layout>
   );
 }
