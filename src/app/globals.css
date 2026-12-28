@@ -518,7 +518,7 @@ section.watermark::before {
   --nj-muted-foreground: #b8b8b8;
   --nj-text-tertiary: #b8b8b8;
   --nj-text-quaternary: #b8b8b8;
-  --nj-destructive: #f08a8a;
+  --nj-destructive: #f49a9a;
 }
 /* Le jaune seul ne se voit pas assez autour d'un champ blanc. */
 .nj-auth :focus-visible {
