@@ -267,6 +267,7 @@ function ClientsPageContent() {
         onOpenChange={setImportOpen}
         title={translate("page.clients.importTitle")}
         entityLabel={translate("t.clientS")}
+        note={translate("client.commissionNotImported")}
         columns={CLIENT_IMPORT_COLUMNS}
         templateName="modele-import-clients"
         createOne={makeImportClientRow(categoriesQuery.data ?? [])}

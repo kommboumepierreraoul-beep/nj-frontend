@@ -1,4 +1,5 @@
 import type { CsvColumnSpec } from "@/lib/csv";
+import { translate } from "@/i18n/translate";
 import { productsApi } from "./api/products.api";
 import type { ProductCategory, ProductFormValues } from "./types";
 
@@ -52,7 +53,7 @@ export function makeImportProductRow(categories: ProductCategory[]) {
     const categoryId = values.category ? byName.get(values.category.trim().toLowerCase()) : undefined;
 
     if (values.category && categoryId === undefined) {
-      throw new Error(`Catégorie « ${values.category} » introuvable.`);
+      throw new Error(translate("import.categoryNotFound", { x: values.category }));
     }
 
     const payload: ProductFormValues = {

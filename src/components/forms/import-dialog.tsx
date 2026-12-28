@@ -29,6 +29,7 @@ export function ImportDialog({
   onOpenChange,
   title,
   entityLabel,
+  note,
   columns,
   templateName,
   createOne,
@@ -39,6 +40,8 @@ export function ImportDialog({
   title: string;
   /** Ex. « produit(s) », pour les messages de résumé. */
   entityLabel: string;
+  /** Ce que le fichier ne permet pas de renseigner. */
+  note?: string;
   columns: CsvColumnSpec[];
   /** Nom du fichier modèle téléchargeable (sans extension). */
   templateName: string;
@@ -168,6 +171,7 @@ export function ImportDialog({
                   {c.required ? " " + translate("t.obligatoire") : ""}
                 </span>
               ))}
+              {note ? <p className="mt-1.5">{note}</p> : null}
             </div>
 
             {parseError ? <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">{parseError}</p> : null}

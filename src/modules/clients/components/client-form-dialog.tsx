@@ -24,6 +24,7 @@ import { CLIENT_STATUS_LABELS, CLIENT_TYPE_LABELS, CLIENT_LANGUAGE_LABELS, BILLI
 import { ClientPickerField } from "./client-picker-field";
 import type { Client } from "../types";
 import { clearedToNull } from "@/lib/form-values";
+import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 const helpEntries = () => [
@@ -109,6 +110,7 @@ export function ClientFormDialog({
   }, [open, client, reset]);
 
   const hasCustomCommission = watch("has_custom_commission");
+  const canSetCommission = usePermission("commission_rules.manage");
   const clientType = watch("client_type");
 
   function onSubmit(values: ClientSchema) {
@@ -300,11 +302,16 @@ export function ClientFormDialog({
               </FormField>
               <div className="flex items-center justify-between rounded-[10px] border border-border px-3 py-2.5 sm:col-span-2">
                 <Label htmlFor="has_custom_commission">{translate("t.commissionDerogatoire")}</Label>
-                <Switch id="has_custom_commission" checked={hasCustomCommission} onCheckedChange={(value) => setValue("has_custom_commission", value)} />
+                <Switch id="has_custom_commission" checked={hasCustomCommission} disabled={!canSetCommission} aria-describedby={canSetCommission ? undefined : "commission_help"} onCheckedChange={(value) => setValue("has_custom_commission", value)} />
               </div>
+              {canSetCommission ? null : (
+                <p id="commission_help" className="text-xs text-muted-foreground sm:col-span-2">
+                  {translate("client.commissionOwnerOnly")}
+                </p>
+              )}
               {hasCustomCommission ? (
                 <FormField label={translate("field.tauxForfaitDerogatoire")} htmlFor="custom_commission_rate" required error={errors.custom_commission_rate?.message} span={2}>
-                  <Input id="custom_commission_rate" type="number" step="0.01" min={0} max={100} {...register("custom_commission_rate")} />
+                  <Input id="custom_commission_rate" type="number" step="0.01" min={0} max={100} readOnly={!canSetCommission} className="read-only:cursor-default read-only:bg-background read-only:text-muted-foreground" {...register("custom_commission_rate")} />
                 </FormField>
               ) : null}
             </FormSection>

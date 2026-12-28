@@ -1,4 +1,5 @@
 import type { CsvColumnSpec } from "@/lib/csv";
+import { translate } from "@/i18n/translate";
 import { clientsApi } from "./api/clients.api";
 import type { ClientCategory, ClientFormValues } from "./types";
 
@@ -39,7 +40,7 @@ export function makeImportClientRow(categories: ClientCategory[]) {
   return async function importClientRow(values: Record<string, string>): Promise<void> {
     const categoryId = values.category ? byLabel.get(values.category.trim().toLowerCase()) : undefined;
     if (values.category && categoryId === undefined) {
-      throw new Error(`Catégorie « ${values.category} » introuvable.`);
+      throw new Error(translate("import.categoryNotFound", { x: values.category }));
     }
 
     const payload: ClientFormValues = {
