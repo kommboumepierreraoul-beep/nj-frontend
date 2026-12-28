@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,8 @@ import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-fo
 import { salesOrderUpdateSchema, type SalesOrderUpdateSchema } from "../schemas/sales-order-update.schema";
 import { useUpdateSalesOrder } from "../hooks/use-sales-order-mutations";
 import { TRANSPORT_MODE_LABELS } from "../badges";
+import { areAmountsLocked } from "../utils";
+import { OrderEditEstimateBar } from "./order-estimate-bar";
 import type { SalesOrder } from "../types";
 import { applyApiErrors } from "@/lib/http/form-errors";
 import { clearedToNull } from "@/lib/form-values";
@@ -39,6 +41,8 @@ export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open:
     resolver: zodResolver(salesOrderUpdateSchema),
     defaultValues: {},
   });
+
+  const [taxRate, billingMode] = useWatch({ control, name: ["tax_rate", "billing_mode"] });
 
   useEffect(() => {
     if (!open) return;
@@ -159,6 +163,7 @@ export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open:
               <Textarea id="internal_notes" {...register("internal_notes")} rows={2} />
             </FormField>
           </div>
+          {areAmountsLocked(salesOrder) ? null : <OrderEditEstimateBar order={salesOrder} taxRate={taxRate} billingMode={billingMode} />}
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={mutation.isPending}>{translate("action.save")}</Button>

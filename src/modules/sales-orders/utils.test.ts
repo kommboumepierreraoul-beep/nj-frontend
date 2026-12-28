@@ -15,8 +15,9 @@ test("statuts suivants et verrou des montants", () => {
   assert.deepEqual(nextStatuses({ status: "CONFIRMEE", type: "MULTI_PRODUITS" }), ["EXPEDIEE", "ANNULEE"]);
   assert.deepEqual(nextStatuses({ status: "CONFIRMEE", type: "PRESTATION_SERVICE" }), ["LIVREE", "ANNULEE"]);
   assert.deepEqual(nextStatuses({ status: "LIVREE", type: "MULTI_PRODUITS" }), []);
-  assert.equal(areAmountsLocked({ payments: [{ is_voided: true }] }), false);
-  assert.equal(areAmountsLocked({ payments: [{ is_voided: true }, { is_voided: false }] }), true);
+  assert.equal(areAmountsLocked({ status: "CONFIRMEE", payments: [{ is_voided: true }] }), false);
+  assert.equal(areAmountsLocked({ status: "CONFIRMEE", payments: [{ is_voided: true }, { is_voided: false }] }), true);
+  assert.equal(areAmountsLocked({ status: "LIVREE", payments: [] }), true);
 });
 
 test("encaissé net : remboursements déduits, mouvements annulés exclus", () => {

@@ -10,6 +10,7 @@ import { FormSection } from "@/components/forms/form-section";
 import { DialogFormFooter, DialogFormHeader } from "@/components/forms/dialog-form-chrome";
 import { salesOrderItemsSchema, type SalesOrderItemSchema, type SalesOrderItemsSchema } from "../schemas/sales-order-item.schema";
 import { useCreateSalesOrderItem, useUpdateSalesOrderItem } from "../hooks/use-sales-order-items";
+import { ItemEstimateBar } from "./order-estimate-bar";
 import { SalesOrderItemFields } from "./sales-order-item-fields";
 import type { SalesOrder, SalesOrderItem } from "../types";
 import { applyApiErrors } from "@/lib/http/form-errors";
@@ -101,6 +102,7 @@ export function SalesOrderItemDialog({ open, onOpenChange, salesOrder, item }: {
                 </FormSection>
               ) : null}
             </div>
+            <ItemEstimateBar order={salesOrder} item={item} />
             <DialogFormFooter>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 {translate("action.cancel")}

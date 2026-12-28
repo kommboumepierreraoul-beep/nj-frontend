@@ -13,7 +13,7 @@ import { formatCurrency, formatNumber } from "@/lib/format";
 import { SalesOrderItemDialog } from "./sales-order-item-dialog";
 import { useDeleteSalesOrderItem, useUpdateSalesOrderItem } from "../hooks/use-sales-order-items";
 import { OFFER_RANK_LABELS } from "../badges";
-import { areAmountsLocked, lineMargin } from "../utils";
+import { areAmountsLocked, lineMargin, sortedItems } from "../utils";
 import type { SalesOrder, SalesOrderItem } from "../types";
 import { translate } from "@/i18n/translate";
 
@@ -25,11 +25,11 @@ export function SalesOrderItemsTab({ salesOrder }: { salesOrder: SalesOrder }) {
   const [editing, setEditing] = useState<SalesOrderItem | null>(null);
   const [toDelete, setToDelete] = useState<SalesOrderItem | null>(null);
 
-  const items = [...(salesOrder.items ?? [])].sort((a, b) => a.sort_order - b.sort_order || a.id.localeCompare(b.id));
+  const items = sortedItems(salesOrder);
   const isComparison = salesOrder.type === "PRODUIT_UNIQUE_MULTI_CHOIX";
   const maxOffers = useCompanySettings().data?.max_comparison_offers;
   const isLocked = areAmountsLocked(salesOrder);
-  const canEdit = canManage && !isLocked && salesOrder.status !== "ANNULEE";
+  const canEdit = canManage && !isLocked;
   const currencyCode = salesOrder.currency.code;
   const optionOf = (item: SalesOrderItem) => salesOrder.option_amounts?.find((option) => option.item_id === item.id);
 
@@ -114,7 +114,7 @@ export function SalesOrderItemsTab({ salesOrder }: { salesOrder: SalesOrder }) {
   ];
 
   const hint = isLocked
-    ? translate("t.montantsFigesUnPaiementEstEnregistre")
+    ? translate(salesOrder.status === "LIVREE" || salesOrder.status === "ANNULEE" ? "order.amountsClosed" : "t.montantsFigesUnPaiementEstEnregistre")
     : isComparison
       ? maxOffers && translate("offers.max", { max: maxOffers })
       : translate("t.touteModificationRecalculeLesTotaux");

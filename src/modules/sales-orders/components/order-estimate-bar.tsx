@@ -10,20 +10,74 @@ import { formatCurrency, formatPercent, toNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { translate } from "@/i18n/translate";
 import { estimateOrder, type EstimateContext, type EstimateLine } from "../estimate";
+import type { SalesOrderItemsSchema } from "../schemas/sales-order-item.schema";
 import type { SalesOrderSchema } from "../schemas/sales-order.schema";
+import type { SalesOrder, SalesOrderItem } from "../types";
+import { isChoicePending, sortedItems } from "../utils";
 
-/** Montants de la commande pendant la saisie ; « — » quand une donnée manque pour les calculer. À placer dans le `FormProvider` de la commande. */
+/** Commande en cours de création. À placer dans son `FormProvider`. */
 export function OrderEstimateBar() {
   const { control } = useFormContext<SalesOrderSchema>();
   const values = useWatch({ control });
+  const settings = useCompanySettings().data;
+
+  return (
+    <EstimateBar
+      lines={(values.items ?? []) as EstimateLine[]}
+      byOffer={values.type === "PRODUIT_UNIQUE_MULTI_CHOIX"}
+      currencyId={values.currency_id}
+      clientId={values.client_id}
+      discount={values.discount_amount}
+      // Champ vidé : l'API applique le taux par défaut de l'agence.
+      taxRate={toNumber(values.tax_rate) ?? settings?.default_tax_rate}
+    />
+  );
+}
+
+/** Ligne ou offre d'une commande existante, ajoutée ou modifiée. À placer dans le `FormProvider` de la ligne. */
+export function ItemEstimateBar({ order, item }: { order: SalesOrder; item: SalesOrderItem | null }) {
+  const { control } = useFormContext<SalesOrderItemsSchema>();
+  const edited = useWatch({ control }).items?.[0] as EstimateLine;
+  const byOffer = order.type === "PRODUIT_UNIQUE_MULTI_CHOIX";
+  const others = sortedItems(order).filter((line) => byOffer || line.is_selected || line.id === item?.id);
+  const lines = item ? others.map((line) => (line.id === item.id ? edited : line)) : [...others, edited];
+
+  return <EstimateBar lines={lines} byOffer={byOffer} currencyId={order.currency.id} clientId={order.client.id} discount={order.discount_amount} taxRate={order.tax_rate} />;
+}
+
+/** TVA ou mode de facturation d'une commande existante : la commission reste celle déjà figée. */
+export function OrderEditEstimateBar({ order, taxRate, billingMode }: { order: SalesOrder; taxRate: EstimateContext["taxRate"]; billingMode?: string }) {
+  const choicePending = isChoicePending(order);
+  return (
+    <EstimateBar
+      lines={sortedItems(order).filter((line) => choicePending || line.is_selected)}
+      byOffer={choicePending}
+      currencyId={order.currency.id}
+      clientId={order.client.id}
+      discount={order.discount_amount}
+      taxRate={taxRate}
+      commission={choicePending ? undefined : order.commission_amount}
+      billingMode={billingMode}
+    />
+  );
+}
+
+/** Montants pendant la saisie ; « — » quand une donnée manque pour les calculer. */
+function EstimateBar({
+  lines,
+  byOffer,
+  currencyId,
+  clientId,
+  billingMode,
+  ...amounts
+}: { lines: EstimateLine[]; byOffer: boolean; currencyId?: string; clientId?: string; billingMode?: string } & Pick<EstimateContext, "discount" | "taxRate" | "commission">) {
   const currencies = useCurrencies().data;
   const baseId = useAuthStore((state) => state.user?.organization?.default_currency_id) ?? undefined;
-  const client = useClient(values.client_id ?? "").data;
+  const client = useClient(clientId ?? "").data;
   const rules = useCommissionRules().data;
-  const settings = useCompanySettings().data;
-  const quote = usePurchaseQuote(values.currency_id, baseId);
+  const quote = usePurchaseQuote(currencyId, baseId);
 
-  const currency = currencies?.find((entry) => entry.id === values.currency_id);
+  const currency = currencies?.find((entry) => entry.id === currencyId);
   if (!currency) return null;
 
   const context: EstimateContext = {
@@ -32,16 +86,13 @@ export function OrderEstimateBar() {
     rateToBase: toNumber(quote.data?.market_rate) ?? undefined,
     client,
     rules,
-    discount: values.discount_amount,
-    // Champ vidé : l'API applique le taux par défaut de l'agence.
-    taxRate: toNumber(values.tax_rate) ?? settings?.default_tax_rate,
+    ...amounts,
   };
-  const lines = (values.items ?? []) as EstimateLine[];
   const money = (amount: number | null) => (amount === null ? "—" : formatCurrency(amount, currency.code));
 
   return (
     <div role="group" aria-label={translate("estimate.title")} className="shrink-0 bg-sidebar px-6 py-3 text-sidebar-foreground">
-      {values.type === "PRODUIT_UNIQUE_MULTI_CHOIX" ? (
+      {byOffer ? (
         <div role="region" aria-label={translate("section.offres")} tabIndex={0} className="flex gap-5 overflow-x-auto">
           {lines.map((line, index) => {
             const offer = estimateOrder([line], context);
@@ -55,7 +106,7 @@ export function OrderEstimateBar() {
           })}
         </div>
       ) : (
-        <OrderFigures estimate={estimateOrder(lines, context)} money={money} included={client?.billing_mode === "PRIX_GLOBAL"} />
+        <OrderFigures estimate={estimateOrder(lines, context)} money={money} included={(billingMode ?? client?.billing_mode) === "PRIX_GLOBAL"} />
       )}
       <p className="mt-1.5 text-[11px] text-sidebar-flyout-child">{translate("estimate.note")}</p>
     </div>

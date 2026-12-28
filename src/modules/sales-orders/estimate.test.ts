@@ -53,4 +53,7 @@ test("estimation : commission propre du client, et rien d'affiché quand une don
   assert.deepEqual(figures(estimateOrder([{ ...line, purchase_unit_price: "" }], context)), [500000, 50000, 550000, null]);
   assert.deepEqual(figures(estimateOrder([{ ...line, purchase_currency_id: "cny" }], context)), [500000, 50000, 550000, null]);
   assert.deepEqual(figures(estimateOrder([line], { ...context, discount: 500001 })), [500000, 50000, null, null]);
+
+  // Commande existante : la commission figée ne dépend plus des règles.
+  assert.deepEqual(figures(estimateOrder([line], { ...context, rules: undefined, commission: "10000.00", taxRate: 20 })), [500000, 10000, 612000, 210000]);
 });

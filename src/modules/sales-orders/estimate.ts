@@ -9,7 +9,7 @@ export interface EstimateLine {
   unit_price?: Amount;
   discount_amount?: Amount;
   purchase_unit_price?: Amount;
-  purchase_currency_id?: string;
+  purchase_currency_id?: string | null;
   purchase_exchange_rate?: Amount;
 }
 
@@ -24,6 +24,8 @@ export interface EstimateContext {
   rules?: CommissionRule[];
   discount: Amount;
   taxRate: Amount;
+  /** Commission déjà figée sur la commande ; absente, elle se calcule. */
+  commission?: Amount;
 }
 
 export interface Estimate {
@@ -81,7 +83,7 @@ export function estimateOrder(lines: EstimateLine[], context: EstimateContext): 
   const subtotals = lines.map((line) => round(number(line.quantity) * roundMoney(number(line.unit_price), null) - round(number(line.discount_amount))));
   const subtotal = round(subtotals.reduce((sum, value) => sum + value, 0));
   const discount = round(number(context.discount));
-  const commission = commissionFor(subtotal, context);
+  const commission = context.commission === undefined ? commissionFor(subtotal, context) : { amount: number(context.commission), rate: null };
 
   // L'API refuse une remise supérieure aux montants : aucun total à annoncer.
   const refused = subtotals.some((value) => value < 0) || (subtotal > 0 && discount > subtotal);

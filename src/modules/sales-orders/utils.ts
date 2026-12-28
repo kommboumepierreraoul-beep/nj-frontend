@@ -1,4 +1,4 @@
-import type { SalesOrder, SalesOrderStatus } from "./types";
+import type { SalesOrder, SalesOrderItem, SalesOrderStatus } from "./types";
 
 const NEXT_STATUSES: Record<SalesOrderStatus, SalesOrderStatus[]> = {
   BROUILLON: ["PROFORMA_ENVOYEE", "ANNULEE"],
@@ -15,9 +15,13 @@ export function nextStatuses(order: Pick<SalesOrder, "status" | "type">): SalesO
   return NEXT_STATUSES[order.status];
 }
 
-/** Dès qu'un paiement est actif, l'API refuse toute modification des montants. */
-export function areAmountsLocked(order: Pick<SalesOrder, "payments">): boolean {
-  return (order.payments ?? []).some((payment) => !payment.is_voided);
+/** Commande terminée ou paiement actif : l'API refuse toute modification des montants. */
+export function areAmountsLocked(order: Pick<SalesOrder, "status" | "payments">): boolean {
+  return order.status === "LIVREE" || order.status === "ANNULEE" || (order.payments ?? []).some((payment) => !payment.is_voided);
+}
+
+export function sortedItems(order: Pick<SalesOrder, "items">): SalesOrderItem[] {
+  return [...(order.items ?? [])].sort((a, b) => a.sort_order - b.sort_order || a.id.localeCompare(b.id));
 }
 
 /** Encaissements moins remboursements, mouvements annulés exclus. */
