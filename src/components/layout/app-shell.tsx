@@ -32,7 +32,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
-  const [whatsNewSignal, setWhatsNewSignal] = useState(0);
   const pathname = usePathname();
   const isPlatform = useAuthStore((state) => state.user?.is_platform_admin ?? false);
 
@@ -84,7 +83,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             onOpenMobileMenu={() => setMobileOpen(true)}
             onOpenSearch={() => setSearchOpen(true)}
             onOpenGuide={() => setGuideOpen(true)}
-            onOpenWhatsNew={() => setWhatsNewSignal((n) => n + 1)}
           />
         </div>
         <main className="watermark relative isolate min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6">
@@ -98,7 +96,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <>
       <GlobalSearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
       <GuidePanel open={guideOpen} onOpenChange={setGuideOpen} sections={resolvePageGuide(pathname)} />
-      <WhatsNewModal openSignal={whatsNewSignal} />
+      <WhatsNewModal />
       <TourHost />
         </>
       )}

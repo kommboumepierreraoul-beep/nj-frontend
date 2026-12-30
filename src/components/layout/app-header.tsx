@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, HelpCircle, LogOut, Menu, Moon, Search, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
+import { ChevronDown, HelpCircle, LogOut, Menu, Moon, Search, ShieldCheck, Sun, X } from "lucide-react";
 import { useAuthStore } from "@/stores/auth.store";
 import { useUiStore } from "@/stores/ui.store";
 import { useLocale, useT } from "@/i18n";
 import { useLogout } from "@/modules/auth/hooks/use-logout";
-import { useHasUnseenWhatsNew } from "@/components/onboarding/whats-new-modal";
 import { NotificationBell } from "@/modules/notifications/components/notification-bell";
 import { Avatar } from "@/components/data-display/avatar";
 import { InfoItem } from "@/components/data-display/summary-card";
@@ -37,7 +36,6 @@ interface AppHeaderProps {
   onOpenMobileMenu: () => void;
   onOpenSearch: () => void;
   onOpenGuide: () => void;
-  onOpenWhatsNew: () => void;
 }
 
 /**
@@ -58,7 +56,7 @@ interface AppHeaderProps {
  * Icônes lucide-react (sur demande explicite) ; bouton de menu mobile ajouté
  * pour la version responsive (absent du template, mockup desktop fixe).
  */
-export function AppHeader({ onOpenMobileMenu, onOpenSearch, onOpenGuide, onOpenWhatsNew }: AppHeaderProps) {
+export function AppHeader({ onOpenMobileMenu, onOpenSearch, onOpenGuide }: AppHeaderProps) {
   const user = useAuthStore((state) => state.user);
   const logout = useLogout();
   const router = useRouter();
@@ -66,7 +64,6 @@ export function AppHeader({ onOpenMobileMenu, onOpenSearch, onOpenGuide, onOpenW
   const { locale, setLocale } = useLocale();
   const theme = useUiStore((state) => state.theme);
   const toggleTheme = useUiStore((state) => state.toggleTheme);
-  const hasUnseenWhatsNew = useHasUnseenWhatsNew();
   const [profileOpen, setProfileOpen] = useState(false);
 
   const fullName = user?.full_name || user?.name || "Utilisateur";
@@ -112,17 +109,6 @@ export function AppHeader({ onOpenMobileMenu, onOpenSearch, onOpenGuide, onOpenW
             {isPlatform ? null : (
             <>
             <NotificationBell />
-            <button
-              type="button"
-              onClick={onOpenWhatsNew}
-              title={t("whatsNew.badge")}
-              className="relative flex h-8 w-8 items-center justify-center rounded-full text-sidebar-label hover:bg-sidebar-hover"
-            >
-              <Sparkles className="h-[18px] w-[18px]" />
-              {hasUnseenWhatsNew ? (
-                <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-accent ring-2 ring-sidebar" />
-              ) : null}
-            </button>
             <button
               type="button"
               onClick={onOpenGuide}

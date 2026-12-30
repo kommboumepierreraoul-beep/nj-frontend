@@ -23,12 +23,8 @@ function markSeen() {
   }
 }
 
-/**
- * Une seule instance, montée par `AppShell`. S'ouvre :
- *  - toute seule à la première visite (`localStorage[nj.whatsNew] !== WHATS_NEW_RELEASE`) ;
- *  - à la demande quand `openSignal` change (bouton « Nouveautés » de l'en-tête).
- */
-export function WhatsNewModal({ openSignal = 0 }: { openSignal?: number } = {}) {
+/** Une seule instance, montée par `AppShell`. S'ouvre seule à la première visite de chaque version (`localStorage[nj.whatsNew]`). */
+export function WhatsNewModal() {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
 
@@ -37,16 +33,6 @@ export function WhatsNewModal({ openSignal = 0 }: { openSignal?: number } = {}) 
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (readSeen() !== WHATS_NEW_RELEASE) setOpen(true);
   }, []);
-
-  // Rouverture explicite depuis l'en-tête (openSignal incrémenté à chaque clic).
-  const [lastSignal, setLastSignal] = useState(0);
-  if (openSignal !== lastSignal) {
-    setLastSignal(openSignal);
-    if (openSignal > 0) {
-      setStep(0);
-      setOpen(true);
-    }
-  }
 
   const close = useCallback(() => {
     markSeen();
@@ -165,14 +151,4 @@ export function WhatsNewModal({ openSignal = 0 }: { openSignal?: number } = {}) 
       </DialogContent>
     </Dialog>
   );
-}
-
-/** `true` s'il existe des nouveautés non encore vues sur cet appareil. */
-export function useHasUnseenWhatsNew(): boolean {
-  const [unseen, setUnseen] = useState(false);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setUnseen(readSeen() !== WHATS_NEW_RELEASE);
-  }, []);
-  return unseen;
 }

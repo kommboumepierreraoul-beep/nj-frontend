@@ -85,6 +85,7 @@ export interface SessionItem {
   name: string;
   is_current: boolean;
   last_used_at: string | null;
+  ip_address: string | null;
   expires_at: string | null;
   created_at: string;
 }
