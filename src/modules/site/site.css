@@ -1529,6 +1529,177 @@ html:has(#site-menu:popover-open) {
     }
   }
 }
+/* Questions. */
+.site .faq {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 22px 72px;
+  display: grid;
+  & details {
+    interpolate-size: allow-keywords;
+    border-bottom: 1px solid var(--line);
+  }
+  & details:first-child {
+    border-top: 1px solid var(--line);
+  }
+  & details::details-content {
+    height: 0;
+    transition: height .25s var(--ease),content-visibility .25s allow-discrete;
+    overflow: hidden;
+  }
+  & details[open]::details-content {
+    height: auto;
+  }
+  & summary {
+    cursor: pointer;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    min-height: 64px;
+    padding: 12px 0;
+    font-size: 18px;
+    font-weight: 640;
+    list-style: none;
+    display: flex;
+  }
+  & summary::-webkit-details-marker {
+    display: none;
+  }
+  & summary svg {
+    border-radius: 99px;
+    flex: none;
+    padding: 3px;
+    transition: transform .2s, background-color .15s, color .15s;
+  }
+  & summary:hover svg {
+    background: var(--y);
+    color: #111;
+  }
+  & details[open] summary svg {
+    transform: rotate(45deg);
+  }
+  & details p {
+    max-width: 66ch;
+    color: var(--soft);
+    padding: 0 40px 22px 0;
+  }
+}
+/* Demande de démo : bande noire dans les deux thèmes. */
+.site .request {
+  color: #fff;
+  background: #111;
+  border-top: 1px solid #38383c;
+  & > .wrap {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: 40px 80px;
+    padding: 84px 0;
+    display: grid;
+  }
+  & .lead {
+    color: #c9c9ce;
+    margin-top: 16px;
+  }
+  & form {
+    color: #111;
+    background: #fff;
+    border-radius: 10px;
+    padding: 26px 28px 28px;
+  }
+  & legend {
+    margin-bottom: 12px;
+    font-size: 18px;
+    font-weight: 680;
+    line-height: 1.3;
+  }
+  & .choices {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 20px;
+    display: grid;
+  }
+  & .choices label {
+    cursor: pointer;
+    align-items: center;
+    gap: 11px;
+    min-height: 44px;
+    font-size: 16px;
+    font-weight: 520;
+    display: flex;
+  }
+  & .choices input {
+    appearance: none;
+    cursor: pointer;
+    border: 1.5px solid #6b6c72;
+    border-radius: 5px;
+    flex: none;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    transition: background-color .15s;
+    display: grid;
+  }
+  & .choices label:hover input {
+    background: #fff6cc;
+    border-color: #111;
+  }
+  & .choices input:checked {
+    background: var(--y);
+    border-color: #111;
+  }
+  & .choices input:checked:after {
+    content: "";
+    border: 0 solid #111;
+    border-width: 0 0 2.5px 2.5px;
+    width: 11px;
+    height: 6px;
+    transform: rotate(-45deg) translate(1px, -1px);
+  }
+  & .message {
+    white-space: pre-line;
+    background: #f6f6f7;
+    border-radius: 8px;
+    margin-top: 14px;
+    padding: 14px 16px;
+    font-size: 15.5px;
+  }
+  & .actions {
+    margin-top: 18px;
+  }
+  & form :focus-visible {
+    outline-color: #111;
+  }
+  & .btn.line {
+    background: #fff;
+    box-shadow: inset 0 0 0 1px #8c8d93;
+  }
+  & .btn.line:hover {
+    color: #fff;
+    background: #111;
+  }
+}
+@media (width <= 860px) {
+  .site .faq {
+    grid-template-columns: minmax(0, 1fr);
+    & details p {
+      padding-right: 0;
+    }
+  }
+  .site .request {
+    & > .wrap {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 64px 0;
+    }
+    & form {
+      padding: 22px 18px;
+    }
+    & .choices {
+      grid-template-columns: 1fr;
+    }
+    & .btn {
+      width: 100%;
+    }
+  }
+}
 /* Pied de page. */
 .site .foot {
   color: #c9c9ce;

@@ -11,6 +11,8 @@ import { useReveal } from "../motion";
 import { HeroScreen } from "./hero-screen";
 import { JourneySection } from "./journey-section";
 import { PaymentsSection } from "./payments-section";
+import { QuestionsSection } from "./questions-section";
+import { RequestSection } from "./request-section";
 import { SiteFooter } from "./site-footer";
 import { HomeHeader } from "./site-header";
 import { TryDemoLink } from "./try-demo-link";
@@ -102,6 +104,8 @@ export function SiteScreen() {
           <DocumentsSection />
           <JourneySection />
           <PaymentsSection />
+          <QuestionsSection />
+          <RequestSection />
         </main>
         <SiteFooter home />
       </div>
