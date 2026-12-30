@@ -1,13 +1,11 @@
 import { z } from "zod";
-
-/** Même règle que l'API : indicatif puis numéro, « + », « 00 », espaces et ponctuation acceptés. */
-const isWhatsAppNumber = (value: string) => /^[1-9]\d{7,14}$/.test(value.replace(/[\s().-]/g, "").replace(/^(\+|00)/, ""));
+import { isPhone } from "@/lib/phone";
 
 export const organizationSchema = z.object({
   name: z.string().min(1, "t.leNomEstObligatoire").max(255),
   document_prefix: z.string().regex(/^[A-Z0-9]{1,10}$/, "t.1A10LettresMajusculesOuChiffres"),
   default_currency_id: z.string({ message: "t.laDeviseEstRequise" }).uuid({ message: "t.laDeviseEstRequise" }),
-  whatsapp_sender_number: z.string().refine((value) => !value.trim() || isWhatsAppNumber(value), "platform.whatsappInvalid"),
+  whatsapp_sender_number: z.string().refine((value) => !value || isPhone(value), "phone.invalid"),
 });
 
 export const newOrganizationSchema = organizationSchema.extend({

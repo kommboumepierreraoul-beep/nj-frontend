@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FormField, FormSection } from "@/components/forms/form-section";
+import { PhoneField } from "@/components/forms/phone-field";
 import { DialogFormFooter, DialogFormHeader } from "@/components/forms/dialog-form-chrome";
 import { usePlatformCurrencies } from "../hooks/use-platform-currencies";
 import { newOrganizationSchema, type NewOrganizationSchema } from "../schemas/organization.schema";
@@ -41,7 +42,7 @@ export function OrganizationFormDialog({ open, onOpenChange, organization }: { o
 
   function onSubmit(values: NewOrganizationSchema) {
     const { name, document_prefix, default_currency_id, owner_name, owner_email } = values;
-    const fields = { name, document_prefix, default_currency_id, whatsapp_sender_number: values.whatsapp_sender_number.trim() || null };
+    const fields = { name, document_prefix, default_currency_id, whatsapp_sender_number: values.whatsapp_sender_number.replace("+", "") || null };
     mutation.mutate(organization ? { id: organization.id, values: fields } : { values: { ...fields, owner_name, owner_email } }, { onSuccess: () => onOpenChange(false), onError: (error) => applyApiErrors(error, setError) });
   }
 
@@ -79,8 +80,15 @@ export function OrganizationFormDialog({ open, onOpenChange, organization }: { o
                 />
               </FormField>
               <FormField label={translate("platform.whatsappSender")} htmlFor="whatsapp_sender_number" error={errors.whatsapp_sender_number?.message} span={2}>
-                <Input id="whatsapp_sender_number" type="tel" placeholder="+237 6 00 00 00 00" aria-describedby="whatsapp_sender_help" {...register("whatsapp_sender_number")} />
-                <p id="whatsapp_sender_help" className="text-xs text-muted-foreground">{translate("platform.whatsappSenderHelp")}</p>
+                <Controller
+                  control={control}
+                  name="whatsapp_sender_number"
+                  defaultValue=""
+                  render={({ field: { value, onChange, onBlur, ref } }) => (
+                    <PhoneField id="whatsapp_sender_number" value={value} onChange={onChange} onBlur={onBlur} ref={ref} invalid={Boolean(errors.whatsapp_sender_number)} />
+                  )}
+                />
+                <p className="text-xs text-muted-foreground">{translate("platform.whatsappSenderHelp")}</p>
               </FormField>
             </FormSection>
             {organization ? null : (

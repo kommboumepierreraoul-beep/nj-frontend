@@ -20,7 +20,7 @@ export function toNumber(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-function intlLocale(): string {
+export function intlLocale(): string {
   return getActiveLocale() === "en" ? "en-US" : "fr-FR";
 }
 

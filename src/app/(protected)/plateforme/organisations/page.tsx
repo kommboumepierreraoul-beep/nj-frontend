@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Pencil, Power } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -9,12 +10,14 @@ import { ListPageActions } from "@/components/data-display/list-page-actions";
 import { DataTable, type DataTableColumn } from "@/components/data-display/data-table";
 import { RowActionButton, RowActions } from "@/components/data-display/row-actions";
 import { ConfirmDialog } from "@/components/forms/confirm-dialog";
-import { OrganizationFormDialog } from "@/modules/platform/components/organization-form-dialog";
 import { useOrganizations, useSaveOrganization } from "@/modules/platform/hooks/use-organizations";
 import type { Organization } from "@/modules/platform/types";
 import { routes } from "@/config/routes";
 import { formatDate, formatNumber, formatRelativeTime } from "@/lib/format";
 import { translate } from "@/i18n/translate";
+
+// Les règles des numéros par pays pèsent lourd : chargées à l'ouverture du formulaire.
+const OrganizationFormDialog = dynamic(() => import("@/modules/platform/components/organization-form-dialog").then((module) => module.OrganizationFormDialog));
 
 /** Réservé aux administrateurs de la plateforme ; l'API refuse les autres. */
 export default function OrganizationsPage() {
@@ -84,7 +87,7 @@ export default function OrganizationsPage() {
         onRowClick={(row) => router.push(routes.platform.organizationDetail(row.id))}
         emptyTitle={translate("page.organizations.empty")}
       />
-      <OrganizationFormDialog open={formOpen} onOpenChange={setFormOpen} organization={editing} />
+      {formOpen ? <OrganizationFormDialog open onOpenChange={setFormOpen} organization={editing} /> : null}
       <ConfirmDialog
         open={Boolean(toToggle)}
         onOpenChange={(open) => !open && setToToggle(null)}

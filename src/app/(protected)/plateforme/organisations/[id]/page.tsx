@@ -19,6 +19,7 @@ import { InvitationsSection } from "@/modules/users/components/invitations-secti
 import { ROLE_LABELS, ROLE_TONES, statusLabel, statusTone } from "@/modules/users/badges";
 import type { Member } from "@/modules/users/types";
 import { formatDate, formatDateTime, formatNumber } from "@/lib/format";
+import { formatInternational } from "@/lib/phone";
 import { routes } from "@/config/routes";
 import { translate } from "@/i18n/translate";
 
@@ -74,7 +75,7 @@ export default function PlatformOrganizationPage() {
         <InfoItem label={translate("nav.salesOrders")} value={formatNumber(organization.usage.sales_orders)} />
         <InfoItem label={translate("field.prefixeDesDocuments")} value={organization.document_prefix} />
         <InfoItem label={translate("ph.devise")} value={organization.default_currency_code} />
-        <InfoItem label={translate("platform.whatsappSender")} value={organization.whatsapp_sender_number ? `+${organization.whatsapp_sender_number}` : translate("platform.whatsappNone")} />
+        <InfoItem label={translate("platform.whatsappSender")} value={organization.whatsapp_sender_number ? formatInternational(organization.whatsapp_sender_number) : translate("platform.whatsappNone")} />
         <InfoItem label={translate("t.creeLe")} value={formatDate(organization.created_at)} />
         <InfoItem label={translate("col.lastLogin")} value={organization.last_login_at ? formatDateTime(organization.last_login_at) : translate("value.neverConnected")} />
       </section>
