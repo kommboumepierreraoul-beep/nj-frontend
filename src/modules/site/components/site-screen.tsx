@@ -15,6 +15,7 @@ import { TryDemoLink } from "./try-demo-link";
 
 // Rendues par le serveur, mais leur code arrive à part : le haut de page n'attend pas les règles du compte démo.
 const DemoSection = dynamic(() => import("./demo-section").then((module) => module.DemoSection));
+const DocumentsSection = dynamic(() => import("./documents-section").then((module) => module.DocumentsSection));
 
 const FACTS = ["languages", "currencies", "install"];
 const MODULES = [
@@ -96,6 +97,7 @@ export function SiteScreen() {
           </section>
 
           <DemoSection />
+          <DocumentsSection />
         </main>
         <SiteFooter home />
       </div>
