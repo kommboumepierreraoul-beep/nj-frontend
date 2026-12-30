@@ -16,6 +16,8 @@ interface RequestOptions extends Omit<RequestInit, "body"> {
 }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
+/** Une création peut envoyer un e-mail, avec plusieurs essais : abandonner avant la réponse annoncerait un échec à tort. */
+const CREATE_TIMEOUT_MS = 45_000;
 /** Les téléversements (pièces jointes, max 20 Mo — § 4.3) ont besoin de plus de marge que les appels JSON classiques. */
 const UPLOAD_TIMEOUT_MS = 60_000;
 
@@ -91,7 +93,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 export const apiClient = {
   get: <T>(path: string, options?: RequestOptions) => request<T>(path, { ...options, method: "GET" }),
   post: <T>(path: string, body?: unknown, options?: RequestOptions) =>
-    request<T>(path, { ...options, method: "POST", body }),
+    request<T>(path, { timeoutMs: CREATE_TIMEOUT_MS, ...options, method: "POST", body }),
   put: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     request<T>(path, { ...options, method: "PUT", body }),
   patch: <T>(path: string, body?: unknown, options?: RequestOptions) =>

@@ -8,14 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/data-display/page-header";
 import { ErrorState } from "@/components/data-display/error-state";
+import { ConfirmDialog } from "@/components/forms/confirm-dialog";
 import { InfoBanner } from "@/components/data-display/info-banner";
 import { InfoItem } from "@/components/data-display/summary-card";
 import { TableSection } from "@/components/data-display/table-section";
 import { DataTable, type DataTableColumn } from "@/components/data-display/data-table";
 import { OrganizationFormDialog } from "@/modules/platform/components/organization-form-dialog";
 import { InviteDialog } from "@/modules/platform/components/invite-dialog";
-import { useAddOwner, useOrganization } from "@/modules/platform/hooks/use-organizations";
-import { InvitationsSection } from "@/modules/users/components/invitations-section";
+import { useAddOwner, useOrganization, useResendOwnerAccess } from "@/modules/platform/hooks/use-organizations";
+import { InvitationsSection, ResendAccessButton } from "@/modules/users/components/invitations-section";
 import { ROLE_LABELS, ROLE_TONES, statusLabel, statusTone } from "@/modules/users/badges";
 import type { Member } from "@/modules/users/types";
 import { formatDate, formatDateTime, formatNumber } from "@/lib/format";
@@ -23,7 +24,7 @@ import { formatInternational } from "@/lib/phone";
 import { routes } from "@/config/routes";
 import { translate } from "@/i18n/translate";
 
-const columns = (): DataTableColumn<Member>[] => [
+const columns = (onResend: (email: string) => void): DataTableColumn<Member>[] => [
   {
     key: "name",
     header: translate("field.nomComplet"),
@@ -38,6 +39,13 @@ const columns = (): DataTableColumn<Member>[] => [
   { key: "role", header: translate("col.role"), render: (row) => <Badge tone={ROLE_TONES[row.role]}>{ROLE_LABELS[row.role]}</Badge> },
   { key: "status", header: translate("col.status"), render: (row) => <Badge tone={statusTone(row.is_active)}>{statusLabel(row.is_active)}</Badge> },
   { key: "last_login", header: translate("col.lastLogin"), render: (row) => (row.last_login_at ? formatDateTime(row.last_login_at) : translate("value.neverConnected")) },
+  {
+    key: "actions",
+    header: "",
+    width: "minmax(56px,auto)",
+    align: "right",
+    render: (row) => (row.role === "PROPRIETAIRE" && row.is_active ? <ResendAccessButton onClick={() => onResend(row.email)} /> : null),
+  },
 ];
 
 export default function PlatformOrganizationPage() {
@@ -46,6 +54,8 @@ export default function PlatformOrganizationPage() {
   const addOwner = useAddOwner(id);
   const [editing, setEditing] = useState(false);
   const [addingOwner, setAddingOwner] = useState(false);
+  const resendAccess = useResendOwnerAccess(id);
+  const [resendTo, setResendTo] = useState<string | null>(null);
   const organization = query.data;
 
   if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
@@ -90,11 +100,21 @@ export default function PlatformOrganizationPage() {
           </Button>
         }
       >
-        <DataTable className="rounded-t-none border-0" columns={columns()} data={organization.members} rowKey={(row) => row.id} emptyTitle={translate("platform.noMembers")} />
+        <DataTable className="rounded-t-none border-0" columns={columns(setResendTo)} data={organization.members} rowKey={(row) => row.id} emptyTitle={translate("platform.noMembers")} />
       </TableSection>
 
-      <InvitationsSection invitations={organization.invitations} hint={translate("invitations.pendingHint")} />
+      <InvitationsSection invitations={organization.invitations} hint={translate("invitations.pendingHint")} onResend={setResendTo} />
 
+      <ConfirmDialog
+        open={resendTo !== null}
+        onOpenChange={(open) => !open && setResendTo(null)}
+        destructive={false}
+        title={translate("platform.resendTitle")}
+        description={translate("platform.resendText", { x: resendTo ?? "" })}
+        confirmLabel={translate("platform.resendConfirm")}
+        isPending={resendAccess.isPending}
+        onConfirm={() => resendTo && resendAccess.mutate(resendTo, { onSuccess: () => setResendTo(null) })}
+      />
       <OrganizationFormDialog open={editing} onOpenChange={setEditing} organization={organization} />
       <InviteDialog
         open={addingOwner}
@@ -102,7 +122,7 @@ export default function PlatformOrganizationPage() {
         title={translate("platform.addOwner")}
         hint={translate("platform.addOwnerHint")}
         isPending={addOwner.isPending}
-        onSubmit={(values, close) => addOwner.mutate(values, { onSuccess: close })}
+        onSubmit={(values, options) => addOwner.mutate(values, options)}
       />
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Mail, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { DataTable, type DataTableColumn } from "@/components/data-display/data-table";
 import { RowActionButton, RowActions } from "@/components/data-display/row-actions";
@@ -10,8 +10,12 @@ import { translate } from "@/i18n/translate";
 import { ROLE_LABELS, ROLE_TONES } from "../badges";
 import type { Invitation } from "../types";
 
+export function ResendAccessButton({ onClick }: { onClick: () => void }) {
+  return <RowActionButton icon={Mail} tone="accent" label={translate("platform.resend")} title={translate("platform.resendTitle")} onClick={onClick} />;
+}
+
 /** Invitations encore sans réponse ; rien à l'écran s'il n'y en a pas. */
-export function InvitationsSection({ invitations, hint, onCancel }: { invitations: Invitation[] | undefined; hint: string; onCancel?: (invitation: Invitation) => void }) {
+export function InvitationsSection({ invitations, hint, onCancel, onResend }: { invitations: Invitation[] | undefined; hint: string; onCancel?: (invitation: Invitation) => void; onResend?: (email: string) => void }) {
   if (!invitations?.length) return null;
 
   const columns: DataTableColumn<Invitation>[] = [
@@ -40,6 +44,16 @@ export function InvitationsSection({ invitations, hint, onCancel }: { invitation
           <RowActionButton icon={X} title={translate("invitations.cancel")} onClick={() => onCancel(row)} />
         </RowActions>
       ),
+    });
+  }
+
+  if (onResend) {
+    columns.push({
+      key: "resend",
+      header: "",
+      width: "minmax(56px,auto)",
+      align: "right",
+      render: (row) => (row.role === "PROPRIETAIRE" ? <ResendAccessButton onClick={() => onResend(row.email)} /> : null),
     });
   }
 

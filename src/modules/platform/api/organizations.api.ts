@@ -11,6 +11,7 @@ export const organizationsApi = {
   list: () => apiClient.get<{ data: Organization[] }>(endpoints.platform.organizations),
   detail: (id: string) => apiClient.get<ApiResource<OrganizationDetail>>(endpoints.platform.organizationDetail(id)),
   addOwner: (id: string, payload: OwnerSchema) => apiClient.post<ApiMessage>(endpoints.platform.organizationOwners(id), payload),
+  resendOwnerAccess: (id: string, email: string) => apiClient.post<ApiMessage>(endpoints.platform.organizationOwnerAccess(id), { email }),
   create: (payload: NewOrganization) => apiClient.post<ApiResource<Organization>>(endpoints.platform.organizations, payload),
   update: (id: string, payload: OrganizationUpdate) => apiClient.put<ApiResource<Organization>>(endpoints.platform.organizationDetail(id), payload),
 };

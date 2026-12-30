@@ -33,7 +33,7 @@ export default function PlatformAdminsPage() {
         title={translate("platform.inviteAdmin")}
         hint={translate("platform.inviteAdminHint")}
         isPending={invite.isPending}
-        onSubmit={(values, close) => invite.mutate(values, { onSuccess: close })}
+        onSubmit={(values, options) => invite.mutate(values, options)}
       />
     </div>
   );

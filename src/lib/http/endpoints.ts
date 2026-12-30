@@ -147,6 +147,7 @@ export const endpoints = {
     organizations: "/platform/organizations",
     organizationDetail: (id: string) => `/platform/organizations/${id}`,
     organizationOwners: (id: string) => `/platform/organizations/${id}/owners`,
+    organizationOwnerAccess: (id: string) => `/platform/organizations/${id}/owners/resend`,
     overview: "/platform/overview",
     accounts: "/platform/accounts",
     admins: "/platform/admins",

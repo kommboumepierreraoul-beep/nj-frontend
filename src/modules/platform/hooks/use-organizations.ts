@@ -29,6 +29,15 @@ export function useAddOwner(id: string) {
   });
 }
 
+/** Renvoie à un propriétaire, membre ou invité, l'e-mail qui lui permet de se connecter. */
+export function useResendOwnerAccess(id: string) {
+  return useMutation({
+    mutationFn: (email: string) => organizationsApi.resendOwnerAccess(id, email),
+    onSuccess: ({ message }) => toast.success(message),
+    onError: (error) => toast.error(error instanceof ApiError ? error.message : translate("toast.actionImpossible")),
+  });
+}
+
 /** Sans `id` : création de l'organisation et de son propriétaire. */
 export function useSaveOrganization() {
   const queryClient = useQueryClient();

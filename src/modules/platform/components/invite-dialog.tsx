@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { FormField, FormSection } from "@/components/forms/form-section";
 import { DialogFormFooter, DialogFormHeader } from "@/components/forms/dialog-form-chrome";
 import { ownerSchema, type OwnerSchema } from "../schemas/organization.schema";
+import { applyApiErrors } from "@/lib/http/form-errors";
 import { translate } from "@/i18n/translate";
 
 interface InviteDialogProps {
@@ -17,13 +18,13 @@ interface InviteDialogProps {
   title: string;
   hint: string;
   isPending: boolean;
-  onSubmit: (values: OwnerSchema, close: () => void) => void;
+  onSubmit: (values: OwnerSchema, options: { onSuccess: () => void; onError: (error: unknown) => void }) => void;
 }
 
 /** Nom et email d'une personne à inviter : propriétaire d'une organisation ou super administrateur. */
 export function InviteDialog({ open, onOpenChange, title, hint, isPending, onSubmit }: InviteDialogProps) {
   "use no memo"; // register() mis en cache par le compilateur React ne suit plus les champs après reset().
-  const { register, handleSubmit, reset, formState } = useForm<OwnerSchema>({ resolver: zodResolver(ownerSchema), defaultValues: { full_name: "", email: "" } });
+  const { register, handleSubmit, reset, setError, formState } = useForm<OwnerSchema>({ resolver: zodResolver(ownerSchema), defaultValues: { full_name: "", email: "" } });
 
   useEffect(() => {
     if (open) reset();
@@ -32,7 +33,7 @@ export function InviteDialog({ open, onOpenChange, title, hint, isPending, onSub
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[480px]">
-        <form onSubmit={handleSubmit((values) => onSubmit(values, () => onOpenChange(false)))} className="flex min-h-0 flex-col">
+        <form onSubmit={handleSubmit((values) => onSubmit(values, { onSuccess: () => onOpenChange(false), onError: (error) => applyApiErrors(error, setError) }))} className="flex min-h-0 flex-col">
           <DialogFormHeader title={title} subtitle={hint} pending={isPending} />
           <div className="flex-1 overflow-y-auto px-6 py-5">
             <FormSection>
