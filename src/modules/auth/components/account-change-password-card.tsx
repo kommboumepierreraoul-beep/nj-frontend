@@ -43,7 +43,7 @@ export function AccountChangePasswordCard() {
 
   return (
     <section aria-labelledby="password-title" className="rounded-[14px] border border-border bg-surface p-5">
-      <h2 id="password-title" className="text-sm font-semibold text-foreground">{translate("t.motDePasse")}</h2>
+      <h2 id="password-title" className="text-sm font-semibold text-foreground">{translate("field.motDePasseSimple")}</h2>
       <p className="mt-1 text-xs text-muted-foreground">{translate(isDemo ? "demo.noPassword" : "security.passwordHint")}</p>
       <form className="mt-4 space-y-4" onSubmit={handleSubmit((values) => mutation.mutate(values))} noValidate>
         <div className="space-y-1.5">

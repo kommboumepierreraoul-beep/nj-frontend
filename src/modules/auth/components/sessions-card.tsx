@@ -107,11 +107,11 @@ function SessionRow({ session, onSignOut }: { session: SessionItem; onSignOut: (
   const Icon = isPhoneOrTablet(deviceName(session)) ? Smartphone : Monitor;
 
   return (
-    <li className="flex items-center gap-4 px-5 py-4">
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4 sm:flex-nowrap">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-muted text-muted-foreground">
         <Icon aria-hidden className="h-5 w-5" />
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-[calc(100%-56px)] sm:basis-0">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-foreground">
           {name}
           {session.is_current ? <Badge tone="accent">{translate("security.thisDevice")}</Badge> : null}
@@ -135,7 +135,7 @@ function SessionRow({ session, onSignOut }: { session: SessionItem; onSignOut: (
         </p>
       </div>
       {session.is_current ? null : (
-        <Button variant="outline" size="sm" className="shrink-0" aria-label={translate("security.signOutDevice", { x: name })} onClick={onSignOut}>
+        <Button variant="outline" size="sm" className="ml-14 shrink-0 sm:ml-0" aria-label={translate("security.signOutDevice", { x: name })} onClick={onSignOut}>
           {translate("t.deconnecter")}
         </Button>
       )}

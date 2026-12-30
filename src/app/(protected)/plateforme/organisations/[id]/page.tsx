@@ -42,7 +42,7 @@ const columns = (onResend: (email: string) => void): DataTableColumn<Member>[] =
   {
     key: "actions",
     header: "",
-    width: "minmax(56px,auto)",
+    width: "160px",
     align: "right",
     render: (row) => (row.role === "PROPRIETAIRE" && row.is_active ? <ResendAccessButton onClick={() => onResend(row.email)} /> : null),
   },

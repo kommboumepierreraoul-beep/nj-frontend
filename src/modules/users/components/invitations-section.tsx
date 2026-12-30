@@ -11,7 +11,7 @@ import { ROLE_LABELS, ROLE_TONES } from "../badges";
 import type { Invitation } from "../types";
 
 export function ResendAccessButton({ onClick }: { onClick: () => void }) {
-  return <RowActionButton icon={Mail} tone="accent" label={translate("platform.resend")} title={translate("platform.resendTitle")} onClick={onClick} />;
+  return <RowActionButton icon={Mail} label={translate("platform.resend")} title={translate("platform.resendTitle")} onClick={onClick} />;
 }
 
 /** Invitations encore sans réponse ; rien à l'écran s'il n'y en a pas. */
@@ -51,7 +51,7 @@ export function InvitationsSection({ invitations, hint, onCancel, onResend }: { 
     columns.push({
       key: "resend",
       header: "",
-      width: "minmax(56px,auto)",
+      width: "160px",
       align: "right",
       render: (row) => (row.role === "PROPRIETAIRE" ? <ResendAccessButton onClick={() => onResend(row.email)} /> : null),
     });
