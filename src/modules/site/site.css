@@ -561,7 +561,7 @@ html:has(#site-menu:popover-open) {
     display: inline-block;
   }
   & .chart p .received:before {
-    color: var(--nj-chart-3);
+    color: var(--nj-chart-2);
   }
   & .chart svg {
     fill: none;
@@ -583,7 +583,7 @@ html:has(#site-menu:popover-open) {
     stroke: var(--nj-chart-1);
   }
   & polyline.received {
-    stroke: var(--nj-chart-3);
+    stroke: var(--nj-chart-2);
   }
   & .chart svg {
     animation: site-curve .4s .3s var(--ease) backwards;

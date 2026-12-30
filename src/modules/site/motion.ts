@@ -2,8 +2,11 @@ import { useEffect, type RefObject } from "react";
 
 export const motionAllowed = () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Au-dessus de l'écran compte comme vu : un saut dans la page ne laisse aucune section masquée. */
+const SEEN = "100000px 0px -12% 0px";
+
 /** Appelle `run` une seule fois, quand l'élément arrive à l'écran (ou s'en approche de `margin`). */
-export function whenVisible(node: Element, run: () => void, margin = "0px 0px -12% 0px"): () => void {
+export function whenVisible(node: Element, run: () => void, margin = SEEN): () => void {
   const observer = new IntersectionObserver(
     (entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;

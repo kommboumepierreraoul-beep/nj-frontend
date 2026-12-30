@@ -7,7 +7,7 @@
   background: #fff;
   border-top: 7px solid #f7ca0f;
   padding: 32px 36px 26px;
-  font: 400 100% 12.5px / 1.4 Helvetica, Arial, sans-serif;
+  font: 400 12.5px / 1.4 Helvetica, Arial, sans-serif;
   position: relative;
   overflow: hidden;
   container: pdf / inline-size;
@@ -96,7 +96,7 @@
 .pdf div > small + b {
   display: block;
 }
-.pdf h6 {
+.pdf .h {
   margin: 0 0 8px;
   font-size: 14px;
   font-weight: 700;
