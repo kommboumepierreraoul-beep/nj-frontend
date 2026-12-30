@@ -719,7 +719,7 @@ export function openSimulation(root: HTMLElement, onChange?: (agency: Agency) =>
         id: 'f' + (100 + S.suppliers.length), name: f.name.trim(), contact: f.contact || '', wechat: f.wechat || '', prov: f.prov || '', city: f.city || '', rel: f.rel, score: 0, terms: f.terms || '', active: true
       };
       S.suppliers.unshift(s);
-      log(S, now(), 'Fournisseurs / RFQ', 'Fournisseur créé(e)', s.name);
+      log(S, now(), 'Fournisseurs', 'Fournisseur créé(e)', s.name);
       to('supplier', { id: s.id });
       toast('Fournisseur créé.');
     }
