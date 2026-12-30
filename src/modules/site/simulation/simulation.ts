@@ -5,10 +5,12 @@ import { ic } from "./icons";
 import { localize, localizeText } from "./localize";
 import { applied, choose, commission, COUNTRY, create, credit, creditable, dash, emit, lineCost, lineTotal, log, MARKET, MODES, NEXT, OWNER, P, pay, PAY, RANK, seed, setStatus, SOLD, ST, sums, TODAY, TYPES } from "./model";
 import { art, pdf, prod } from "./sheets";
+import "./sheet.css";
+import "./simulation.css";
 
 /**
- * Compte démo de la page d'accueil : les écrans de l'application, joués dans la page sans API ni compte.
- * Chargé à l'approche de la section (demo-frame.tsx). `data-a="action:paramètre"` relie un bouton à une entrée de `A`.
+ * Compte démo de la page d'accueil : les écrans de l'application, joués dans la page sans compte ni envoi de données.
+ * Chargé à l'approche de la section (demo-section.tsx). `data-a="action:paramètre"` relie un bouton à une entrée de `A`.
  */
 // Les éléments cherchés sont écrits par ce fichier ; le type le plus riche évite un cas par balise.
 const $ = (s: string, r: ParentNode = document) => r.querySelector(s) as HTMLInputElement;
@@ -824,7 +826,7 @@ export function openSimulation(root: HTMLElement, onChange?: (agency: Agency) =>
     run: (s: string) => {
       const [k, ...x] = s.split(':');
       A[k](...x);
-    }, state: () => S, dialog: () => dlg, reset() {
+    }, reset() {
       if (dlg) {
         close(true);
       }

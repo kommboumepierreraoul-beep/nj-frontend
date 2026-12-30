@@ -1,0 +1,231 @@
+/* Feuille des documents : reprend la mise en page des vrais PDF, blanche dans les deux thèmes. */
+.pdf {
+  isolation: isolate;
+  color: #1a1a1a;
+  letter-spacing: 0;
+  color-scheme: light;
+  background: #fff;
+  border-top: 7px solid #f7ca0f;
+  padding: 32px 36px 26px;
+  font: 400 100% 12.5px / 1.4 Helvetica, Arial, sans-serif;
+  position: relative;
+  overflow: hidden;
+  container: pdf / inline-size;
+}
+.pdf.red {
+  border-top-color: #c0392b;
+}
+.pdf:before, .pdf:after {
+  content: "";
+  z-index: -1;
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.pdf:before {
+  aspect-ratio: 234 / 300;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  background: #fffcee;
+  width: 29.5%;
+}
+.pdf:after {
+  aspect-ratio: 122 / 190;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  background: #fff7d6;
+  width: 15.4%;
+}
+.pdf.red:before, .pdf.red:after {
+  display: none;
+}
+.pdf p {
+  margin: 0;
+}
+.pdf .hd0 {
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  display: flex;
+}
+.pdf .hd0 div {
+  text-align: right;
+}
+.pdf .hd0 small {
+  display: block;
+}
+.pdf .ti {
+  font-size: 24px;
+  line-height: 1.1;
+  display: block;
+}
+.pdf .mark {
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+}
+.pdf .mark svg {
+  color: #1a1a1a;
+  background: #f7ca0f;
+  border-radius: 5px;
+  width: 32px;
+  padding: 3px;
+}
+.pdf .mt, .pdf .in2 {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  display: flex;
+}
+.pdf .mt {
+  border-top: 2px solid #1a1a1a;
+  border-bottom: 1px solid #d9d5c4;
+  padding: 9px 0 10px;
+}
+.pdf .mt, .pdf .in2, .pdf .nd {
+  margin-bottom: 18px !important;
+}
+.pdf .mt > *, .pdf .in2 > * {
+  flex: 120px;
+}
+.pdf small {
+  color: #6a675c;
+  font-size: 11px;
+  display: inline-block;
+}
+.pdf div > small + b {
+  display: block;
+}
+.pdf h6 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.pdf .sc {
+  margin-bottom: 18px;
+  overflow: auto;
+}
+.pdf table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: inherit;
+}
+.pdf th {
+  color: #fff;
+  text-align: left;
+  vertical-align: top;
+  background: #1a1a1a;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+.pdf th i {
+  color: #f7ca0f;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  display: block;
+}
+.pdf td {
+  vertical-align: top;
+  border-bottom: 1px solid #e6e3d8;
+  padding: 7px 10px;
+}
+.pdf td.c {
+  color: #5f5c52;
+  width: 24%;
+}
+.pdf .r {
+  text-align: right;
+  white-space: nowrap;
+}
+.pdf .tt td {
+  color: #1a1a1a;
+  background: #fff7d6;
+  border-top: 1.5px solid #1a1a1a;
+  border-bottom: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.pdf .half {
+  width: 54%;
+  margin: 0 0 18px auto;
+}
+.pdf .nt {
+  color: #3f3d36;
+  background: #fffcee;
+  border: 1px solid #ebd68a;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 11.5px;
+}
+.pdf .nt b {
+  color: #1a1a1a;
+  font-size: 13px;
+  display: block;
+}
+.pdf .rc {
+  grid-template-columns: 1fr 150px;
+  align-items: start;
+  gap: 18px;
+  display: grid;
+}
+.pdf .amt {
+  margin: 0 0 14px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.pdf .stp {
+  width: 150px;
+  transform: rotate(-9deg);
+}
+@container pdf (width <= 470px) {
+  .pdf .hd0 .ti {
+    font-size: 17px;
+  }
+  .pdf .hd0 small {
+    display: none;
+  }
+  .pdf th, .pdf td {
+    padding: 7px 5px;
+    font-size: 11px;
+  }
+  .pdf .r {
+    white-space: normal;
+  }
+  .pdf .half {
+    width: 100%;
+  }
+  .pdf .rc {
+    grid-template-columns: 1fr 100px;
+    gap: 8px;
+  }
+  .pdf .stp {
+    width: 100px;
+  }
+  .pdf .amt {
+    font-size: 21px;
+  }
+  .pdf .tt td {
+    font-size: 12.5px;
+  }
+  .pdf td.c {
+    width: auto;
+  }
+}
+@media (width <= 640px) {
+  .pdf {
+    padding: 20px 14px;
+  }
+}
+@container pdf (width <= 350px) {
+  .pdf th, .pdf td, .pdf th i {
+    font-size: 9.8px;
+  }
+  .pdf th, .pdf td {
+    padding-inline: 3px;
+  }
+  .pdf .tt td {
+    font-size: 10px;
+  }
+}
