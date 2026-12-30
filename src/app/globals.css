@@ -441,6 +441,40 @@ body {
 .dark .watermark::before {
   background-image: url("/logo-dark.png");
 }
+/* Trame de points derrière les écrans de l'application, comme à la connexion. */
+main.watermark {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-foreground) 9%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+/* Courants lumineux (light-currents.tsx) : un passage bref, puis une longue pause. */
+.nj-current {
+  position: absolute;
+  left: 0;
+  width: 240px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-accent) 85%, color-mix(in srgb, var(--color-accent) 40%, white));
+  filter: drop-shadow(0 0 5px var(--color-accent));
+  opacity: 0;
+  animation: nj-current 15s cubic-bezier(0.45, 0, 0.4, 1) infinite;
+}
+.nj-current-down {
+  top: 0;
+  width: 2px;
+  height: 200px;
+  background: linear-gradient(transparent, var(--color-accent) 85%, color-mix(in srgb, var(--color-accent) 40%, white));
+  animation-name: nj-current-down;
+}
+@keyframes nj-current {
+  0% { transform: translateX(-240px); opacity: 0; }
+  4%, 14% { opacity: 0.75; }
+  20%, 100% { transform: translateX(100vw); opacity: 0; }
+}
+@keyframes nj-current-down {
+  0% { transform: translateY(-200px); opacity: 0; }
+  4%, 14% { opacity: 0.75; }
+  20%, 100% { transform: translateY(100vh); opacity: 0; }
+}
 section.watermark::before {
   position: absolute;
   width: 250px;
@@ -525,7 +559,8 @@ section.watermark::before {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nj-motion * {
+  .nj-motion *,
+  .nj-current {
     animation: none !important;
   }
 }
