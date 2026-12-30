@@ -1338,6 +1338,116 @@ html:has(#site-menu:popover-open) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Parcours : le trait se dessine d'une étape à l'autre. */
+.site .journey {
+  grid-template-columns: repeat(6, 1fr);
+  display: grid;
+  position: relative;
+  &:before {
+    content: "";
+    background: var(--ink);
+    transform-origin: 0;
+    height: 2px;
+    transition: transform .4s var(--ease);
+    position: absolute;
+    top: 25px;
+    left: 0;
+    right: calc(16.6667% - 26px);
+  }
+  & li {
+    padding-right: 22px;
+    position: relative;
+  }
+  & .round {
+    background: var(--sf);
+    border: 2px solid var(--ink);
+    box-shadow: 0 0 0 7px var(--sf);
+    margin-bottom: 18px;
+    transition: background-color .2s, color .2s;
+  }
+  & li:is(:last-child, :hover) .round {
+    background: var(--y);
+    color: #111;
+  }
+  & h3 {
+    margin-bottom: 10px;
+    font-size: 19px;
+  }
+  & p {
+    color: var(--soft);
+    font-size: 15.5px;
+    line-height: 1.45;
+  }
+  & p + p {
+    margin-top: 10px;
+  }
+  & p b {
+    color: var(--ink);
+    font-weight: 640;
+    display: block;
+  }
+  & li {
+    transition: opacity .3s calc(var(--i)*70ms);
+  }
+  &[data-wait] {
+    opacity: 1;
+    translate: none;
+  }
+  &[data-wait]:before {
+    transform: scaleX(0);
+  }
+  &[data-wait] li {
+    opacity: 0;
+  }
+}
+@media (width <= 1120px) {
+  .site .journey {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 36px 0;
+    &:before {
+      display: none;
+    }
+  }
+}
+@media (width <= 860px) {
+  .site .journey {
+    grid-template-columns: 1fr;
+    gap: 0;
+    & li {
+      grid-template-columns: 52px 1fr;
+      gap: 0 18px;
+      padding: 0 0 26px;
+      display: grid;
+    }
+    & li:before {
+      content: "";
+      background: var(--ink);
+      width: 2px;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 25px;
+    }
+    & li:last-child:before {
+      display: none;
+    }
+    & .round {
+      box-shadow: none;
+      grid-row: span 3;
+      margin: 0;
+      position: relative;
+    }
+    & h3 {
+      align-items: center;
+      min-height: 52px;
+      margin: 0;
+      display: flex;
+    }
+    & p {
+      grid-column: 2;
+    }
+  }
+}
 /* Pied de page. */
 .site .foot {
   color: #c9c9ce;

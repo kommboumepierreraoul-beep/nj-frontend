@@ -9,6 +9,7 @@ import { usePlatformHost } from "@/config/space";
 import { useT } from "@/i18n";
 import { useReveal } from "../motion";
 import { HeroScreen } from "./hero-screen";
+import { JourneySection } from "./journey-section";
 import { SiteFooter } from "./site-footer";
 import { HomeHeader } from "./site-header";
 import { TryDemoLink } from "./try-demo-link";
@@ -98,6 +99,7 @@ export function SiteScreen() {
 
           <DemoSection />
           <DocumentsSection />
+          <JourneySection />
         </main>
         <SiteFooter home />
       </div>
