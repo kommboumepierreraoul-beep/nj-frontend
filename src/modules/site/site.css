@@ -1700,6 +1700,203 @@ html:has(#site-menu:popover-open) {
     }
   }
 }
+/* Confidentialité : le sommaire suit la lecture. */
+.site .policy-head {
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  padding: 56px 0 48px;
+  & h1 {
+    max-width: 16ch;
+  }
+  & .lead {
+    margin-top: 18px;
+  }
+  & .lead + .lead {
+    margin-top: 8px;
+    font-size: 15px;
+  }
+}
+.site .policy {
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 72px;
+  padding: 52px 0 96px;
+  display: grid;
+  & .toc {
+    top: calc(var(--bar) + 24px);
+    max-height: calc(100dvh - var(--bar) - 40px);
+    align-self: start;
+    position: sticky;
+    overflow: auto;
+  }
+  & .toc h2 {
+    letter-spacing: 0;
+    padding-bottom: 10px;
+    font-size: 17px;
+    font-weight: 640;
+  }
+  & .toc summary, & .toc .progress {
+    display: none;
+  }
+  & .toc details::details-content {
+    content-visibility: visible;
+  }
+  & .toc ol {
+    border-top: 1px solid var(--line);
+  }
+  & .toc li a {
+    min-height: 46px;
+    color: var(--soft);
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+    padding: 6px 10px 6px 16px;
+    font-size: 16px;
+    line-height: 1.3;
+    transition: background-color .15s, color .15s;
+    display: flex;
+    position: relative;
+  }
+  & .toc li a:before {
+    content: "";
+    background: var(--y);
+    transform-origin: top;
+    width: 5px;
+    transition: transform .2s var(--ease);
+    position: absolute;
+    inset: 0 auto 0 0;
+    transform: scaleY(0);
+  }
+  & .toc li a:hover {
+    background: var(--bg);
+    color: var(--ink);
+  }
+  & .toc li a:focus-visible {
+    outline-offset: -3px;
+  }
+  & .toc .past {
+    color: var(--ink);
+  }
+  & .toc [aria-current] {
+    background: var(--bg);
+    color: var(--ink);
+    font-weight: 660;
+  }
+  & .toc [aria-current]:before {
+    transform: none;
+  }
+  & section {
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: calc(var(--bar) + 28px);
+    margin-bottom: 42px;
+    padding-bottom: 42px;
+  }
+  & section:last-child {
+    border: 0;
+    margin: 0;
+  }
+  & section h2 {
+    font-size: clamp(1.45rem, 2.3vw, 1.85rem);
+    line-height: 1.12;
+  }
+  & section :is(p, ul, dl) {
+    max-width: 68ch;
+    color: var(--soft);
+    margin-top: 16px;
+  }
+  & section a {
+    color: var(--ink);
+    text-underline-offset: 4px;
+    overflow-wrap: anywhere;
+    font-weight: 640;
+    text-decoration: underline;
+  }
+  & section li {
+    margin-top: 7px;
+    padding-left: 20px;
+    position: relative;
+  }
+  & section li:before {
+    content: "";
+    background: var(--ink);
+    width: 9px;
+    height: 2px;
+    position: absolute;
+    top: .68em;
+    left: 0;
+  }
+  & dl > div {
+    border-top: 1px solid var(--line);
+    grid-template-columns: 200px 1fr;
+    gap: 4px 20px;
+    padding: 13px 0;
+    display: grid;
+  }
+  & dt {
+    color: var(--ink);
+    font-weight: 640;
+  }
+}
+@media (width <= 1000px) {
+  .site .policy {
+    padding-top: 0;
+    display: block;
+    & .toc {
+      top: var(--bar);
+      z-index: 20;
+      max-height: calc(100dvh - var(--bar));
+      background: var(--sf);
+      border-bottom: 1px solid var(--line);
+      margin: 0 calc(50% - 50vw) 32px;
+      padding: 0 calc(50vw - 50%);
+    }
+    & .toc h2 {
+      display: none;
+    }
+    & .toc summary {
+      cursor: pointer;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 56px;
+      font-weight: 640;
+      list-style: none;
+      display: flex;
+    }
+    & .toc summary::-webkit-details-marker {
+      display: none;
+    }
+    & .toc summary span {
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    & .toc summary svg {
+      flex: none;
+      transition: transform .2s;
+    }
+    & .toc details[open] summary svg {
+      transform: rotate(180deg);
+    }
+    & .toc ol {
+      margin-bottom: 12px;
+    }
+    & .toc .progress {
+      background: var(--y);
+      height: 4px;
+      transform: scaleX(var(--progress, 0));
+      transform-origin: 0;
+      margin: 0 calc(50% - 50vw);
+      display: block;
+    }
+    & section {
+      scroll-margin-top: calc(var(--bar) + 78px);
+    }
+  }
+}
+@media (width <= 860px) {
+  .site .policy dl > div {
+    grid-template-columns: 1fr;
+  }
+}
 /* Pied de page. */
 .site .foot {
   color: #c9c9ce;

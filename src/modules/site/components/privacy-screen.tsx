@@ -1,16 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowLeft, Mail } from "lucide-react";
-import { BrandLogo } from "@/components/brand-logo";
-import { routes } from "@/config/routes";
-import { homeRoute } from "@/config/space";
-import { useAuthStore } from "@/stores/auth.store";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { CONTACT } from "@/config/demo";
 import { useLocale, useT } from "@/i18n";
 import { PRIVACY, type PrivacyBlock } from "../privacy-content";
-import { ThemeButton } from "./theme-button";
-
-const CONTACT = "contact@njglobaltrade.com";
+import { SiteFooter } from "./site-footer";
+import { PageHeader } from "./site-header";
 
 /** Rend cliquable l'adresse de contact citée dans un paragraphe. */
 function Paragraph({ text }: { text: string }) {
@@ -19,9 +15,7 @@ function Paragraph({ text }: { text: string }) {
   return (
     <p>
       {before}
-      <a href={`mailto:${CONTACT}`} className="break-words font-semibold text-black underline underline-offset-4">
-        {CONTACT}
-      </a>
+      <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
       {after}
     </p>
   );
@@ -32,10 +26,10 @@ function Block({ block }: { block: PrivacyBlock }) {
   if (typeof block === "string") return <Paragraph text={block} />;
   if (Array.isArray(block[0])) {
     return (
-      <dl className="site-card divide-y divide-[var(--line)] px-5 sm:px-6">
+      <dl>
         {(block as [string, string][]).map(([term, detail]) => (
-          <div key={term} className="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
-            <dt className="font-semibold text-black">{term}</dt>
+          <div key={term}>
+            <dt>{term}</dt>
             <dd>{detail}</dd>
           </div>
         ))}
@@ -43,7 +37,7 @@ function Block({ block }: { block: PrivacyBlock }) {
     );
   }
   return (
-    <ul className="list-disc space-y-2 pl-5 marker:text-[var(--gold)]">
+    <ul>
       {(block as string[]).map((item) => (
         <li key={item}>{item}</li>
       ))}
@@ -51,80 +45,139 @@ function Block({ block }: { block: PrivacyBlock }) {
   );
 }
 
+/** Sommaire : déplié sur ordinateur, repliable sous l'en-tête ailleurs. Il suit la lecture. */
+function Contents({ titles }: { titles: string[] }) {
+  const t = useT();
+  const nav = useRef<HTMLElement>(null);
+  const details = useRef<HTMLDetailsElement>(null);
+  // Titre cliqué : il reste marqué jusqu'au prochain défilement à la main, même si la page s'arrête avant lui.
+  const picked = useRef<number | null>(null);
+  const [current, setCurrent] = useState(-1);
+
+  useEffect(() => {
+    const narrow = window.matchMedia("(max-width: 1000px)");
+    const fold = () => {
+      if (details.current) details.current.open = !narrow.matches;
+    };
+    const release = () => {
+      picked.current = null;
+    };
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const sections = titles.map((_, index) => document.getElementById(`section-${index + 1}`)!);
+      const height = window.innerHeight;
+      const start = Math.min(height * 0.33, 260);
+      // En bas de page, la ligne de lecture descend pour que les dernières sections soient atteintes.
+      const left = document.documentElement.scrollHeight - height - window.scrollY;
+      const line = start + (height - start) * Math.max(0, 1 - left / (height * 0.6));
+      setCurrent(picked.current ?? sections.findLastIndex((section) => section.getBoundingClientRect().top <= line));
+      const text = sections[0].parentElement!.getBoundingClientRect();
+      nav.current?.style.setProperty("--progress", String(Math.min(1, Math.max(0, (line - text.top) / (text.height - height * 0.5)))));
+    };
+    const ask = () => {
+      frame ||= requestAnimationFrame(read);
+    };
+    const close = (event: KeyboardEvent) => {
+      release();
+      if (event.key !== "Escape" || !narrow.matches || !details.current?.open) return;
+      details.current.open = false;
+      details.current.querySelector("summary")?.focus();
+    };
+    fold();
+    ask();
+    narrow.addEventListener("change", fold);
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask);
+    window.addEventListener("wheel", release, { passive: true });
+    window.addEventListener("touchmove", release, { passive: true });
+    window.addEventListener("keydown", close);
+    return () => {
+      cancelAnimationFrame(frame);
+      narrow.removeEventListener("change", fold);
+      window.removeEventListener("scroll", ask);
+      window.removeEventListener("resize", ask);
+      window.removeEventListener("wheel", release);
+      window.removeEventListener("touchmove", release);
+      window.removeEventListener("keydown", close);
+    };
+  }, [titles]);
+
+  // Le titre en cours reste visible quand le sommaire est plus haut que l'écran.
+  useEffect(() => {
+    const box = nav.current;
+    const link = box?.querySelector<HTMLElement>("[aria-current]");
+    if (!box || !link || box.scrollHeight <= box.clientHeight) return;
+    if (link.offsetTop < box.scrollTop || link.offsetTop + 60 > box.scrollTop + box.clientHeight) box.scrollTop = link.offsetTop - 80;
+  }, [current]);
+
+  return (
+    <nav ref={nav} className="toc" aria-label={t("site.toc")}>
+      <h2>{t("site.toc")}</h2>
+      <details ref={details}>
+        <summary>
+          <span>{titles[current] ?? t("site.toc")}</span>
+          <ChevronDown aria-hidden size={22} />
+        </summary>
+        <ol>
+          {titles.map((title, index) => (
+            <li key={title}>
+              <a
+                href={`#section-${index + 1}`}
+                className={index < current ? "past" : undefined}
+                aria-current={index === current ? "true" : undefined}
+                onClick={() => {
+                  picked.current = index;
+                  setCurrent(index);
+                  if (window.matchMedia("(max-width: 1000px)").matches && details.current) details.current.open = false;
+                }}
+              >
+                {title}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </details>
+      <div className="progress" aria-hidden />
+    </nav>
+  );
+}
+
 export function PrivacyScreen() {
   const t = useT();
-  const { locale, setLocale } = useLocale();
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const isPlatformAdmin = useAuthStore((state) => state.user?.is_platform_admin ?? false);
+  const { locale } = useLocale();
   const { lead, updated, sections } = PRIVACY[locale];
+  const titles = sections.map(({ title }) => title);
 
   return (
     <>
-      <div aria-hidden className="site-grid" />
-      <header className="site-bar sticky top-0 z-40 px-5 sm:px-10 lg:px-16">
-        <div className="mx-auto flex max-w-[1240px] items-center gap-0.5 py-2.5 sm:gap-3">
-          <Link href={routes.home} className="mr-auto shrink-0">
-            <BrandLogo className="h-9 sm:h-10" />
-          </Link>
-          <button type="button" onClick={() => setLocale(locale === "fr" ? "en" : "fr")} className="min-h-11 cursor-pointer rounded-lg px-3 text-[15px] font-medium transition-colors duration-300 hover:bg-[var(--pale)]">
-            {locale === "fr" ? "English" : "Français"}
-          </button>
-          <ThemeButton className="h-11 w-11 justify-center" />
-          <Link href={isAuthenticated ? homeRoute(isPlatformAdmin) : routes.auth.login} className="site-primary inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-5 text-[15px] font-semibold">
-            {t(isAuthenticated ? "site.openSpace" : "site.signIn")}
-          </Link>
-        </div>
-      </header>
-
+      <a href="#section-1" className="skip">
+        {t("site.skip")}
+      </a>
+      <PageHeader />
       <main>
-        <div className="site-lit px-5 sm:px-10 lg:px-16">
-          <div className="mx-auto max-w-[1240px] pb-12 pt-8 sm:pb-16 sm:pt-12">
-            <Link href={routes.home} className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold underline-offset-4 hover:underline">
-              <ArrowLeft aria-hidden className="h-4 w-4" />
-              {t("site.back")}
-            </Link>
-            <h1 className="site-wide mt-4 max-w-[14ch] text-[clamp(2.4rem,7vw,4.8rem)]">
-              <span className="site-fade block">{t("site.privacy")}</span>
-            </h1>
-            <p className="mt-5 max-w-[52ch] text-[18px] leading-relaxed text-[var(--soft)] sm:text-[20px]">{lead}</p>
-            <p className="mt-3 text-[14px] text-[var(--soft)]">{updated}</p>
+        <div className="policy-head">
+          <div className="wrap">
+            <h1>{t("site.privacy")}</h1>
+            <p className="lead">{lead}</p>
+            <p className="lead">{updated}</p>
           </div>
         </div>
-
-        <div className="site-section px-5 sm:px-10 lg:px-16">
-          <div className="mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] gap-x-16 pb-20 lg:grid-cols-[17rem_minmax(0,1fr)]">
-            <nav aria-label={t("site.toc")} className="pt-10 lg:sticky lg:top-[68px] lg:max-h-[calc(100dvh-68px)] lg:self-start lg:overflow-y-auto lg:pb-8">
-              <h2 className="text-[17px] font-semibold">{t("site.toc")}</h2>
-              <ol className="mt-3 grid sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-1">
-                {sections.map(({ title }, index) => (
-                  <li key={title}>
-                    <a href={`#section-${index + 1}`} className="flex min-h-11 items-center rounded-lg text-[15px] leading-snug text-[var(--soft)] transition-colors duration-300 hover:text-black hover:underline hover:underline-offset-4">
-                      {title}
-                    </a>
-                  </li>
+        <div className="wrap policy">
+          <Contents titles={titles} />
+          <div>
+            {sections.map(({ title, blocks }, index) => (
+              <section key={title} id={`section-${index + 1}`}>
+                <h2>{title}</h2>
+                {blocks.map((block, blockIndex) => (
+                  <Block key={blockIndex} block={block} />
                 ))}
-              </ol>
-              <a href={`mailto:${CONTACT}`} className="mt-5 inline-flex min-h-11 max-w-full items-center gap-2.5 text-[15px] font-semibold underline-offset-4 hover:underline">
-                <Mail aria-hidden className="h-4.5 w-4.5 shrink-0 text-[var(--gold)]" />
-                <span className="break-all">{CONTACT}</span>
-              </a>
-            </nav>
-
-            <div className="mt-10 border-t border-[var(--line)] lg:mt-0 lg:border-t-0">
-              {sections.map(({ title, blocks }, index) => (
-                <section key={title} id={`section-${index + 1}`} className="scroll-mt-[68px] border-b border-[var(--line)] py-10 last:border-b-0 sm:py-12">
-                  <h2 className="site-wide text-[clamp(1.45rem,3vw,2rem)]">{title}</h2>
-                  <div className="mt-5 max-w-[46rem] space-y-4 text-[16.5px] leading-relaxed text-[var(--soft)]">
-                    {blocks.map((block, blockIndex) => (
-                      <Block key={blockIndex} block={block} />
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
+              </section>
+            ))}
           </div>
         </div>
       </main>
+      <SiteFooter />
     </>
   );
 }
