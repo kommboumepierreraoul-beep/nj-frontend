@@ -36,10 +36,13 @@ export function splitPhone(text: string, country: CountryCode): PhoneParts | nul
   return phone?.isValid() ? { country: countryOf(phone, country), national: phone.formatNational() } : null;
 }
 
-/** Garde les chiffres ; un numéro valable dans le nouveau pays s'y écrit comme on le compose là-bas (« 06 … » en France). */
+/** Garde les chiffres ; un numéro valable dans le nouveau pays s'y écrit comme on le compose là-bas (« 06 … » en France, sans ce 0 au Cameroun). */
 export function changeCountry(national: string, country: CountryCode): PhoneParts {
-  const complete = splitPhone(national, country);
-  return complete?.country === country ? complete : { country, national: formatNational(national, country) };
+  for (const text of [national, national.replace(/^0/, "")]) {
+    const complete = splitPhone(text, country);
+    if (complete?.country === country) return complete;
+  }
+  return { country, national: formatNational(national, country) };
 }
 
 /** Numéro enregistré, avec ou sans « + ». Un ancien numéro incorrect reste affiché en entier pour être corrigé. */

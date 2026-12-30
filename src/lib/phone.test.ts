@@ -27,6 +27,8 @@ test("mise en forme, vérification et numéro vide", () => {
   assert.equal(formatNational("698555374", "CM"), "6 98 55 53 74");
   // Changer de pays garde les chiffres.
   assert.deepEqual(changeCountry("6 98 55 53 74", "FR"), { country: "FR", national: "06 98 55 53 74" });
+  // Aller et retour entre pays : même numéro, ni doublé ni précédé d'un 0 de trop.
+  assert.equal((["FR", "CI", "CM", "CM"] as const).reduce((national, country) => changeCountry(national, country).national, "6 98 55 53 74"), "6 98 55 53 74");
   assert.equal(changeCountry("6 98 55", "FR").national.replace(/\D/g, ""), "69855");
   assert.equal(isPhone(writePhone({ country: "CM", national: "6 98 55 53 74" })), true);
   assert.equal(isPhone(writePhone({ country: "CM", national: "6 98 55 53" })), false);
