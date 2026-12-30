@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginSchema } from "../schemas/login.schema";
 import { useLogin } from "../hooks/use-login";
 import { useGoogleRedirect } from "../hooks/use-google-auth";
+import { PasswordInput } from "@/components/ui/password-input";
 import { translate } from "@/i18n/translate";
 import { ApiError } from "@/lib/http/api-error";
 import { routes } from "@/config/routes";
@@ -34,8 +35,6 @@ export function LoginForm({ withGoogle }: { withGoogle: boolean }) {
   useEffect(() => {
     if (user) router.replace(landingRoute(user, returnTo));
   }, [returnTo, router, user]);
-
-  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -86,30 +85,14 @@ export function LoginForm({ withGoogle }: { withGoogle: boolean }) {
               {translate("login.forgot")}
             </Link>
           </div>
-          <div className="relative flex items-center">
-            <input
-              id="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete="current-password"
-              placeholder="••••••••"
-              aria-invalid={Boolean(errors.password)}
-              {...register("password")}
-              className={cn(
-                "h-12 w-full rounded-[10px] border-[1.5px] border-border bg-surface py-0 pl-3.5 pr-12 text-[14px] text-foreground outline-none",
-                "transition-[border-color,box-shadow] duration-200 placeholder:text-text-quaternary",
-                "focus:border-accent focus:shadow-[0_0_0_4px_rgba(255,207,0,0.28)]",
-                "aria-[invalid=true]:border-destructive",
-              )}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              title={showPassword ? translate("login.hidePassword") : translate("login.showPassword")}
-              className="absolute right-0.5 flex h-11 w-11 items-center justify-center rounded-lg text-text-tertiary hover:bg-hover hover:text-foreground"
-            >
-              {showPassword ? <EyeOff className="h-[19px] w-[19px]" /> : <Eye className="h-[19px] w-[19px]" />}
-            </button>
-          </div>
+          <PasswordInput
+            id="password"
+            autoComplete="current-password"
+            placeholder="••••••••"
+            aria-invalid={Boolean(errors.password)}
+            {...register("password")}
+            className="h-12 text-[14px] transition-[border-color,box-shadow] duration-200 focus:border-accent focus:shadow-[0_0_0_4px_rgba(255,207,0,0.28)]"
+          />
           {errors.password && <p className="text-[12.5px] text-destructive">{errors.password.message}</p>}
         </div>
 

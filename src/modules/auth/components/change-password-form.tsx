@@ -10,7 +10,7 @@ import { authApi } from "../api/auth.api";
 import { useAuthStore } from "@/stores/auth.store";
 import { homeRoute } from "@/config/space";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { ApiError } from "@/lib/http/api-error";
 import { translate } from "@/i18n/translate";
@@ -48,17 +48,17 @@ export function ChangePasswordForm() {
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="current_password">{translate("t.currentPassword")}</Label>
-        <Input id="current_password" type="password" autoComplete="current-password" {...register("current_password")} />
+        <PasswordInput id="current_password" autoComplete="current-password" {...register("current_password")} />
         {errors.current_password && <p className="text-sm text-destructive">{errors.current_password.message}</p>}
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="password">{translate("t.newPassword")}</Label>
-        <Input id="password" type="password" autoComplete="new-password" {...register("password")} />
+        <PasswordInput id="password" autoComplete="new-password" {...register("password")} />
         {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="password_confirmation">{translate("t.confirmation")}</Label>
-        <Input id="password_confirmation" type="password" autoComplete="new-password" {...register("password_confirmation")} />
+        <PasswordInput id="password_confirmation" autoComplete="new-password" {...register("password_confirmation")} />
         {errors.password_confirmation && (
           <p className="text-sm text-destructive">{errors.password_confirmation.message}</p>
         )}

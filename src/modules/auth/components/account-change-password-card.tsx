@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { changePasswordSchema, type ChangePasswordSchema } from "../schemas/change-password.schema";
 import { authApi } from "../api/auth.api";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { useIsDemo } from "@/hooks/use-is-demo";
 import { ApiError } from "@/lib/http/api-error";
@@ -40,17 +40,17 @@ export function AccountChangePasswordCard() {
       <form className="mt-4 space-y-4" onSubmit={handleSubmit((values) => mutation.mutate(values))} noValidate>
         <div className="space-y-1.5">
           <Label htmlFor="current_password">{translate("t.currentPassword")}</Label>
-          <Input id="current_password" disabled={isDemo} type="password" autoComplete="current-password" {...register("current_password")} />
+          <PasswordInput id="current_password" disabled={isDemo} autoComplete="current-password" {...register("current_password")} />
           {errors.current_password && <p className="text-sm text-destructive">{errors.current_password.message}</p>}
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="password">{translate("t.newPassword")}</Label>
-          <Input id="password" disabled={isDemo} type="password" autoComplete="new-password" {...register("password")} />
+          <PasswordInput id="password" disabled={isDemo} autoComplete="new-password" {...register("password")} />
           {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="password_confirmation">{translate("t.confirmation")}</Label>
-          <Input id="password_confirmation" disabled={isDemo} type="password" autoComplete="new-password" {...register("password_confirmation")} />
+          <PasswordInput id="password_confirmation" disabled={isDemo} autoComplete="new-password" {...register("password_confirmation")} />
           {errors.password_confirmation && <p className="text-sm text-destructive">{errors.password_confirmation.message}</p>}
         </div>
         <Button type="submit" loading={mutation.isPending} disabled={isDemo}>

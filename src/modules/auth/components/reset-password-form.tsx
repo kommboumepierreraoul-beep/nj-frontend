@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { resetPasswordSchema, type ResetPasswordSchema } from "../schemas/reset-password.schema";
 import { useResetPassword } from "../hooks/use-reset-password";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { routes } from "@/config/routes";
 import { translate } from "@/i18n/translate";
@@ -48,12 +48,12 @@ export function ResetPasswordForm() {
     >
       <div className="space-y-1.5">
         <Label htmlFor="password">{translate("t.newPassword")}</Label>
-        <Input id="password" type="password" autoComplete="new-password" {...register("password")} />
+        <PasswordInput id="password" autoComplete="new-password" {...register("password")} />
         {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="password_confirmation">{translate("t.confirmation")}</Label>
-        <Input id="password_confirmation" type="password" autoComplete="new-password" {...register("password_confirmation")} />
+        <PasswordInput id="password_confirmation" autoComplete="new-password" {...register("password_confirmation")} />
         {errors.password_confirmation && (
           <p className="text-sm text-destructive">{errors.password_confirmation.message}</p>
         )}
