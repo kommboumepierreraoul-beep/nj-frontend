@@ -42,6 +42,8 @@ interface ExportFormProps {
   note?: string;
   options?: ExportToggleOption[];
   defaultFormat?: ExportFormat;
+  /** Libellé du format Excel quand le fichier n'est pas le tableau simple. */
+  excelLabel?: string;
   submitLabel?: string;
   isPending?: boolean;
   onSubmit: (format: ExportFormat, values: Record<string, boolean>) => void;
@@ -49,7 +51,7 @@ interface ExportFormProps {
 }
 
 /** Monté à chaque ouverture : les choix repartent des valeurs par défaut. */
-function ExportForm({ title, subtitle, note, options = [], defaultFormat = "PDF", submitLabel = translate("t.genererLeFichier"), isPending, onSubmit, onCancel }: ExportFormProps) {
+function ExportForm({ title, subtitle, note, options = [], defaultFormat = "PDF", excelLabel = translate("t.excelXlsTableauExploitable"), submitLabel = translate("t.genererLeFichier"), isPending, onSubmit, onCancel }: ExportFormProps) {
   const [format, setFormat] = useState<ExportFormat>(defaultFormat);
   const [values, setValues] = useState<Record<string, boolean>>(() => Object.fromEntries(options.map((option) => [option.key, option.defaultChecked ?? false])));
 
@@ -66,7 +68,7 @@ function ExportForm({ title, subtitle, note, options = [], defaultFormat = "PDF"
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="PDF">{translate("t.pdfDocumentMisEnPage")}</SelectItem>
-              <SelectItem value="XLSX">{translate("t.excelXlsTableauExploitable")}</SelectItem>
+              <SelectItem value="XLSX">{excelLabel}</SelectItem>
               <SelectItem value="CSV">{translate("t.csvSeparateurPointVirgule")}</SelectItem>
             </SelectContent>
           </Select>

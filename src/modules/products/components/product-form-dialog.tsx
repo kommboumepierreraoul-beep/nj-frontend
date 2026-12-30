@@ -23,6 +23,9 @@ import { useUnits } from "@/modules/reference-data/hooks/use-units";
 import { countryFlagEmoji } from "@/lib/countries";
 import { PRODUCT_STATUS_LABELS } from "../badges";
 import { slugify } from "@/lib/utils";
+import { applyApiErrors } from "@/lib/http/form-errors";
+import { useAuthStore } from "@/stores/auth.store";
+import { rootCategory } from "../utils";
 import type { Product } from "../types";
 import { clearedToNull } from "@/lib/form-values";
 import { translate } from "@/i18n/translate";
@@ -47,6 +50,7 @@ export function ProductFormDialog({
   product?: Product | null;
 }) {
   const isEdit = Boolean(product);
+  const prefix = useAuthStore((state) => state.user?.organization?.document_prefix) ?? "…";
   const categories = useProductCategories();
   const countries = useCountries();
   const units = useUnits();
@@ -61,6 +65,7 @@ export function ProductFormDialog({
     reset,
     watch,
     setValue,
+    setError,
     control,
     formState: { errors },
   } = useForm<ProductSchema>({
@@ -95,13 +100,16 @@ export function ProductFormDialog({
 
   const name = watch("name");
   const isSensitive = watch("is_sensitive");
+  const root = rootCategory(categories.data ?? [], watch("category_id"));
 
   useEffect(() => {
     if (!slugTouched && name) setValue("slug", slugify(name));
   }, [name, slugTouched, setValue]);
 
   function onSubmit(values: ProductSchema) {
-    const payload = clearedToNull({ ...values, sensitivity_reason: values.is_sensitive ? values.sensitivity_reason : undefined }, [
+    const onError = (error: unknown) => applyApiErrors(error, setError);
+    // Vide : numéro attribué à la création, référence gardée en modification.
+    const payload = clearedToNull({ ...values, reference: values.reference || undefined, sensitivity_reason: values.is_sensitive ? values.sensitivity_reason : undefined }, [
       "description",
       "sensitivity_reason",
       "default_unit_id",
@@ -112,9 +120,9 @@ export function ProductFormDialog({
       "country_of_origin_id",
     ]);
     if (isEdit && product) {
-      updateMutation.mutate(payload, { onSuccess: () => onOpenChange(false) });
+      updateMutation.mutate(payload, { onSuccess: () => onOpenChange(false), onError });
     } else {
-      createMutation.mutate(payload, { onSuccess: () => onOpenChange(false) });
+      createMutation.mutate(payload, { onSuccess: () => onOpenChange(false), onError });
     }
   }
 
@@ -164,8 +172,8 @@ export function ProductFormDialog({
                   )}
                 />
               </FormField>
-              <FormField label={translate("field.reference")} htmlFor="reference" required error={errors.reference?.message}>
-                <Input id="reference" {...register("reference")} />
+              <FormField label={translate("field.reference")} htmlFor="reference" error={errors.reference?.message} hint={isEdit ? undefined : translate("t.numeroAttribueALEnregistrement")}>
+                <Input id="reference" placeholder={isEdit ? product?.reference : `${prefix}-PRO-${root?.code ?? "…"}-…`} {...register("reference")} />
               </FormField>
               <FormField label={translate("field.nom")} htmlFor="name" required error={errors.name?.message}>
                 <Input id="name" {...register("name")} />

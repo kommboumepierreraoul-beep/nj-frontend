@@ -11,6 +11,7 @@ import { optionalId } from "@/lib/zod";
  */
 export const productCategorySchema = z.object({
   parent_id: optionalId(),
+  code: z.string().regex(/^([A-Za-z0-9]{2,6})?$/, "t.leCodeContient2A6LettresOuChiffres").optional(),
   name: z.string().min(1, "t.leNomEstRequis").max(255),
   slug: z.string().min(1, "t.leSlugEstRequis").max(255),
   description: z.string().optional().or(z.literal("")),

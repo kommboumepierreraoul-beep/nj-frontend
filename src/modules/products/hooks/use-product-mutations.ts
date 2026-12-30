@@ -16,7 +16,7 @@ export function useCreateProduct() {
     mutationFn: (payload: ProductFormValues) => productsApi.create(payload),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["products", "list"] });
-      toast.success(translate("toast.produitCree"));
+      toast.success(translate("toast.produitCreeX", { a: data.data.reference }));
       router.push(routes.products.detail(data.data.id));
     },
     onError: (error) => toast.error(error instanceof ApiError ? error.message : translate("toast.creationImpossible")),

@@ -38,6 +38,7 @@ export function FormField({
   label,
   htmlFor,
   error,
+  hint,
   required,
   span,
   children,
@@ -46,6 +47,8 @@ export function FormField({
   htmlFor?: string;
   /** Clé de traduction (schémas) ou texte déjà traduit (API). */
   error?: string;
+  /** Précision affichée sous le champ. */
+  hint?: string;
   required?: boolean;
   span?: 1 | 2 | 3;
   children: React.ReactNode;
@@ -57,6 +60,7 @@ export function FormField({
         {required ? <span className="text-destructive"> *</span> : null}
       </label>
       {children}
+      {hint && !error ? <p className="text-xs text-text-tertiary">{hint}</p> : null}
       {error ? <p role="alert" className="text-xs text-destructive">{translate(error)}</p> : null}
     </div>
   );

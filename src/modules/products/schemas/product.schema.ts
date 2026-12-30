@@ -10,7 +10,7 @@ import { optionalId, optionalNumber } from "@/lib/zod";
 export const productSchema = z
   .object({
     category_id: z.string({ message: "t.laCategorieEstRequise" }).uuid({ message: "t.laCategorieEstRequise" }),
-    reference: z.string().min(1, "t.laReferenceEstRequise").max(255),
+    reference: z.string().trim().max(255),
     name: z.string().min(1, "t.leNomEstRequis").max(255),
     slug: z.string().min(1, "t.leSlugEstRequis").max(255),
     description: z.string().optional().or(z.literal("")),

@@ -66,6 +66,11 @@ export default function VariantDetailPage({ params }: { params: Promise<{ id: st
         }`}
       />
 
+      {variant.primary_image_url ? (
+        // eslint-disable-next-line @next/next/no-img-element -- image déjà hébergée par l'API
+        <img src={variant.primary_image_url} alt={variant.name} className="h-40 w-40 rounded-[14px] border border-border object-cover" />
+      ) : null}
+
       <div className="flex flex-col gap-4 rounded-[14px] border border-border bg-surface p-5">
         <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">{translate("t.informationsDeLaVariante")}</p>
         <div className="grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-2 lg:grid-cols-3">

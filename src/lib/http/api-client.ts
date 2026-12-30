@@ -13,6 +13,8 @@ interface RequestOptions extends Omit<RequestInit, "body"> {
   raw?: boolean;
   /** Réponse attendue : un PDF, rendu sous forme de Blob. */
   pdf?: boolean;
+  /** Réponse attendue : un fichier à enregistrer, rendu sous forme de Blob. */
+  file?: boolean;
 }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -20,9 +22,11 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 const CREATE_TIMEOUT_MS = 45_000;
 /** Les téléversements (pièces jointes, max 20 Mo — § 4.3) ont besoin de plus de marge que les appels JSON classiques. */
 const UPLOAD_TIMEOUT_MS = 60_000;
+/** Un catalogue de 1 000 produits avec images se lit ou s'écrit en plusieurs dizaines de secondes. */
+export const WORKBOOK_TIMEOUT_MS = 300_000;
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, skipAuth = false, timeoutMs = DEFAULT_TIMEOUT_MS, headers, raw = false, pdf = false, ...rest } = options;
+  const { body, skipAuth = false, timeoutMs = DEFAULT_TIMEOUT_MS, headers, raw = false, pdf = false, file = false, ...rest } = options;
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
@@ -81,6 +85,8 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   // Le type est imposé : ce contenu s'affiche dans une page de l'application.
   if (pdf) return new Blob([await response.arrayBuffer()], { type: "application/pdf" }) as T;
 
+  if (file) return (await response.blob()) as T;
+
   return payload as T;
 }
 
@@ -101,6 +107,8 @@ export const apiClient = {
   delete: <T>(path: string, options?: RequestOptions) => request<T>(path, { ...options, method: "DELETE" }),
   /** Un PDF servi par l'API, ou généré à la demande quand un corps est fourni. */
   pdf: (path: string, body?: unknown) => request<Blob>(path, { method: body === undefined ? "GET" : "POST", body, pdf: true, timeoutMs: UPLOAD_TIMEOUT_MS }),
+  /** Un fichier à enregistrer (classeur Excel). */
+  file: (path: string) => request<Blob>(path, { method: "GET", file: true, timeoutMs: WORKBOOK_TIMEOUT_MS }),
   /** POST multipart/form-data (téléversement de fichier — voir modules/attachments). */
   postForm: <T>(path: string, formData: FormData, options?: Omit<RequestOptions, "body" | "raw">) =>
     request<T>(path, { ...options, method: "POST", body: formData, raw: true, timeoutMs: options?.timeoutMs ?? UPLOAD_TIMEOUT_MS }),

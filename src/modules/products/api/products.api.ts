@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/http/api-client";
+import { apiClient, WORKBOOK_TIMEOUT_MS } from "@/lib/http/api-client";
 import { endpoints } from "@/lib/http/endpoints";
 import { toQueryString } from "@/lib/http/query-string";
 import type { ApiCollection, ApiMessage } from "@/types/api";
@@ -15,6 +15,7 @@ import type {
   VariantFormValues,
   VariantPriceHistoryEntry,
   VariantSupplierLink,
+  WorkbookReport,
 } from "../types";
 
 /**
@@ -27,6 +28,7 @@ import type {
 function categoryFormData(payload: CreateProductCategoryPayload | UpdateProductCategoryPayload): FormData {
   const formData = new FormData();
   if (payload.parent_id !== undefined) formData.set("parent_id", String(payload.parent_id));
+  if (payload.code !== undefined) formData.set("code", payload.code);
   if (payload.name !== undefined) formData.set("name", payload.name);
   if (payload.slug !== undefined) formData.set("slug", payload.slug);
   if (payload.description !== undefined) formData.set("description", payload.description);
@@ -61,6 +63,15 @@ export const productsApi = {
   update: (id: string, payload: Partial<ProductFormValues>) => apiClient.put<{ data: Product }>(endpoints.products.detail(id), payload),
   remove: (id: string) => apiClient.delete<ApiMessage>(endpoints.products.detail(id)),
 
+  /** Catalogue Excel : modèle à remplir, export de la liste filtrée, import. */
+  importTemplate: () => apiClient.file(endpoints.products.importTemplate),
+  exportWorkbook: (filters: ProductListFilters) => apiClient.file(`${endpoints.products.export}${toQueryString({ ...filters, page: undefined })}`),
+  importWorkbook: (file: File, confirm: boolean) => {
+    const formData = new FormData();
+    formData.set("file", file);
+    formData.set("confirm", confirm ? "1" : "0");
+    return apiClient.postForm<{ data: WorkbookReport }>(endpoints.products.import, formData, { timeoutMs: WORKBOOK_TIMEOUT_MS });
+  },
 
   variants: (productId: string) => apiClient.get<{ data: ProductVariant[] }>(endpoints.products.variants(productId)),
   createVariant: (productId: string, payload: VariantFormValues) =>

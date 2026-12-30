@@ -4,6 +4,8 @@ import type { Attachment } from "@/modules/attachments/types";
 export interface ProductCategory {
   id: string;
   parent_id: string | null;
+  /** Utilisé dans les références (ELEC) ; seulement sur une catégorie principale. */
+  code: string | null;
   name: string;
   slug: string;
   description: string | null;
@@ -21,6 +23,7 @@ export interface ProductCategory {
 
 export interface CreateProductCategoryPayload {
   parent_id?: string;
+  code?: string;
   name: string;
   slug: string;
   description?: string;
@@ -44,6 +47,7 @@ export type PriceSource = "MANUAL" | "RFQ" | "SUPPLIER_UPDATE" | "INVOICE";
 export interface ProductVariant {
   id: string;
   product_id: string;
+  primary_image_url: string | null;
   sku: string;
   barcode: string | null;
   name: string;
@@ -109,7 +113,8 @@ export interface ProductListFilters {
 
 export interface ProductFormValues {
   category_id?: string;
-  reference: string;
+  /** Absente : attribuée par le serveur selon la catégorie. */
+  reference?: string;
   name: string;
   slug: string;
   description?: string | null;
@@ -125,7 +130,8 @@ export interface ProductFormValues {
 }
 
 export interface VariantFormValues {
-  sku: string;
+  /** Absent : attribué par le serveur à la suite de la référence du produit. */
+  sku?: string;
   barcode?: string | null;
   name: string;
   level: VariantLevel;
@@ -189,4 +195,29 @@ export interface RecordVariantPricePayload {
   currency_id: string;
   source: PriceSource;
   effective_date: string;
+}
+
+export interface WorkbookIssue {
+  sheet: string;
+  row: number;
+  message: string;
+}
+
+interface WorkbookCount {
+  create: number;
+  update: number;
+  same: number;
+}
+
+/** Bilan d'un fichier Excel, vérifié ou importé (`imported`). */
+export interface WorkbookReport {
+  imported: boolean;
+  products: WorkbookCount;
+  variants: WorkbookCount;
+  images: number;
+  errors_count: number;
+  errors: WorkbookIssue[];
+  warnings_count: number;
+  warnings: WorkbookIssue[];
+  rows: { row: number; action: keyof WorkbookCount; name: string; reference: string | null; image: boolean }[];
 }

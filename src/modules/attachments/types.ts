@@ -10,7 +10,7 @@
  * chargée côté backend (`AttachmentController::index` la charge toujours,
  * d'où l'absence de `?` ici malgré le `whenLoaded`).
  */
-export type AttachableType = "product" | "supplier" | "client" | "sales_order" | "sales_order_item" | "invoice";
+export type AttachableType = "product" | "product_variant" | "supplier" | "client" | "sales_order" | "sales_order_item" | "invoice";
 
 export type AttachmentType =
   | "PRODUCT_IMAGE"

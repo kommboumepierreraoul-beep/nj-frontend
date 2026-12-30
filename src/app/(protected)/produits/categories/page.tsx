@@ -108,6 +108,7 @@ export default function ProductCategoriesPage() {
         );
       },
     },
+    { key: "code", header: translate("col.code"), width: "90px", render: ({ category }) => <span className="font-medium">{category.code ?? "—"}</span> },
     { key: "slug", header: translate("col.slug"), width: "minmax(0,1.4fr)", render: ({ category }) => <span className="text-text-tertiary">{category.slug}</span> },
     {
       key: "children",

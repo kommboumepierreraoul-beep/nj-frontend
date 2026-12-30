@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -20,6 +20,8 @@ import { VARIANT_LEVEL_LABELS } from "../badges";
 import type { ProductVariant } from "../types";
 import { clearedToNull } from "@/lib/form-values";
 import { amountStep } from "@/lib/money";
+import { applyApiErrors } from "@/lib/http/form-errors";
+import { ImageUploadField } from "@/components/forms/image-upload-field";
 import { translate } from "@/i18n/translate";
 
 const helpEntries = () => [
@@ -42,17 +44,22 @@ export function VariantFormDialog({
   open,
   onOpenChange,
   productId,
+  productReference,
   variant,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   productId: string;
+  productReference?: string;
   variant?: ProductVariant | null;
 }) {
   const isEdit = Boolean(variant);
   const currencies = useCurrencies();
   const createMutation = useCreateVariant(productId);
   const updateMutation = useUpdateVariant(productId, variant?.id ?? "");
+  // Image hors du formulaire validé, comme pour une catégorie.
+  const [image, setImage] = useState<File | null>(null);
+  const [removeImage, setRemoveImage] = useState(false);
   const isPending = createMutation.isPending || updateMutation.isPending;
 
   const {
@@ -61,6 +68,7 @@ export function VariantFormDialog({
     reset,
     watch,
     setValue,
+    setError,
     control,
     formState: { errors },
   } = useForm<VariantSchema>({
@@ -81,6 +89,8 @@ export function VariantFormDialog({
 
   useEffect(() => {
     if (!open) return;
+    setImage(null);
+    setRemoveImage(false);
     reset(
       variant
         ? {
@@ -128,9 +138,11 @@ export function VariantFormDialog({
   const isActive = watch("is_active");
 
   function onSubmit(values: VariantSchema) {
+    const onError = (error: unknown) => applyApiErrors(error, setError);
     const payload = clearedToNull(
       {
         ...values,
+        sku: values.sku || undefined,
         proforma_strengths: linesToArray(values.proforma_strengths),
         proforma_weaknesses: linesToArray(values.proforma_weaknesses),
         proforma_recommendation: values.proforma_recommendation?.trim(),
@@ -138,9 +150,9 @@ export function VariantFormDialog({
       ["barcode", "description", "sale_price", "sale_currency_id", "margin_amount", "margin_rate", "estimated_weight_kg", "estimated_volume_cbm", "moq", "proforma_recommendation"],
     );
     if (isEdit && variant) {
-      updateMutation.mutate(payload, { onSuccess: () => onOpenChange(false) });
+      updateMutation.mutate({ ...payload, image: image ?? (removeImage ? null : undefined) }, { onSuccess: () => onOpenChange(false), onError });
     } else {
-      createMutation.mutate(payload, { onSuccess: () => onOpenChange(false) });
+      createMutation.mutate({ ...payload, image: image ?? (removeImage ? null : undefined) }, { onSuccess: () => onOpenChange(false), onError });
     }
   }
 
@@ -156,8 +168,8 @@ export function VariantFormDialog({
 
           <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
             <FormSection title={translate("section.identification")} cols={2}>
-              <FormField label={translate("field.sku")} htmlFor="sku" required error={errors.sku?.message}>
-                <Input id="sku" {...register("sku")} />
+              <FormField label={translate("field.sku")} htmlFor="sku" error={errors.sku?.message} hint={isEdit ? undefined : translate("t.numeroAttribueALEnregistrement")}>
+                <Input id="sku" placeholder={isEdit ? variant?.sku : `${productReference ?? "…"}-…`} {...register("sku")} />
               </FormField>
               <FormField label={translate("field.codeBarres")} htmlFor="barcode">
                 <Input id="barcode" {...register("barcode")} />
@@ -187,6 +199,17 @@ export function VariantFormDialog({
               </FormField>
               <FormField label={translate("field.description")} htmlFor="description" span={2}>
                 <Textarea id="description" {...register("description")} rows={2} />
+              </FormField>
+              <FormField label={translate("field.image")} span={2}>
+                <ImageUploadField
+                  value={image}
+                  onChange={(file) => {
+                    setImage(file);
+                    if (file) setRemoveImage(false);
+                  }}
+                  existingUrl={!removeImage ? (variant?.primary_image_url ?? undefined) : undefined}
+                  onRemoveExisting={() => setRemoveImage(true)}
+                />
               </FormField>
             </FormSection>
 

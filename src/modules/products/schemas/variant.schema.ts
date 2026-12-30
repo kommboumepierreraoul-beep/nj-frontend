@@ -3,7 +3,7 @@ import { optionalId, optionalNumber } from "@/lib/zod";
 
 /** Doc/spec_pages_produits.md § 3 — formulaire « Variante ». */
 export const variantSchema = z.object({
-  sku: z.string().min(1, "t.leSkuEstRequis").max(255),
+  sku: z.string().trim().max(255),
   barcode: z.string().max(255).optional().or(z.literal("")),
   name: z.string().min(1, "t.leNomEstRequis").max(255),
   level: z.enum(["PREMIER_CHOIX", "DEUXIEME_CHOIX", "TROISIEME_CHOIX", "STANDARD"]),

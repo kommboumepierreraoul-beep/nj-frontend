@@ -13,21 +13,19 @@ import { DataTable, type DataTableColumn } from "@/components/data-display/data-
 import { PageSuspense } from "@/components/layout/page-suspense";
 import { ConfirmDialog } from "@/components/forms/confirm-dialog";
 import { ExportDialog } from "@/components/forms/export-dialog";
-import { ImportDialog } from "@/components/forms/import-dialog";
 import { useQueryParams } from "@/hooks/use-query-params";
 import { useProductsList } from "@/modules/products/hooks/use-products-list";
-import { useProductCategories } from "@/modules/products/hooks/use-product-categories";
 import { useDeleteProduct } from "@/modules/products/hooks/use-product-mutations";
 import { ProductFilters } from "@/modules/products/components/product-filters";
+import { ProductImportDialog } from "@/modules/products/components/product-import-dialog";
 import { ProductFormDialog } from "@/modules/products/components/product-form-dialog";
 import { productsApi } from "@/modules/products/api/products.api";
 import { buildProductsListRows } from "@/modules/products/export";
-import { PRODUCT_IMPORT_COLUMNS, makeImportProductRow } from "@/modules/products/import";
 import { PRODUCT_STATUS_LABELS, PRODUCT_STATUS_TONES } from "@/modules/products/badges";
 import type { Product, ProductListFilters } from "@/modules/products/types";
 import { getPrimaryImageUrl } from "@/modules/products/utils";
 import { routes } from "@/config/routes";
-import { exportRows, exportStamp, type ExportFormat } from "@/lib/export";
+import { downloadBlob, exportRows, exportStamp, type ExportFormat } from "@/lib/export";
 import { ApiError } from "@/lib/http/api-error";
 import { fetchAllPages } from "@/lib/fetch-all-pages";
 import { usePermission } from "@/hooks/use-permission";
@@ -53,7 +51,6 @@ function ProductsPageContent() {
   });
 
   const query = useProductsList(filters);
-  const categoriesQuery = useProductCategories();
   const deleteMutation = useDeleteProduct();
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
@@ -65,6 +62,13 @@ function ProductsPageContent() {
   async function handleExport(format: ExportFormat) {
     setIsExporting(true);
     try {
+      // Excel : le même fichier que le modèle d'import, avec l'image principale ; il peut être réimporté.
+      if (format === "XLSX") {
+        downloadBlob(`catalogue-${exportStamp()}.xlsx`, await productsApi.exportWorkbook(filters));
+        toast.success(translate("t.exportXGenere", { x: "Excel" }));
+        setExportOpen(false);
+        return;
+      }
       const response = await fetchAllPages((page) => productsApi.list({ ...filters, ...page }));
       const ok = exportRows(format, `catalogue-${exportStamp()}`, translate("t.catalogueProduits"), buildProductsListRows(response.data));
       if (!ok) {
@@ -74,7 +78,7 @@ function ProductsPageContent() {
       toast.success(translate("t.exportXGenereXReferenceS", { a: format, b: response.data.length }));
       setExportOpen(false);
     } catch (error) {
-      toast.error(error instanceof ApiError ? error.message : translate("toast.exportImpossible"));
+      toast.error(error instanceof ApiError ? (error.fieldError("file") ?? error.message) : translate("toast.exportImpossible"));
     } finally {
       setIsExporting(false);
     }
@@ -221,20 +225,12 @@ function ProductsPageContent() {
         subtitle={translate("export.subtitle")}
         note={typeof query.data?.meta?.total === "number" ? translate("t.xReferenceSSerontExportees", { a: query.data.meta.total }) : undefined}
         defaultFormat="XLSX"
+        excelLabel={translate("t.excelCatalogueAvecImages")}
         isPending={isExporting}
         onSubmit={(format) => handleExport(format)}
       />
 
-      <ImportDialog
-        open={importOpen}
-        onOpenChange={setImportOpen}
-        title={translate("page.products.importTitle")}
-        entityLabel={translate("t.produitS")}
-        columns={PRODUCT_IMPORT_COLUMNS}
-        templateName="modele-import-produits"
-        createOne={makeImportProductRow(categoriesQuery.data ?? [])}
-        onDone={() => query.refetch()}
-      />
+      <ProductImportDialog open={importOpen} onOpenChange={setImportOpen} />
 
       <ConfirmDialog
         open={Boolean(toDelete)}

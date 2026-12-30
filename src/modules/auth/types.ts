@@ -4,6 +4,8 @@ export interface AuthOrganization {
   id: string;
   name: string;
   default_currency_id: string | null;
+  /** Début des références (KM) ; absent d'une session enregistrée avant les références automatiques. */
+  document_prefix?: string;
   /** Fin de l'essai ; null pour une vraie organisation, absent d'une session enregistrée avant les essais. */
   demo_expires_at?: string | null;
   role: OrganizationRole;

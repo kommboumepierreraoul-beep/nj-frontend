@@ -110,7 +110,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           </TabsTrigger>
         </TabsList>
         <TabsContent value="variants">
-          <VariantsTab productId={product.id} />
+          <VariantsTab productId={product.id} productReference={product.reference} />
         </TabsContent>
         <TabsContent value="documents">
           <AttachmentDropzone attachableType="product" attachableId={product.id} mediaTypes={["PRODUCT_IMAGE", "OTHER"]} allowPrimary />

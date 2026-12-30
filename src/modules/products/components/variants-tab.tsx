@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { Eye, Package, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DataTable, type DataTableColumn } from "@/components/data-display/data-table";
@@ -19,7 +19,7 @@ import { usePermission } from "@/hooks/use-permission";
 import { translate } from "@/i18n/translate";
 
 /** Section « Variantes » de la fiche produit (Doc/spec_pages_produits.md § 3.4). */
-export function VariantsTab({ productId }: { productId: string }) {
+export function VariantsTab({ productId, productReference }: { productId: string; productReference: string }) {
   const canManage = usePermission("products.manage");
   const router = useRouter();
   const query = useProductVariants(productId);
@@ -38,7 +38,20 @@ export function VariantsTab({ productId }: { productId: string }) {
         </Link>
       ),
     },
-    { key: "name", header: translate("field.nom"), render: (row) => row.name },
+    { key: "name", header: translate("field.nom"), render: (row) => (
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-border bg-surface-subtle">
+            {row.primary_image_url ? (
+              // eslint-disable-next-line @next/next/no-img-element -- miniature déjà hébergée par l'API
+              <img src={row.primary_image_url} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <Package className="h-4 w-4 text-text-quaternary" />
+            )}
+          </span>
+          <span className="truncate">{row.name}</span>
+        </div>
+      ),
+    },
     { key: "level", header: translate("field.niveau"), render: (row) => <Badge tone={VARIANT_LEVEL_TONES[row.level]}>{VARIANT_LEVEL_LABELS[row.level]}</Badge> },
     { key: "purchase_price", header: translate("field.prixDAchat"), render: (row) => formatCurrency(row.purchase_price, row.purchase_currency.code) },
     { key: "sale_price", header: translate("field.prixDeVente"), render: (row) => (row.sale_price !== null && row.sale_currency ? formatCurrency(row.sale_price, row.sale_currency.code) : "—") },
@@ -111,7 +124,7 @@ export function VariantsTab({ productId }: { productId: string }) {
         emptyTitle={translate("t.aucuneVariante")}
         emptyDescription={translate("t.ajoutezLaPremiereVarianteDeCeProduit")}
       />
-      <VariantFormDialog open={formOpen} onOpenChange={setFormOpen} productId={productId} variant={editing} />
+      <VariantFormDialog open={formOpen} onOpenChange={setFormOpen} productId={productId} productReference={productReference} variant={editing} />
       <ConfirmDialog
         open={Boolean(toDelete)}
         onOpenChange={(open) => !open && setToDelete(null)}
