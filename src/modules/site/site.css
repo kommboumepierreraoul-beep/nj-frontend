@@ -1448,6 +1448,87 @@ html:has(#site-menu:popover-open) {
     }
   }
 }
+/* Encaissements. */
+.site .ledger {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 72px;
+  display: grid;
+  & .lead {
+    margin-top: 16px;
+  }
+  & .never {
+    gap: 14px;
+    max-width: 46ch;
+    margin-top: 26px;
+    font-weight: 600;
+    display: flex;
+  }
+  & .never svg {
+    flex: none;
+    margin-top: 2px;
+  }
+  & .panel {
+    padding: 26px 28px 12px;
+  }
+  & table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  & caption {
+    text-align: left;
+    padding-bottom: 12px;
+    font-size: 18px;
+    font-weight: 680;
+  }
+  & :is(th, td) {
+    text-align: left;
+    vertical-align: top;
+    border-top: 1px solid var(--line);
+    padding: 14px 12px 14px 0;
+    font-weight: 400;
+  }
+  & thead th {
+    color: var(--soft);
+    padding-block: 9px;
+    font-size: 15px;
+  }
+  & .amount {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    padding-right: 0;
+  }
+  & tfoot :is(th, td) {
+    border-top: 2px solid var(--ink);
+    vertical-align: middle;
+    font-weight: 700;
+  }
+  & tfoot .amount {
+    font-size: 22px;
+  }
+  & small {
+    color: var(--soft);
+    font-size: 15px;
+    display: block;
+  }
+}
+@media (width <= 1120px) {
+  .site .ledger {
+    gap: 44px;
+  }
+}
+@media (width <= 860px) {
+  .site .ledger {
+    grid-template-columns: minmax(0, 1fr);
+    & .panel {
+      padding: 20px 18px 8px;
+    }
+    & .date {
+      display: none;
+    }
+  }
+}
 /* Pied de page. */
 .site .foot {
   color: #c9c9ce;
