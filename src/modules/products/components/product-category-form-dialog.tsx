@@ -22,7 +22,7 @@ import { translate } from "@/i18n/translate";
 
 const helpEntries = () => [
   { field: translate("field.categorieParente"), help: translate("t.laissezVidePourUneCategorieRacineUneCategorieNePeu") },
-  { field: "Slug", help: translate("t.genereAutomatiquementDepuisLeNomModifiableDoitRest") },
+  { field: translate("field.slug"), help: translate("t.genereAutomatiquementDepuisLeNomModifiableDoitRest") },
   { field: translate("field.ordreDAffichage"), help: translate("t.determineLOrdreDansLArborescenceDuPlusPetitAuPlusGra") },
 ];
 

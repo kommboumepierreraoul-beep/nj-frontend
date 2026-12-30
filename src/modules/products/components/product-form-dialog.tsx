@@ -31,7 +31,7 @@ const NONE = "__none__";
 
 const helpEntries = () => [
   { field: translate("col.reference"), help: translate("t.codeInterneUniqueDuProduitExNj2024001") },
-  { field: "Slug", help: translate("t.genereDepuisLeNomModifiableDoitResterUnique") },
+  { field: translate("field.slug"), help: translate("t.genereDepuisLeNomModifiableDoitResterUnique") },
   { field: translate("t.produitSensible"), help: translate("t.signaleUnProduitSoumisARestrictionDouaneReglementa") },
   { field: translate("field.uniteDeMesure"), help: translate("t.uniteParDefautUtiliseePourLesQuantitesDeCeProduitP") },
   { field: translate("t.quantiteMinimaleDeCommande"), help: translate("t.moqParDefautDuProduitPeutEtreSurchargeAuNiveauDeCh") },
