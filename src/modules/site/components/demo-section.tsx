@@ -67,7 +67,7 @@ export function DemoSection() {
 
   useEffect(() => {
     if (!section.current) return;
-    return whenVisible(section.current, () => act(() => {}), "600px 0px");
+    return whenVisible(section.current, () => act(() => {}), "200px 0px");
     // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule surveillance, au montage
   }, []);
 

@@ -1737,9 +1737,6 @@ html:has(#site-menu:popover-open) {
   & .toc summary, & .toc .progress {
     display: none;
   }
-  & .toc details::details-content {
-    content-visibility: visible;
-  }
   & .toc ol {
     border-top: 1px solid var(--line);
   }
@@ -1833,6 +1830,11 @@ html:has(#site-menu:popover-open) {
   & dt {
     color: var(--ink);
     font-weight: 640;
+  }
+}
+@media (width >= 1001px) {
+  .site .policy .toc details::details-content {
+    content-visibility: visible;
   }
 }
 @media (width <= 1000px) {
