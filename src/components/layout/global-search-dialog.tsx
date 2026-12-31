@@ -1,67 +1,113 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { useQueries } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { Building2, PackageSearch, Search, ShoppingBag, Users } from "lucide-react";
+import { Building2, CreditCard, FileText, LayoutGrid, PackageSearch, Search, ShoppingBag, Users } from "lucide-react";
 import { clientsApi } from "@/modules/clients/api/clients.api";
+import { invoicesApi } from "@/modules/invoices/api/invoices.api";
+import { INVOICE_DOCUMENT_TYPE_LABELS } from "@/modules/invoices/badges";
 import { productsApi } from "@/modules/products/api/products.api";
+import { salesOrdersApi } from "@/modules/sales-orders/api/sales-orders.api";
 import { suppliersApi } from "@/modules/suppliers/api/suppliers.api";
-import { navigation, isNavItemVisible, getVisibleChildren } from "@/config/navigation";
+import { navigation, isNavItemVisible, getVisibleChildren, navLabel } from "@/config/navigation";
 import { routes } from "@/config/routes";
 import { useAuthStore } from "@/stores/auth.store";
+import { hasPermission } from "@/lib/auth/permissions";
+import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { searchable } from "@/components/ui/combobox";
 import { useReturnFocus } from "@/components/ui/dialog";
 import { translate } from "@/i18n/translate";
 
 interface SearchRow {
   key: string;
-  icon: React.ReactNode;
-  iconBg: string;
   title: string;
   sub: string;
   meta?: string;
-  onSelect: () => void;
+  href: string;
 }
 
-interface SearchGroup {
-  title: string;
-  rows: SearchRow[];
-}
+const join = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(" · ") || "—";
 
-/**
- * Recherche globale ⌘K/Ctrl+K (§ 2.3 du design système, NJ Global Trade
- * Dashboard.dc.html lignes 235-274) : recherche transversale dans les
- * modules Clients/Produits/Fournisseurs déjà exposés côté API (`search=`),
- * plus un accès direct à toute page de la navigation. Les Commandes ne sont
- * pas incluses : `SalesOrderListFilters` n'expose aucun paramètre `search`
- * côté API à ce jour (voir src/modules/sales-orders/types.ts) — pas de
- * filtrage inventé côté frontend.
- */
+/** Une liste de l'API par groupe ; chacune cherche dans tous les détails utiles de ses fiches. */
+const SOURCES: { titleKey: string; permission: string; icon: typeof Search; load: (filters: { search: string; per_page: number }) => Promise<SearchRow[]> }[] = [
+  {
+    titleKey: "nav.salesOrders",
+    permission: "sales_orders.view",
+    icon: ShoppingBag,
+    load: async (filters) => (await salesOrdersApi.list(filters)).data.map((row) => ({ key: row.id, title: row.reference, sub: join(row.client.full_name, row.need), href: routes.salesOrders.detail(row.id) })),
+  },
+  {
+    titleKey: "nav.clients",
+    permission: "clients.view",
+    icon: Users,
+    load: async (filters) => (await clientsApi.list(filters)).data.map((row) => ({ key: row.id, title: row.full_name, sub: join(row.legal_name, row.city), href: routes.clients.detail(row.id) })),
+  },
+  {
+    titleKey: "nav.products",
+    permission: "products.view",
+    icon: PackageSearch,
+    load: async (filters) => (await productsApi.list(filters)).data.map((row) => ({ key: row.id, title: row.name, sub: join(row.reference), href: routes.products.detail(row.id) })),
+  },
+  {
+    titleKey: "nav.suppliers",
+    permission: "suppliers.view",
+    icon: Building2,
+    load: async (filters) => (await suppliersApi.list(filters)).data.map((row) => ({ key: row.id, title: row.company_name, sub: join(row.contact_name, row.city, row.country?.name), href: routes.suppliers.detail(row.id) })),
+  },
+  {
+    titleKey: "nav.invoices",
+    permission: "invoices.view",
+    icon: FileText,
+    load: async (filters) =>
+      (await invoicesApi.registry(filters)).data.map((row) => ({
+        key: row.id,
+        title: row.invoice_number,
+        sub: join(INVOICE_DOCUMENT_TYPE_LABELS[row.document_type], row.client_name),
+        meta: formatCurrency(row.total_amount, row.currency.code),
+        href: routes.salesOrders.detail(row.sales_order_id),
+      })),
+  },
+  {
+    titleKey: "nav.payments",
+    permission: "sales_orders.view",
+    icon: CreditCard,
+    load: async (filters) =>
+      (await salesOrdersApi.listAllPayments(filters)).data.map((row) => ({
+        key: row.id,
+        title: row.receipt_number,
+        sub: join(row.sales_order.reference, row.sales_order.client?.full_name),
+        meta: formatCurrency(row.amount, row.currency.code),
+        href: routes.salesOrders.detail(row.sales_order.id),
+      })),
+  },
+];
+
+/** Recherche globale (Ctrl+K) : fiches des modules permis à l'utilisateur, puis pages du menu. */
 export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const inputRef = useRef<HTMLInputElement>(null);
   const returnFocus = useReturnFocus();
   const [query, setQuery] = useState("");
-  const q = query.trim();
-  const enabled = open && q.length > 0;
+  const typed = query.trim();
+  // Une demande par pause de frappe, pas par lettre.
+  const [q, setQ] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setQ(typed), 250);
+    return () => clearTimeout(timer);
+  }, [typed]);
+  const enabled = open && typed.length > 0;
 
-  const clientsQuery = useQuery({
-    queryKey: ["global-search", "clients", q],
-    queryFn: () => clientsApi.list({ search: q, per_page: 4 }),
-    enabled,
-  });
-  const productsQuery = useQuery({
-    queryKey: ["global-search", "products", q],
-    queryFn: () => productsApi.list({ search: q, per_page: 4 }),
-    enabled,
-  });
-  const suppliersQuery = useQuery({
-    queryKey: ["global-search", "suppliers", q],
-    queryFn: () => suppliersApi.list({ search: q, per_page: 4 }),
-    enabled,
+  const sources = SOURCES.filter((source) => hasPermission(user, source.permission));
+  const results = useQueries({
+    queries: sources.map((source) => ({
+      queryKey: ["global-search", user?.organization?.id, source.titleKey, q],
+      queryFn: () => source.load({ search: q, per_page: 5 }),
+      enabled: enabled && q.length > 0,
+    })),
   });
 
   const go = (href: string) => {
@@ -70,91 +116,24 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
     router.push(href);
   };
 
-  const groups = useMemo<SearchGroup[]>(() => {
-    if (!enabled) return [];
-    const out: SearchGroup[] = [];
+  const pages = [
+    { label: translate("t.tableauDeBord"), href: routes.dashboard.home as string | null | undefined },
+    ...navigation
+      .flatMap((group) => group.items.filter((item) => isNavItemVisible(item, user)))
+      .flatMap((item) => [item, ...getVisibleChildren(item, user)])
+      .map((entry) => ({ label: navLabel(entry), href: entry.href })),
+  ].filter((page): page is { label: string; href: string } => Boolean(page.href) && searchable(page.label).includes(searchable(typed)));
 
-    const clients = clientsQuery.data?.data ?? [];
-    if (clients.length) {
-      out.push({
-        title: translate("t.clients"),
-        rows: clients.map((client) => ({
-          key: `client-${client.id}`,
-          icon: <Users className="h-[18px] w-[18px]" />,
-          iconBg: "bg-background text-muted-foreground",
-          title: client.full_name,
-          sub: client.city || "—",
-          onSelect: () => go(routes.clients.detail(client.id)),
-        })),
-      });
-    }
-
-    const products = productsQuery.data?.data ?? [];
-    if (products.length) {
-      out.push({
-        title: translate("t.produits"),
-        rows: products.map((product) => ({
-          key: `product-${product.id}`,
-          icon: <PackageSearch className="h-[18px] w-[18px]" />,
-          iconBg: "bg-background text-muted-foreground",
-          title: product.name,
-          sub: product.reference,
-          onSelect: () => go(routes.products.detail(product.id)),
-        })),
-      });
-    }
-
-    const suppliers = suppliersQuery.data?.data ?? [];
-    if (suppliers.length) {
-      out.push({
-        title: translate("t.fournisseurs"),
-        rows: suppliers.map((supplier) => ({
-          key: `supplier-${supplier.id}`,
-          icon: <Building2 className="h-[18px] w-[18px]" />,
-          iconBg: "bg-background text-muted-foreground",
-          title: supplier.company_name,
-          sub: [supplier.city, supplier.country?.name].filter(Boolean).join(", ") || "—",
-          onSelect: () => go(routes.suppliers.detail(supplier.id)),
-        })),
-      });
-    }
-
-    const pageRows: SearchRow[] = [];
-    if (translate("t.tableauDeBord").toLowerCase().includes(q.toLowerCase())) {
-      pageRows.push({
-        key: "page-dashboard",
-        icon: <ShoppingBag className="h-[18px] w-[18px]" />,
-        iconBg: "bg-accent-bg text-link",
-        title: translate("t.tableauDeBord"),
-        sub: translate("t.ouvrirLeModule"),
-        onSelect: () => go(routes.dashboard.home),
-      });
-    }
-    navigation.forEach((group) => {
-      group.items.forEach((item) => {
-        if (!isNavItemVisible(item, user)) return;
-        getVisibleChildren(item, user).forEach((child) => {
-          if (!child.href) return;
-          const label = child.labelKey ? translate(child.labelKey) : child.label;
-          if (!label.toLowerCase().includes(q.toLowerCase())) return;
-          pageRows.push({
-            key: `page-${child.href}`,
-            icon: <ShoppingBag className="h-[18px] w-[18px]" />,
-            iconBg: "bg-accent-bg text-link",
-            title: label,
-            sub: translate("t.ouvrirLeModule"),
-            onSelect: () => go(child.href as string),
-          });
-        });
-      });
-    });
-    if (pageRows.length) out.push({ title: "MODULES", rows: pageRows.slice(0, 5) });
-
-    return out;
-  }, [enabled, q, clientsQuery.data, productsQuery.data, suppliersQuery.data, user]);
+  // Tant que la nouvelle recherche n'est pas partie, les anciens résultats ne sont pas montrés.
+  const isSearching = typed !== q || results.some((result) => result.isFetching);
+  const groups = !enabled
+    ? []
+    : [
+        ...sources.map((source, index) => ({ title: translate(source.titleKey), icon: source.icon, accent: false, rows: typed === q ? (results[index]?.data ?? []) : [] })),
+        { title: "Modules", icon: LayoutGrid, accent: true, rows: pages.slice(0, 5).map((page): SearchRow => ({ key: page.href, title: page.label, sub: translate("t.ouvrirLeModule"), href: page.href })) },
+      ].filter((group) => group.rows.length > 0);
 
   const resultCount = groups.reduce((sum, group) => sum + group.rows.length, 0);
-  const isSearching = clientsQuery.isFetching || productsQuery.isFetching || suppliersQuery.isFetching;
   const isEmpty = enabled && !isSearching && resultCount === 0;
 
   return (
@@ -193,7 +172,7 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" && groups[0]?.rows[0]) groups[0].rows[0].onSelect();
+                  if (event.key === "Enter" && !isSearching && groups[0]?.rows[0]) go(groups[0].rows[0].href);
                 }}
                 placeholder={translate("t.commandeClientProduitFournisseur")}
                 className="h-full min-w-0 flex-1 border-none bg-transparent text-[15px] font-medium text-foreground outline-none placeholder:text-text-quaternary"
@@ -215,16 +194,16 @@ export function GlobalSearchDialog({ open, onOpenChange }: { open: boolean; onOp
               ) : (
                 groups.map((group) => (
                   <div key={group.title} className="flex flex-col gap-0.5 py-1.5">
-                    <div className="px-2.5 py-1.5 text-[9.5px] font-bold tracking-[0.14em] text-text-quaternary">{group.title}</div>
+                    <div className="px-2.5 py-1.5 text-[9.5px] font-bold tracking-[0.14em] text-text-quaternary uppercase">{group.title}</div>
                     {group.rows.map((row) => (
                       <button
                         key={row.key}
                         type="button"
-                        onClick={row.onSelect}
+                        onClick={() => go(row.href)}
                         className="flex items-center gap-3 rounded-[10px] p-2.5 text-left hover:bg-accent-bg/50"
                       >
-                        <span className={cn("flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px]", row.iconBg)}>
-                          {row.icon}
+                        <span className={cn("flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px]", group.accent ? "bg-accent-bg text-link" : "bg-background text-muted-foreground")}>
+                          <group.icon className="h-[18px] w-[18px]" />
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[13.5px] font-semibold text-foreground">{row.title}</span>

@@ -11,10 +11,11 @@ import type { ProductVariant } from "@/modules/products/types";
 import { translate } from "@/i18n/translate";
 
 /** Liste des produits, puis de leurs variantes. Une variante unique est choisie d'office. */
-export function VariantPickerField({ id, onSelect }: { id?: string; onSelect: (variant: ProductVariant) => void }) {
+export function VariantPickerField({ id, onSelect, suggested = null, onProductChange }: { id?: string; onSelect: (variant: ProductVariant) => void; /** Produit déjà choisi pour une autre offre. */ suggested?: ComboboxOption | null; onProductChange?: (product: ComboboxOption) => void }) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
-  const [product, setProduct] = useState<ComboboxOption | null>(null);
+  const [picked, setPicked] = useState<ComboboxOption | null | undefined>();
+  const product = picked === undefined ? suggested : picked;
   const productId = product?.value ?? "";
   const productsQuery = useProductsList({ search: search || undefined, per_page: 20 });
   const variantsQuery = useProductVariants(productId);
@@ -27,8 +28,9 @@ export function VariantPickerField({ id, onSelect }: { id?: string; onSelect: (v
 
   async function pickProduct(value: string | undefined) {
     const option = options.find((row) => row.value === value) ?? null;
-    setProduct(option);
+    setPicked(option);
     if (!option) return;
+    onProductChange?.(option);
     try {
       const { data } = await queryClient.fetchQuery({
         queryKey: ["products", "detail", option.value, "variants"],
@@ -54,7 +56,8 @@ export function VariantPickerField({ id, onSelect }: { id?: string; onSelect: (v
       />
       {variantsQuery.isError ? <p className="text-xs text-destructive">{variantsQuery.error.message}</p> : null}
       {variantsQuery.isSuccess && variants.length === 0 ? <p className="text-xs text-muted-foreground">{translate("t.ceProduitNAPasDeVariante")}</p> : null}
-      {variants.length > 1 ? (
+      {/* Une variante unique n'est prise d'office que si le produit vient d'être choisi. */}
+      {variants.length > (picked ? 1 : 0) ? (
         <Select
           onValueChange={(value) => {
             const variant = variants.find((item) => item.id === value);

@@ -14,7 +14,7 @@ export interface ComboboxOption {
 }
 
 // « cote » trouve « Côte d'Ivoire ».
-const searchable = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+export const searchable = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 /**
  * Select à recherche (combobox) — même chrome que `SelectTrigger`

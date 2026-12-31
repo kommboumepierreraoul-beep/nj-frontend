@@ -57,7 +57,7 @@ export type OfferRank = "PREMIER_CHOIX" | "DEUXIEME_CHOIX" | "TROISIEME_CHOIX" |
 export interface SalesOrderItem {
   id: string;
   item_type: SalesOrderItemType;
-  product_variant: { id: string; sku: string; name: string; level: string | null } | null;
+  product_variant: { id: string; sku: string; name: string; level: string | null; /** Sur la fiche d'une commande seulement. */ product?: { id: string; name: string; reference: string | null } | null } | null;
   label: string | null;
   description: string | null;
   quantity: number;
@@ -136,6 +136,8 @@ export interface SalesOrder {
   commission_type: CommissionType | null;
   commission_rate_applied: number | null;
   commission_amount: number | null;
+  /** Montant propre à cette commande ; null : règle habituelle. */
+  custom_commission_amount: number | null;
   /** TVA (Doc/tva_addendum.md) — `tax_rate` null = aucune TVA ; `total_amount` inclut `tax_amount`. */
   tax_rate: number | null;
   tax_amount: number;
@@ -179,6 +181,7 @@ export interface SalesOrderListFilters {
   status?: SalesOrderStatus;
   payment_status?: SalesOrderPaymentStatus;
   type?: SalesOrderType;
+  search?: string;
 }
 
 /** § 1 « Formulaire Nouvelle commande » — commande + lignes créées en une seule fois. */
@@ -188,6 +191,7 @@ export interface SalesOrderCreatePayload {
   currency_id: string;
   billing_mode?: BillingMode;
   discount_amount?: number;
+  custom_commission_amount?: number;
   transport_mode?: TransportMode;
   carrier_name?: string;
   tracking_number?: string;
@@ -216,6 +220,7 @@ export interface SalesOrderUpdatePayload {
   internal_notes?: string | null;
   /** TVA (Doc/tva_addendum.md) — recalcule tax_amount/total_amount sur le snapshot de montants courant. */
   tax_rate?: number | null;
+  custom_commission_amount?: number | null;
 }
 
 export interface ChangeStatusPayload {

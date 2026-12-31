@@ -28,6 +28,7 @@ export function OrderEstimateBar() {
       currencyId={values.currency_id}
       clientId={values.client_id}
       discount={values.discount_amount}
+      customCommission={values.custom_commission_amount}
       // Champ vidé : l'API applique le taux par défaut de l'agence.
       taxRate={toNumber(values.tax_rate) ?? settings?.default_tax_rate}
     />
@@ -42,12 +43,13 @@ export function ItemEstimateBar({ order, item }: { order: SalesOrder; item: Sale
   const others = sortedItems(order).filter((line) => byOffer || line.is_selected || line.id === item?.id);
   const lines = item ? others.map((line) => (line.id === item.id ? edited : line)) : [...others, edited];
 
-  return <EstimateBar lines={lines} byOffer={byOffer} currencyId={order.currency.id} clientId={order.client.id} discount={order.discount_amount} taxRate={order.tax_rate} />;
+  return <EstimateBar lines={lines} byOffer={byOffer} currencyId={order.currency.id} clientId={order.client.id} discount={order.discount_amount} taxRate={order.tax_rate} customCommission={order.custom_commission_amount} />;
 }
 
-/** TVA ou mode de facturation d'une commande existante : la commission reste celle déjà figée. */
-export function OrderEditEstimateBar({ order, taxRate, billingMode }: { order: SalesOrder; taxRate: EstimateContext["taxRate"]; billingMode?: string }) {
+/** Commande existante : la commission reste celle déjà figée, sauf si son montant propre change. */
+export function OrderEditEstimateBar({ order, taxRate, billingMode, customCommission }: { order: SalesOrder; taxRate: EstimateContext["taxRate"]; billingMode?: string; customCommission: EstimateContext["customCommission"] }) {
   const choicePending = isChoicePending(order);
+  const commissionChanged = toNumber(customCommission) !== toNumber(order.custom_commission_amount);
   return (
     <EstimateBar
       lines={sortedItems(order).filter((line) => choicePending || line.is_selected)}
@@ -56,7 +58,8 @@ export function OrderEditEstimateBar({ order, taxRate, billingMode }: { order: S
       clientId={order.client.id}
       discount={order.discount_amount}
       taxRate={taxRate}
-      commission={choicePending ? undefined : order.commission_amount}
+      customCommission={customCommission}
+      commission={choicePending || commissionChanged ? undefined : order.commission_amount}
       billingMode={billingMode}
     />
   );
@@ -70,7 +73,7 @@ function EstimateBar({
   clientId,
   billingMode,
   ...amounts
-}: { lines: EstimateLine[]; byOffer: boolean; currencyId?: string; clientId?: string; billingMode?: string } & Pick<EstimateContext, "discount" | "taxRate" | "commission">) {
+}: { lines: EstimateLine[]; byOffer: boolean; currencyId?: string; clientId?: string; billingMode?: string } & Pick<EstimateContext, "discount" | "taxRate" | "commission" | "customCommission">) {
   const currencies = useCurrencies().data;
   const baseId = useAuthStore((state) => state.user?.organization?.default_currency_id) ?? undefined;
   const client = useClient(clientId ?? "").data;

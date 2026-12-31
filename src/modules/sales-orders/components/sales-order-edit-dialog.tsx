@@ -16,8 +16,11 @@ import { TRANSPORT_MODE_LABELS } from "../badges";
 import { areAmountsLocked } from "../utils";
 import { OrderEditEstimateBar } from "./order-estimate-bar";
 import type { SalesOrder } from "../types";
+import { usePermission } from "@/hooks/use-permission";
 import { applyApiErrors } from "@/lib/http/form-errors";
+import { toNumber } from "@/lib/format";
 import { clearedToNull } from "@/lib/form-values";
+import { amountStep } from "@/lib/money";
 import { translate } from "@/i18n/translate";
 
 const BILLING_MODE_LABELS: Record<string, string> = {
@@ -28,6 +31,7 @@ const BILLING_MODE_LABELS: Record<string, string> = {
 /** Doc/spec_pages_commandes.md § 1 « Formulaire Modifier la commande » — seuls les champs logistiques restent modifiables après création. */
 export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open: boolean; onOpenChange: (open: boolean) => void; salesOrder: SalesOrder }) {
   "use no memo"; // register() mis en cache par le compilateur React ne suit plus les champs après reset().
+  const canSetCommission = usePermission("commission_rules.manage");
   const mutation = useUpdateSalesOrder(salesOrder.id);
 
   const {
@@ -42,7 +46,7 @@ export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open:
     defaultValues: {},
   });
 
-  const [taxRate, billingMode] = useWatch({ control, name: ["tax_rate", "billing_mode"] });
+  const [taxRate, billingMode, customCommission] = useWatch({ control, name: ["tax_rate", "billing_mode", "custom_commission_amount"] });
 
   useEffect(() => {
     if (!open) return;
@@ -56,6 +60,7 @@ export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open:
       carrier_name: salesOrder.carrier_name ?? "",
       tracking_number: salesOrder.tracking_number ?? "",
       tax_rate: salesOrder.tax_rate ?? undefined,
+      custom_commission_amount: toNumber(salesOrder.custom_commission_amount) ?? undefined,
       need: salesOrder.need ?? "",
       notes: salesOrder.notes ?? "",
       internal_notes: salesOrder.internal_notes ?? "",
@@ -76,6 +81,7 @@ export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open:
       "notes",
       "internal_notes",
       "tax_rate",
+      "custom_commission_amount",
     ]);
     mutation.mutate(payload, { onSuccess: () => onOpenChange(false), onError: (error) => applyApiErrors(error, setError) });
   }
@@ -136,6 +142,11 @@ export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open:
               <FormField label={translate("field.tva")} htmlFor="tax_rate" error={errors.tax_rate?.message}>
                 <Input id="tax_rate" type="number" step="0.01" min={0} max={100} {...register("tax_rate")} placeholder={translate("ph.0Aucune")} />
               </FormField>
+              {canSetCommission ? (
+                <FormField label={translate("field.montantDeCommission")} htmlFor="custom_commission_amount" error={errors.custom_commission_amount?.message}>
+                  <Input id="custom_commission_amount" type="number" step={amountStep(salesOrder.currency.code, salesOrder.custom_commission_amount)} min={0} {...register("custom_commission_amount")} placeholder={translate("ph.regleHabituelle")} />
+                </FormField>
+              ) : null}
             </FormSection>
 
             <FormSection title={translate("section.poidsVolume")} description={translate("t.estimesALaCreationReelsConstatesALExpedition")} cols={2}>
@@ -163,7 +174,7 @@ export function SalesOrderEditDialog({ open, onOpenChange, salesOrder }: { open:
               <Textarea id="internal_notes" {...register("internal_notes")} rows={2} />
             </FormField>
           </div>
-          {areAmountsLocked(salesOrder) ? null : <OrderEditEstimateBar order={salesOrder} taxRate={taxRate} billingMode={billingMode} />}
+          {areAmountsLocked(salesOrder) ? null : <OrderEditEstimateBar order={salesOrder} taxRate={taxRate} billingMode={billingMode} customCommission={customCommission} />}
           <DialogFormFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{translate("action.cancel")}</Button>
             <Button type="submit" loading={mutation.isPending}>{translate("action.save")}</Button>

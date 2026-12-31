@@ -17,6 +17,7 @@ export const salesOrderUpdateSchema = z.object({
   // TVA ajustable tant que la commande vit (Doc/tva_addendum.md) — recalcule
   // tax_amount/total_amount. 0 => aucune TVA.
   tax_rate: optionalNumber(z.coerce.number().min(0).max(100)),
+  custom_commission_amount: optionalNumber(),
 });
 
 export type SalesOrderUpdateSchema = z.infer<typeof salesOrderUpdateSchema>;

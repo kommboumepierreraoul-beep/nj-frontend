@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FormField } from "@/components/forms/form-section";
+import type { ComboboxOption } from "@/components/ui/combobox";
 import { VariantPickerField } from "@/modules/products/components/variant-picker-field";
 import { SupplierPickerField } from "@/modules/suppliers/components/supplier-picker-field";
 import { useCurrencies } from "@/modules/reference-data/hooks/use-currencies";
@@ -22,8 +23,23 @@ import { PurchaseRateField } from "./purchase-rate-field";
  * Champs d'une ligne (ou d'une offre) : à placer dans un `FormProvider` dont les valeurs
  * contiennent `items`. `fixedVariantLabel` : ligne existante, dont le produit ne change plus.
  * `clientId` : son pays peut avoir son propre taux d'achat.
+ * `suggestedProduct` : les offres d'un comparatif portent en général sur le même produit.
  */
-export function SalesOrderItemFields({ index, currencyId, clientId, fixedVariantLabel }: { index: number; currencyId?: string; clientId?: string; fixedVariantLabel?: string }) {
+export function SalesOrderItemFields({
+  index,
+  currencyId,
+  clientId,
+  fixedVariantLabel,
+  suggestedProduct,
+  onProductChange,
+}: {
+  index: number;
+  currencyId?: string;
+  clientId?: string;
+  fixedVariantLabel?: string;
+  suggestedProduct?: ComboboxOption | null;
+  onProductChange?: (product: ComboboxOption) => void;
+}) {
   "use no memo"; // register() mis en cache par le compilateur React ne suit plus les champs après reset().
   const {
     register,
@@ -69,6 +85,8 @@ export function SalesOrderItemFields({ index, currencyId, clientId, fixedVariant
             ) : (
               <VariantPickerField
                 id={`${path}.product_variant_id`}
+                suggested={suggestedProduct}
+                onProductChange={onProductChange}
                 onSelect={(variant) => {
                   setPickedVariantLabel(`${variant.sku} — ${variant.name}`);
                   setValue(`${path}.product_variant_id`, variant.id);

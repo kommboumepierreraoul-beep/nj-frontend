@@ -50,7 +50,7 @@ export function ImageUploadField({
       <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-border bg-surface-subtle">
         {hasImage ? (
           // eslint-disable-next-line @next/next/no-img-element -- aperçu local (fichier pas encore envoyé) ou vignette déjà hébergée par l'API
-          <img ref={imageRef} src={value ? undefined : existingUrl} alt="" className="h-full w-full object-cover" />
+          <img ref={imageRef} src={value ? undefined : existingUrl} alt="" className="h-full w-full object-contain" />
         ) : (
           <ImageOff className="h-5 w-5 text-text-quaternary" />
         )}

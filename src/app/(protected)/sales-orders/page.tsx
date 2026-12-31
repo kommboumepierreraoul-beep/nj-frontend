@@ -50,6 +50,7 @@ function SalesOrdersPageContent() {
     status: undefined,
     payment_status: undefined,
     type: undefined,
+    search: undefined,
   });
 
   const query = useSalesOrdersList(filters);

@@ -16,6 +16,7 @@ export const salesOrderSchema = z.object({
   currency_id: z.string({ message: "t.laDeviseEstRequise" }).uuid({ message: "t.laDeviseEstRequise" }),
   billing_mode: z.enum(["COMMISSION_VISIBLE", "PRIX_GLOBAL"]).optional(),
   discount_amount: optionalNumber(),
+  custom_commission_amount: optionalNumber(),
   // TVA (Doc/tva_addendum.md) — taux unique. Le champ du formulaire est pré-rempli avec
   // la valeur par défaut société ; 0 => aucune TVA.
   tax_rate: optionalNumber(z.coerce.number().min(0).max(100)),

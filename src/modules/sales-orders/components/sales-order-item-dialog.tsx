@@ -47,6 +47,7 @@ export function SalesOrderItemDialog({ open, onOpenChange, salesOrder, item }: {
     defaultValues: { items: [{ item_type: itemType, quantity: 1, unit_price: 0 }] },
   });
   const { reset } = form;
+  const product = salesOrder.type === "PRODUIT_UNIQUE_MULTI_CHOIX" ? salesOrder.items?.findLast((row) => row.product_variant?.product)?.product_variant?.product : null;
 
   useEffect(() => {
     if (open) reset({ items: [item ? toFormValues(item) : { item_type: itemType, quantity: 1, unit_price: 0 }] });
@@ -94,6 +95,7 @@ export function SalesOrderItemDialog({ open, onOpenChange, salesOrder, item }: {
                 index={0}
                 currencyId={salesOrder.currency.id}
                 clientId={salesOrder.client.id}
+                suggestedProduct={product ? { value: product.id, label: product.name, description: product.reference ?? undefined } : null}
                 fixedVariantLabel={item?.product_variant ? `${item.product_variant.sku} — ${item.product_variant.name}` : undefined}
               />
               {item ? (

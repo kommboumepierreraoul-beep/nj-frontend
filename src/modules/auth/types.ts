@@ -3,6 +3,8 @@ import type { OrganizationRole } from "@/types/permissions";
 export interface AuthOrganization {
   id: string;
   name: string;
+  /** Lien qui expire ; absent d'une session enregistrée avant les logos. */
+  logo_url?: string | null;
   default_currency_id: string | null;
   /** Début des références (KM) ; absent d'une session enregistrée avant les références automatiques. */
   document_prefix?: string;

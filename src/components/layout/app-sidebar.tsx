@@ -111,7 +111,7 @@ export function AppSidebar({ mobileOpen, onCloseMobile }: AppSidebarProps) {
         <div className="flex h-[68px] shrink-0 items-center gap-2.5 border-b border-sidebar-border px-3">
           <Link href={home} onClick={onNavigate} className={cn("flex min-w-0 flex-1 items-center rounded-[10px] px-2", FOCUS, collapsed && "md:hidden")}>
             {/* Le menu de l'application est sombre dans les deux thèmes, celui de la plateforme non. */}
-            <BrandLogo onDark className="h-11" />
+            {user?.organization && !isPlatform ? <OrganizationBrand key={user.organization.id} name={user.organization.name} logoUrl={user.organization.logo_url} /> : <BrandLogo onDark className="h-11" />}
           </Link>
 
           <button
@@ -179,6 +179,14 @@ const rowClass = (selected: boolean, active: boolean) =>
   );
 
 const iconClass = (active: boolean) => cn("h-5 w-5 shrink-0", active ? "text-accent" : "text-sidebar-icon");
+
+/** Logo de l'entreprise, sinon son nom. Un contour clair garde lisibles les parties noires sur le menu sombre. */
+function OrganizationBrand({ name, logoUrl }: { name: string; logoUrl?: string | null }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  if (!logoUrl || logoUrl === failedUrl) return <span className="line-clamp-2 text-[15px] font-bold leading-tight text-sidebar-foreground">{name}</span>;
+  // eslint-disable-next-line @next/next/no-img-element -- lien signé de l'API, déjà à la bonne taille
+  return <img src={logoUrl} alt={name} onError={() => setFailedUrl(logoUrl)} className="h-11 max-w-full object-contain [filter:drop-shadow(0_0_.6px_#fff)_drop-shadow(0_0_.6px_#fff)]" />;
+}
 
 /** Pastille de compteur (non-lues). */
 function CountBadge({ count }: { count: number }) {

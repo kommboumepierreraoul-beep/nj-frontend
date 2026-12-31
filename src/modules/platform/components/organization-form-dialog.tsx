@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FormField, FormSection } from "@/components/forms/form-section";
+import { ImageUploadField } from "@/components/forms/image-upload-field";
 import { PhoneField } from "@/components/forms/phone-field";
 import { DialogFormFooter, DialogFormHeader } from "@/components/forms/dialog-form-chrome";
 import { usePlatformCurrencies } from "../hooks/use-platform-currencies";
@@ -35,14 +36,14 @@ export function OrganizationFormDialog({ open, onOpenChange, organization }: { o
     // En modification, le propriétaire n'est pas affiché : valeurs neutres, jamais envoyées.
     reset(
       organization
-        ? { name: organization.name, document_prefix: organization.document_prefix, default_currency_id: organization.default_currency_id, whatsapp_sender_number: organization.whatsapp_sender_number ? `+${organization.whatsapp_sender_number}` : "", owner_name: "-", owner_email: "non@utilise.fr" }
-        : { name: "", document_prefix: "", default_currency_id: undefined, whatsapp_sender_number: "", owner_name: "", owner_email: "" },
+        ? { logo: undefined, name: organization.name, document_prefix: organization.document_prefix, default_currency_id: organization.default_currency_id, whatsapp_sender_number: organization.whatsapp_sender_number ? `+${organization.whatsapp_sender_number}` : "", owner_name: "-", owner_email: "non@utilise.fr" }
+        : { logo: undefined, name: "", document_prefix: "", default_currency_id: undefined, whatsapp_sender_number: "", owner_name: "", owner_email: "" },
     );
   }, [open, organization, reset]);
 
   function onSubmit(values: NewOrganizationSchema) {
-    const { name, document_prefix, default_currency_id, owner_name, owner_email } = values;
-    const fields = { name, document_prefix, default_currency_id, whatsapp_sender_number: values.whatsapp_sender_number.replace("+", "") || null };
+    const { name, document_prefix, default_currency_id, owner_name, owner_email, logo } = values;
+    const fields = { name, document_prefix, default_currency_id, whatsapp_sender_number: values.whatsapp_sender_number.replace("+", "") || null, logo, remove_logo: logo === null && organization?.logo_url ? true : undefined };
     mutation.mutate(organization ? { id: organization.id, values: fields } : { values: { ...fields, owner_name, owner_email } }, { onSuccess: () => onOpenChange(false), onError: (error) => applyApiErrors(error, setError) });
   }
 
@@ -55,6 +56,15 @@ export function OrganizationFormDialog({ open, onOpenChange, organization }: { o
             <FormSection cols={2}>
               <FormField label={translate("field.nom")} htmlFor="name" required error={errors.name?.message} span={2}>
                 <Input id="name" {...register("name")} />
+              </FormField>
+              <FormField label={translate("field.logo")} htmlFor="logo" error={errors.logo?.message} span={2}>
+                <Controller
+                  control={control}
+                  name="logo"
+                  render={({ field }) => (
+                    <ImageUploadField value={field.value} onChange={field.onChange} existingUrl={field.value === null ? undefined : (organization?.logo_url ?? undefined)} helpText={translate("platform.logoHelp")} />
+                  )}
+                />
               </FormField>
               <FormField label={translate("field.prefixeDesDocuments")} htmlFor="document_prefix" required error={errors.document_prefix?.message}>
                 <Input id="document_prefix" placeholder="NJ" {...register("document_prefix")} />

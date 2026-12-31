@@ -11,6 +11,8 @@ export interface Organization {
   default_currency_code: string | null;
   /** Numéro d'envoi WhatsApp, chiffres seuls avec l'indicatif ; sans lui, l'envoi est refusé. */
   whatsapp_sender_number: string | null;
+  /** Logo de l'entreprise, aussi sur ses documents. */
+  logo_url: string | null;
   status: OrganizationStatus;
   members_count: number;
   /** Propriétaires actifs ; à 0, personne ne peut gérer l'organisation. */

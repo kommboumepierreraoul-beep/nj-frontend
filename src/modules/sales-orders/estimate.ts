@@ -24,6 +24,8 @@ export interface EstimateContext {
   rules?: CommissionRule[];
   discount: Amount;
   taxRate: Amount;
+  /** Montant saisi pour cette commande : remplace la règle. */
+  customCommission?: Amount;
   /** Commission déjà figée sur la commande ; absente, elle se calcule. */
   commission?: Amount;
 }
@@ -46,9 +48,10 @@ function lineCost(line: EstimateLine, currency: EstimateContext["currency"]): nu
   return rate > 0 ? roundMoney(number(line.quantity) * number(line.purchase_unit_price) * rate, currency.code) : null;
 }
 
-/** Mêmes règles que `CommissionRule::commissionFor` : client, palier de la devise, puis palier de l'agence au taux du marché. */
-function commissionFor(subtotal: number, { currency, base, rateToBase, client, rules }: EstimateContext): { amount: number; rate: number | null } | null {
+/** Mêmes règles que `CommissionRule::commissionFor` : montant de la commande, client, palier de la devise, puis palier de l'agence au taux du marché. */
+function commissionFor(subtotal: number, { currency, base, rateToBase, client, rules, customCommission }: EstimateContext): { amount: number; rate: number | null } | null {
   if (subtotal <= 0) return { amount: 0, rate: null };
+  if (customCommission !== undefined && customCommission !== null && customCommission !== "") return { amount: roundMoney(Number(customCommission), currency.code), rate: null };
   if (!client) return null;
   if (client.has_custom_commission) {
     const rate = number(client.custom_commission_rate);

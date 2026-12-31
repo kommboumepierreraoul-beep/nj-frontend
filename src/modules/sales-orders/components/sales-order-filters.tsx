@@ -1,5 +1,6 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useClientsList } from "@/modules/clients/hooks/use-clients-list";
 import { PAYMENT_STATUS_LABELS, SALES_ORDER_STATUS_LABELS, SALES_ORDER_TYPE_LABELS } from "../badges";
@@ -15,6 +16,13 @@ export function SalesOrderFilters({ filters, onChange }: { filters: SalesOrderLi
 
   return (
     <FilterBar>
+      <Input
+        placeholder={translate("ph.rechercherUneCommande")}
+        defaultValue={filters.search ?? ""}
+        onChange={(event) => onChange({ search: event.target.value || undefined })}
+        className="w-[64vw] sm:w-64"
+      />
+
       <Select value={filters.client_id ? String(filters.client_id) : ALL} onValueChange={(value) => onChange({ client_id: value === ALL ? undefined : value })}>
         <SelectTrigger className="w-[46vw] sm:w-56">
           <SelectValue placeholder={translate("ph.client")} />

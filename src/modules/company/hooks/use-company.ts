@@ -30,6 +30,8 @@ export function useUpdateCompanySettings() {
       logo ? companyApi.updateSettingsWithLogo(payload, logo) : companyApi.updateSettings(payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: SETTINGS_KEY });
+      // Le logo est aussi dans le menu.
+      qc.invalidateQueries({ queryKey: ["auth", "me"] });
       toast.success(translate("toast.parametresSocieteMisAJour"));
     },
     onError: onErr(translate("toast.miseAJourImpossible")),
@@ -42,6 +44,8 @@ export function useRemoveCompanyLogo() {
     mutationFn: () => companyApi.removeLogo(),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: SETTINGS_KEY });
+      // Le logo est aussi dans le menu.
+      qc.invalidateQueries({ queryKey: ["auth", "me"] });
       toast.success(translate("toast.logoSupprime"));
     },
     onError: onErr(translate("toast.suppressionImpossible")),

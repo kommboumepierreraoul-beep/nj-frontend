@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Controller, FormProvider, useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "lucide-react";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { ComboboxOption } from "@/components/ui/combobox";
 import { FormField, FormSection } from "@/components/forms/form-section";
 import { HelpButton } from "@/components/forms/help-button";
 import { DialogFormHeader, DialogFormFooter } from "@/components/forms/dialog-form-chrome";
@@ -21,6 +22,7 @@ import { OrderEstimateBar } from "./order-estimate-bar";
 import { SalesOrderItemFields } from "./sales-order-item-fields";
 import { SALES_ORDER_TYPE_LABELS, TRANSPORT_MODE_LABELS } from "../badges";
 import type { SalesOrderItemType, SalesOrderType } from "../types";
+import { usePermission } from "@/hooks/use-permission";
 import { useAuthStore } from "@/stores/auth.store";
 import { applyApiErrors } from "@/lib/http/form-errors";
 import { localDate } from "@/lib/form-values";
@@ -62,7 +64,9 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
   const defaultTaxRate = companySettings.data?.default_tax_rate ?? 0;
   const maxOffers = companySettings.data?.max_comparison_offers;
   const defaultCurrencyId = useAuthStore((state) => state.user?.organization?.default_currency_id) ?? undefined;
+  const canSetCommission = usePermission("commission_rules.manage");
   const createMutation = useCreateSalesOrder();
+  const [offerProduct, setOfferProduct] = useState<ComboboxOption | null>(null);
   const form = useForm<SalesOrderSchema>({
     resolver: zodResolver(salesOrderSchema),
     defaultValues: {
@@ -89,6 +93,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
 
   useEffect(() => {
     if (!open) return;
+    setOfferProduct(null);
     reset({
       type: "MULTI_PRODUITS",
       order_date: localDate(),
@@ -103,6 +108,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
 
   function handleTypeChange(nextType: SalesOrderType) {
     setValue("type", nextType);
+    setOfferProduct(null);
     replace([blankItem(nextType)]);
   }
 
@@ -191,6 +197,11 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
               <FormField label={translate("field.remise")} htmlFor="discount_amount" error={errors.discount_amount?.message}>
                 <Input id="discount_amount" type="number" step={amountStep(currencyCode(currencyId))} min={0} {...register("discount_amount")} placeholder="0" />
               </FormField>
+              {canSetCommission ? (
+                <FormField label={translate("field.montantDeCommission")} htmlFor="custom_commission_amount" error={errors.custom_commission_amount?.message}>
+                  <Input id="custom_commission_amount" type="number" step={amountStep(currencyCode(currencyId))} min={0} {...register("custom_commission_amount")} placeholder={translate("ph.regleHabituelle")} />
+                </FormField>
+              ) : null}
               <FormField label={translate("field.tva")} htmlFor="tax_rate" error={errors.tax_rate?.message}>
                 <Input id="tax_rate" type="number" step="0.01" min={0} max={100} {...register("tax_rate")} placeholder={translate("ph.0AucuneTva")} />
               </FormField>
@@ -238,7 +249,7 @@ export function SalesOrderFormDialog({ open, onOpenChange }: { open: boolean; on
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
-                    <SalesOrderItemFields index={index} currencyId={currencyId} clientId={watch("client_id")} />
+                    <SalesOrderItemFields index={index} currencyId={currencyId} clientId={watch("client_id")} suggestedProduct={isComparison ? offerProduct : null} onProductChange={setOfferProduct} />
                   </div>
                 ))}
                 {errors.items?.message ? <p className="text-xs text-destructive">{translate(errors.items.message)}</p> : null}
